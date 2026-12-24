@@ -25,6 +25,7 @@ import re
 import socket
 import sys
 import time
+import urllib.parse
 from typing import Any, Callable
 
 import honor_fw_dl as h
@@ -614,11 +615,14 @@ def parse_cdn_package_metadata(
     }
 
 
+CDN_HOSTNAME = urllib.parse.urlparse(h.CDN_HOST).hostname or "update.hihonorcdn.com"
+
+
 def _resolve_cdn_ipv4s() -> list[str]:
-    infos = socket.getaddrinfo(h.CDN_HOST, 80, socket.AF_INET, socket.SOCK_STREAM)
+    infos = socket.getaddrinfo(CDN_HOSTNAME, 80, socket.AF_INET, socket.SOCK_STREAM)
     ips = sorted({ai[4][0] for ai in infos})
     if not ips:
-        raise RuntimeError(f"Could not resolve IPv4 addresses for {h.CDN_HOST}")
+        raise RuntimeError(f"Could not resolve IPv4 addresses for {CDN_HOSTNAME}")
     return ips
 
 
@@ -632,7 +636,7 @@ async def _async_fetch_filelist_one(
     path = f"{h.CDN_PREFIX}/v{vid}/f1/full/filelist.xml"
     req = (
         f"GET {path} HTTP/1.1\r\n"
-        f"Host: {h.CDN_HOST}\r\n"
+        f"Host: {CDN_HOSTNAME}\r\n"
         f"User-Agent: {user_agent}\r\n"
         f"Accept-Encoding: identity\r\n"
         f"Connection: close\r\n\r\n"

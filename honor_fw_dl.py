@@ -569,30 +569,11 @@ def summarize_check_response(resp: dict[str, Any]) -> list[dict[str, Any]]:
     return hops
 
 
-def fetch_filelist(
-    version_id: str | int,
-    *,
-    proxy: str | None = None,
-    user_agent: str = DEFAULT_CDN_UA,
-    timeout: int = DEFAULT_TIMEOUT,
-    retries: int = 2,
-) -> dict[str, Any]:
-    """Fetch and parse CDN filelist.xml using GET (never HEAD)."""
+def parse_filelist_xml(version_id: str | int, raw: bytes) -> dict[str, Any]:
+    """Parse raw CDN filelist.xml bytes into a structured dictionary."""
     vid = str(version_id)
     url = cdn_url(vid, "full/filelist.xml")
-    status, raw = http_request(
-        url,
-        method="GET",
-        headers={"Accept-Encoding": "identity"},
-        proxy=proxy,
-        timeout=timeout,
-        user_agent=user_agent,
-        retries=retries,
-    )
-    out: dict[str, Any] = {"versionId": vid, "url": url, "http": status}
-    if status != 200:
-        out["error"] = raw.decode("utf-8", "replace")[:200]
-        return out
+    out: dict[str, Any] = {"versionId": vid, "url": url, "http": 200}
     try:
         root = ET.fromstring(raw)
     except ET.ParseError as e:
@@ -641,6 +622,36 @@ def fetch_filelist(
         })
     out["files"] = files
     return out
+
+
+def fetch_filelist(
+    version_id: str | int,
+    *,
+    proxy: str | None = None,
+    user_agent: str = DEFAULT_CDN_UA,
+    timeout: int = DEFAULT_TIMEOUT,
+    retries: int = 2,
+) -> dict[str, Any]:
+    """Fetch and parse CDN filelist.xml using GET (never HEAD)."""
+    vid = str(version_id)
+    url = cdn_url(vid, "full/filelist.xml")
+    status, raw = http_request(
+        url,
+        method="GET",
+        headers={"Accept-Encoding": "identity"},
+        proxy=proxy,
+        timeout=timeout,
+        user_agent=user_agent,
+        retries=retries,
+    )
+    if status != 200:
+        return {
+            "versionId": vid,
+            "url": url,
+            "http": status,
+            "error": raw.decode("utf-8", "replace")[:200],
+        }
+    return parse_filelist_xml(vid, raw)
 
 
 # ==============================================================================
