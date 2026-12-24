@@ -148,9 +148,9 @@ a:hover {
 }
 
 .header-inner {
-  max-inline-size: 1320px;
+  max-inline-size: 1680px;
   margin-inline: auto;
-  padding: 1.125rem 1.25rem;
+  padding: 1.125rem 1.5rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem 1.5rem;
@@ -225,10 +225,10 @@ a:hover {
 
 /* Main container */
 .container {
-  max-inline-size: 1320px;
+  max-inline-size: 1680px;
   inline-size: 100%;
   margin-inline: auto;
-  padding: 1.25rem;
+  padding: 1.25rem 1.5rem;
   flex: 1;
 }
 
@@ -355,10 +355,11 @@ a:hover {
   white-space: nowrap;
 }
 
-.data-table thead th:nth-child(1) { inline-size: 22%; }
-.data-table thead th:nth-child(2) { inline-size: 11%; }
-.data-table thead th:nth-child(3) { inline-size: 21%; }
-.data-table thead th:nth-child(4) { inline-size: 46%; }
+.data-table thead th:nth-child(1) { inline-size: 20%; min-inline-size: 220px; }
+.data-table thead th:nth-child(2) { inline-size: 8%; min-inline-size: 105px; }
+.data-table thead th:nth-child(3) { inline-size: 13%; min-inline-size: 175px; }
+.data-table thead th:nth-child(4) { inline-size: 18%; min-inline-size: 250px; }
+.data-table thead th:nth-child(5) { inline-size: 41%; min-inline-size: 560px; }
 
 /* Sortable header button fills cell cleanly */
 .data-table th:has(> button) {
@@ -430,17 +431,24 @@ th[aria-sort="descending"] .sort-icon::before {
   color: var(--muted);
 }
 
-.model-cell {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-}
-
 .model-code {
   font-family: var(--font-mono);
   font-weight: 700;
   font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.region-name {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.region-code {
+  margin-block-start: 0.2rem;
+}
+
+.version-str {
+  white-space: nowrap;
 }
 
 .mono {
@@ -499,15 +507,15 @@ th[aria-sort="descending"] .sort-icon::before {
 
 .pkg-link {
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  word-break: break-all;
+  white-space: nowrap;
 }
 
 .pkg-size {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   color: var(--muted);
   white-space: nowrap;
   flex-shrink: 0;
@@ -535,43 +543,25 @@ th[aria-sort="descending"] .sort-icon::before {
   border-color: var(--accent);
 }
 
-.details-box {
-  margin-block-start: 0.45rem;
-  font-size: 0.78rem;
-}
-
-.details-box summary {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 26px;
-  cursor: pointer;
+.region-note {
+  margin: 1rem 0 0;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.84rem;
   color: var(--muted);
-  user-select: none;
+  line-height: 1.55;
 }
 
-.details-box summary:hover {
+.region-note strong {
   color: var(--ink);
 }
 
-.details-content {
-  margin-block-start: 0.4rem;
-  padding: 0.5rem 0.65rem;
-  background: var(--subtle);
-  border-radius: 5px;
+.region-note code {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  overflow-x: auto;
-  word-break: break-all;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.cli-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--ink);
 }
 
 .empty-state {
@@ -623,8 +613,15 @@ th[aria-sort="descending"] .sort-icon::before {
   }
 
   .data-table td:nth-child(2)::before { content: "Model"; }
-  .data-table td:nth-child(3)::before { content: "Version"; }
-  .data-table td:nth-child(4)::before { content: "Download Files"; }
+  .data-table td:nth-child(3)::before { content: "Region"; }
+  .data-table td:nth-child(4)::before { content: "Version"; }
+  .data-table td:nth-child(5)::before { content: "Download Files"; }
+
+  .version-str,
+  .pkg-link {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 
   .pkg-item {
     flex-wrap: wrap;
@@ -641,10 +638,10 @@ th[aria-sort="descending"] .sort-icon::before {
 
 /* Footer */
 .site-footer {
-  max-inline-size: 1320px;
+  max-inline-size: 1680px;
   inline-size: 100%;
   margin-inline: auto;
-  padding: 1rem 1.25rem 2rem;
+  padding: 1rem 1.5rem 2rem;
   font-size: 0.8125rem;
   color: var(--muted);
 }

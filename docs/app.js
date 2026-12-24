@@ -5,6 +5,49 @@
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
+const REGION_LABELS = {
+  C00: "China",
+  C02: "Europe (Vodafone)",
+  C10: "Russia",
+  C21: "Telefonica / O2",
+  C40: "Czech Republic (Telefonica / O2)",
+  C55: "Italy (TIM)",
+  C86: "Spain (Yoigo)",
+  C112: "Latin America",
+  C121: "Türkiye",
+  C123: "Switzerland",
+  C150: "Telekom",
+  C151: "India",
+  C170: "Global (CIS)",
+  C185: "Middle East / Africa",
+  C209: "Asia (Pacific)",
+  C249: "Serbia (Telekom)",
+  C430: "Europe",
+  C431: "Europe",
+  C432: "Europe",
+  C433: "Global",
+  C470: "Asia (Pacific)",
+  C601: "Latin America",
+  C605: "Colombia / Latin America",
+  C636: "Asia (Pacific)",
+  C637: "Spain",
+  C675: "India",
+  C900: "Global (Free International)",
+  C901: "Global (Consolidated)",
+};
+
+function regionName(code) {
+  const c = String(code || "").toUpperCase().trim();
+  return REGION_LABELS[c] || "";
+}
+
+function regionDisplay(code) {
+  const c = String(code || "").toUpperCase().trim();
+  if (!c) return "-";
+  const name = REGION_LABELS[c];
+  return name ? `${name} (${c})` : c;
+}
+
 const els = {
   metaUpdated: document.getElementById("meta-updated"),
   themeToggle: document.getElementById("theme-toggle"),
@@ -144,6 +187,7 @@ function searchHaystack(b) {
     b.model,
     b.prefix,
     b.region,
+    b.regionLabel || regionDisplay(b.region),
     b.version,
     b.securityPatch,
     ...(b.names?.en || []),
@@ -183,32 +227,38 @@ function buildBundleRow(b) {
   }
   tr.append(th);
 
-  // Col 2: Model & Region
-  const tdModel = el("td", { "data-value": `${b.model || ""} ${b.region || ""}`.trim() });
-  const modelWrap = el("div", { class: "model-cell" });
-  modelWrap.append(el("span", { class: "model-code", text: b.model || "-" }));
-  if (b.region) {
-    modelWrap.append(el("span", { class: "badge badge-region", text: b.region }));
-  }
-  tdModel.append(modelWrap);
+  // Col 2: Model
+  const tdModel = el("td", { "data-value": b.model || "" });
+  tdModel.append(el("span", { class: "model-code", text: b.model || "-" }));
   tr.append(tdModel);
 
-  // Col 3: Version
+  // Col 3: Region (human-readable text + code)
+  const regCode = (b.region || "").toUpperCase();
+  const regName = regionName(regCode);
+  const regSort = regName ? `${regName} ${regCode}` : regCode;
+  const tdReg = el("td", { "data-value": regSort });
+  if (regName) {
+    tdReg.append(el("div", { class: "region-name", text: regName }));
+    tdReg.append(el("div", { class: "region-code" }, el("span", { class: "badge badge-region", text: regCode })));
+  } else {
+    tdReg.append(el("span", { class: "badge badge-region", text: regCode || "-" }));
+  }
+  tr.append(tdReg);
+
+  // Col 4: Version
   const tdVer = el("td", { "data-value": b.version || "" });
-  tdVer.append(el("div", { class: "mono", text: b.version || "-" }));
+  tdVer.append(el("div", { class: "mono version-str", text: b.version || "-" }));
   if (b.securityPatch || b.sdkVersion) {
     const metaParts = [b.sdkVersion ? `API ${b.sdkVersion}` : "", b.securityPatch || ""].filter(Boolean);
     tdVer.append(el("div", { class: "sub-meta mono", text: metaParts.join(" / ") }));
   }
   tr.append(tdVer);
 
-  // Col 4: Download Files (3-package trio: base + cust + preload)
+  // Col 5: Download Files (3-package trio: base + cust + preload)
   const tdPkgs = el("td");
   const pkgList = el("div", { class: "pkg-list" });
-  const ids = [];
 
   for (const pkg of b.packages || []) {
-    if (pkg.versionId) ids.push(pkg.versionId);
     const item = el("div", { class: "pkg-item" });
     item.append(el("span", { class: "badge", text: pkg.role || "pkg" }));
     item.append(
@@ -237,31 +287,6 @@ function buildBundleRow(b) {
     pkgList.append(item);
   }
   tdPkgs.append(pkgList);
-
-  const details = el("details", { class: "details-box" });
-  details.append(el("summary", { text: "SHA-256 checksums & CLI command" }));
-  const content = el("div", { class: "details-content" });
-  if (ids.length) {
-    const cliCmd = `python3 honor_fw_dl.py download --ids ${ids.join(",")} -o ./downloads`;
-    const cliRow = el("div", { class: "cli-row" });
-    cliRow.append(el("span", { text: cliCmd }));
-    const copyCli = el("button", {
-      type: "button",
-      class: "copy-btn",
-      "aria-label": `Copy CLI command for ${b.model} ${b.region}`,
-      text: "Copy CLI",
-    });
-    copyCli.addEventListener("click", () => copyText(cliCmd, "CLI command"));
-    cliRow.append(copyCli);
-    content.append(cliRow);
-  }
-  for (const pkg of b.packages || []) {
-    if (pkg.sha256) {
-      content.append(el("div", { text: `${pkg.fileName}: ${pkg.sha256}` }));
-    }
-  }
-  details.append(content);
-  tdPkgs.append(details);
   tr.append(tdPkgs);
 
   return tr;
@@ -334,9 +359,9 @@ function populateRegionFilter() {
   for (const b of bundles) {
     if (b.region) regions.add(b.region);
   }
-  const sorted = [...regions].sort((a, b) => collator.compare(a, b));
+  const sorted = [...regions].sort((a, b) => collator.compare(regionDisplay(a), regionDisplay(b)));
   for (const r of sorted) {
-    els.filterRegion.append(el("option", { value: r, text: r }));
+    els.filterRegion.append(el("option", { value: r, text: regionDisplay(r) }));
   }
 }
 

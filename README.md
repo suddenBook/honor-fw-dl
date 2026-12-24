@@ -126,13 +126,33 @@ Visitors browse static CDN links on GitHub Pages without needing PKI. Community 
 
 ## Region Codes
 
-| `--cust` | `--vendor-country` | Region |
-| :--- | :--- | :--- |
-| `C00` | `all/cn` | China |
-| `C636` | `def/spcseas` | Asia-Pacific / SE Asia |
-| `C185` | `def/meafnaf` | Middle East / Africa |
-| `C431` | `def/eea` | Europe (EEA) |
-| `C605` | `def/la` | Latin America |
+| CUST | Region | Provider | Typical `--vendor-country` |
+| :--- | :--- | :--- | :--- |
+| `C00` | China | Open Market | `all/cn` |
+| `C02` | Europe | Vodafone | - |
+| `C10` | Russia | Open Market | `def/ru` |
+| `C21` | Europe / LatAm | Telefonica / O2 | - |
+| `C40` | Czech Republic | Telefonica / O2 | - |
+| `C55` | Italy | TIM | - |
+| `C86` | Spain | Yoigo | - |
+| `C112` | Latin America | Open Market | `def/la` |
+| `C121` | Türkiye | Open Market | - |
+| `C123` | Switzerland | Open Market | - |
+| `C150` | Europe | Telekom | - |
+| `C151` | India | Open Market | - |
+| `C185` | Middle East / Africa | Open Market | `def/meafnaf` |
+| `C209` | Asia (Pacific) | Open Market | - |
+| `C249` | Serbia | Telekom | - |
+| `C430` / `C431` / `C432` | Europe | Open Market / EEA | `def/eea` |
+| `C470` | Asia (Pacific) | Open Market | - |
+| `C605` | Colombia / Latin America | Open Market | `def/la` |
+| `C636` | Asia (Pacific) | Open Market | `def/spcseas` |
+| `C637` | Spain | Open Market | - |
+| `C675` | India | Open Market | - |
+| `C900` | Global | General Free International | - |
+| `C901` | Global (Consolidated) | Open Market | *(see note below)* |
+
+> **Global Region Consolidation (`C901`)**: To increase the speed of update distribution and reduce software maintenance costs, Honor has consolidated almost all global regions—excluding Europe (`C430`/`C431`/`C432`) and China (`C00`)—under the `C901` designation (including `C185` Middle East/Africa, `C636` Asia-Pacific, `C601`/`C605` Latin America, and `C170`/`C433`). The device's hardware-based original region identifier is not deleted: after updating, a **Custom Version** entry under **Settings → About Phone** still shows the original region code (e.g., `C185` or `C636`).
 
 ## Notes
 

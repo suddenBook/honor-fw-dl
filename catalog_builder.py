@@ -50,6 +50,49 @@ CN_SKIP_HEADING_KEYWORDS = (
     "电视",
 )
 
+# Human-readable CUST region labels (C00 China, C430/C431/C432 Europe, C901 consolidated global, etc.)
+REGION_LABELS: dict[str, str] = {
+    "C00": "China",
+    "C02": "Europe (Vodafone)",
+    "C10": "Russia",
+    "C21": "Telefonica / O2",
+    "C40": "Czech Republic (Telefonica / O2)",
+    "C55": "Italy (TIM)",
+    "C86": "Spain (Yoigo)",
+    "C112": "Latin America",
+    "C121": "Türkiye",
+    "C123": "Switzerland",
+    "C150": "Telekom",
+    "C151": "India",
+    "C170": "Global (CIS)",
+    "C185": "Middle East / Africa",
+    "C209": "Asia (Pacific)",
+    "C249": "Serbia (Telekom)",
+    "C430": "Europe",
+    "C431": "Europe",
+    "C432": "Europe",
+    "C433": "Global",
+    "C470": "Asia (Pacific)",
+    "C601": "Latin America",
+    "C605": "Colombia / Latin America",
+    "C636": "Asia (Pacific)",
+    "C637": "Spain",
+    "C675": "India",
+    "C900": "Global (Free International)",
+    "C901": "Global (Consolidated)",
+}
+
+NON_CONSOLIDATED_REGIONS = {"C00", "C430", "C431", "C432"}
+
+
+def format_region_label(code: str) -> str:
+    c = (code or "").upper().strip()
+    if not c:
+        return "-"
+    name = REGION_LABELS.get(c)
+    return f"{name} ({c})" if name else c
+
+
 # Regex patterns for parsing VERSION.mbn and zip filenames
 RE_BASE_MBN = re.compile(r"^([A-Z0-9]{3,5})-LGRP\d+-(CHN|OVS)\s+(.+)$")
 RE_CUST_MBN = re.compile(r"^([A-Z0-9]{3,5}-[A-Z0-9]+)-CUST\s+([^(]+)\((C\d+)\)$")
@@ -711,6 +754,7 @@ def synthesize_candidate_seeds(
 
     bases_by_key: dict[tuple[str, str], list[dict[str, Any]]] = {}
     custs_by_model_reg: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    c901_custs_by_prefix: dict[str, list[dict[str, Any]]] = {}
     preloads_by_model_reg: dict[tuple[str, str], list[dict[str, Any]]] = {}
 
     for rec in cdn_packages.values():
@@ -722,6 +766,8 @@ def synthesize_candidate_seeds(
             bases_by_key.setdefault((pref, reg), []).append(rec)
         elif role == "cust" and model and reg.startswith("C") and rec.get("versionMbn"):
             custs_by_model_reg.setdefault((model, reg), []).append(rec)
+            if reg == "C901" and pref:
+                c901_custs_by_prefix.setdefault(pref, []).append(rec)
         elif role == "preload" and model and reg.startswith("C") and rec.get("versionMbn"):
             preloads_by_model_reg.setdefault((model, reg), []).append(rec)
 
@@ -729,10 +775,13 @@ def synthesize_candidate_seeds(
     seen_cands: set[tuple[str, str, str]] = set()
 
     for (model, cver), pre_list in preloads_by_model_reg.items():
+        pref = model.split("-", 1)[0]
         cust_list = custs_by_model_reg.get((model, cver)) or []
+        # Honor consolidated non-CN/non-Europe regions under C901 cust packages
+        if not cust_list and cver not in NON_CONSOLIDATED_REGIONS:
+            cust_list = c901_custs_by_prefix.get(pref) or []
         if not cust_list:
             continue
-        pref = model.split("-", 1)[0]
         base_reg = "CHN" if cver == "C00" else "OVS"
         base_list = bases_by_key.get((pref, base_reg)) or []
         if not base_list:
@@ -857,10 +906,15 @@ def render_catalog_markdown(catalog: dict[str, Any]) -> str:
             f"[{p['fileName']}]({p['url']}) ({h.human_size(p['size'])})"
             for p in b["packages"]
         )
+        reg_text = b.get("regionLabel") or format_region_label(b.get("region", ""))
         lines.append(
-            f"| {names} | `{b['model']}` | `{b['region']}` | `{b['version']}` | {pkg_links} |"
+            f"| {names} | `{b['model']}` | {reg_text} | `{b['version']}` | {pkg_links} |"
         )
-    lines.append("")
+    lines.extend([
+        "",
+        "> **Region Note (`C901`)**: To speed up updates, Honor consolidated most global regions outside Europe (`C430`/`C431`/`C432`) and China (`C00`) under `C901` (including `C185`, `C636`, `C601`/`C605`, `C170`/`C433`). The original hardware region remains visible under **Settings → About Phone → Custom Version**.",
+        "",
+    ])
     return "\n".join(lines)
 
 
@@ -982,6 +1036,7 @@ def main() -> int:
             "prefix": b.get("prefix", ""),
             "names": b.get("names", {"cn": [], "en": [], "codename": ""}),
             "region": b.get("region", ""),
+            "regionLabel": format_region_label(b.get("region", "")),
             "vendorCountry": b.get("vendorCountry", ""),
             "version": b["version"],
             "sdkVersion": b.get("sdkVersion", ""),

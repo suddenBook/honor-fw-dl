@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T20:01:15Z",
+  "generatedAt": "2026-12-24T20:15:17Z",
   "stats": {
     "bundleCount": 5
   },
@@ -19,6 +19,7 @@
         "codename": "Maybach"
       },
       "region": "C431",
+      "regionLabel": "Europe (C431)",
       "vendorCountry": "def/eea",
       "version": "MBH-N49 11.0.0.136(C431E3R2P1)",
       "sdkVersion": "37",
@@ -72,6 +73,7 @@
         "codename": "Veyron"
       },
       "region": "C636",
+      "regionLabel": "Asia (Pacific) (C636)",
       "vendorCountry": "def/spcseas",
       "version": "VER-N49 10.0.0.159(C636E4R2P3)",
       "sdkVersion": "",
@@ -126,6 +128,7 @@
         "codename": ""
       },
       "region": "C00",
+      "regionLabel": "China (C00)",
       "vendorCountry": "all/cn",
       "version": "MTN-AN80 11.0.0.112(SP6C00E112R103P1)",
       "sdkVersion": "37",
@@ -179,6 +182,7 @@
         "codename": ""
       },
       "region": "C185",
+      "regionLabel": "Middle East / Africa (C185)",
       "vendorCountry": "def/meafnaf",
       "version": "MTN-N21 11.0.0.131(C185E5R103P1)",
       "sdkVersion": "37",
@@ -232,6 +236,7 @@
         "codename": ""
       },
       "region": "C636",
+      "regionLabel": "Asia (Pacific) (C636)",
       "vendorCountry": "def/spcseas",
       "version": "MTN-N21 11.0.0.131(C636E5R103P1)",
       "sdkVersion": "37",
