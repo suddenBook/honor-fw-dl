@@ -776,26 +776,41 @@ def synthesize_candidate_seeds(
 
     for (model, cver), pre_list in preloads_by_model_reg.items():
         pref = model.split("-", 1)[0]
-        cust_list = custs_by_model_reg.get((model, cver)) or []
-        # Honor consolidated non-CN/non-Europe regions under C901 cust packages
-        if not cust_list and cver not in NON_CONSOLIDATED_REGIONS:
-            cust_list = c901_custs_by_prefix.get(pref) or []
-        if not cust_list:
-            continue
         base_reg = "CHN" if cver == "C00" else "OVS"
         base_list = bases_by_key.get((pref, base_reg)) or []
         if not base_list:
             continue
 
-        # Sort newest versionId first and prefer matching major OS version across the trio
+        exact_custs = sorted(custs_by_model_reg.get((model, cver)) or [], key=lambda x: int(x["versionId"]), reverse=True)
+        c901_custs = (
+            sorted(
+                c901_custs_by_prefix.get(pref) or [],
+                # Prefer exact model over wildcard (e.g. MTN-N21 before MTN-NXX), then newest versionId
+                key=lambda x: (1 if (x.get("model") or "").upper() == model.upper() else 0, int(x["versionId"])),
+                reverse=True,
+            )
+            if cver not in NON_CONSOLIDATED_REGIONS
+            else []
+        )
+        if not exact_custs and not c901_custs:
+            continue
+
+        # Sort newest versionId first and match same major OS version across the trio:
+        # 1) Exact (model, region) cust with matching major version
+        # 2) Consolidated C901 cust with matching major version (non-CN / non-Europe only)
+        # 3) Fallback to newest exact cust, then newest C901 cust
         base_sorted = sorted(base_list, key=lambda x: int(x["versionId"]), reverse=True)
-        cust_sorted = sorted(cust_list, key=lambda x: int(x["versionId"]), reverse=True)
         pre_sorted = sorted(pre_list, key=lambda x: int(x["versionId"]), reverse=True)
 
         base_rec = base_sorted[0]
         major = _extract_major_ver(base_rec.get("versionMbn", ""))
-        cust_rec = next((c for c in cust_sorted if _extract_major_ver(c.get("versionMbn", "")) == major), cust_sorted[0])
         pre_rec = next((p for p in pre_sorted if _extract_major_ver(p.get("versionMbn", "")) == major), pre_sorted[0])
+
+        cust_rec = (
+            next((c for c in exact_custs if _extract_major_ver(c.get("versionMbn", "")) == major), None)
+            or next((c for c in c901_custs if _extract_major_ver(c.get("versionMbn", "")) == major), None)
+            or (exact_custs[0] if exact_custs else c901_custs[0])
+        )
 
         vc = pre_rec.get("vendorCountry") or cust_rec.get("vendorCountry") or ("all/cn" if cver == "C00" else "")
         if not vc:
