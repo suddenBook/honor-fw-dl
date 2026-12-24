@@ -116,7 +116,8 @@ python3 -m http.server -d docs 8080
    - `HONOR_DEVICE_CERTIFICATE`
    - `HONOR_KEY_ATTESTATION`
    - `HONOR_DEVICE_ID`
-   - `HONOR_PROXY` *(optional: HTTP/SOCKS5 proxy if runner IPs hit CDN WAF)*
+   - `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`, `TS_EXIT_NODE` *(optional: route CDN queries through a Tailscale exit node via `tag:ci`)*
+   - `HONOR_PROXY` *(optional: HTTP/SOCKS5 proxy alternative if not using Tailscale)*
 2. Enable GitHub Pages under **Settings -> Pages**:
    - **Source**: `Deploy from a branch`
    - **Branch**: `main`, folder: `/docs`

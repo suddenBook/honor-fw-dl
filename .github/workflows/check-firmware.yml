@@ -71,8 +71,44 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Detect optional Tailscale exit node configuration
+        id: ts-cfg
+        env:
+          HAS_ID: ${{ secrets.TS_OAUTH_CLIENT_ID != '' }}
+          HAS_SECRET: ${{ secrets.TS_OAUTH_SECRET != '' }}
+          HAS_EXIT: ${{ secrets.TS_EXIT_NODE != '' }}
+        run: |
+          if [ "$HAS_ID" = "true" ] && [ "$HAS_SECRET" = "true" ] && [ "$HAS_EXIT" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Connect to Tailscale
+        if: steps.ts-cfg.outputs.enabled == 'true'
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Enable Tailscale exit node
+        if: steps.ts-cfg.outputs.enabled == 'true'
+        env:
+          TS_EXIT_NODE: ${{ secrets.TS_EXIT_NODE }}
+        run: |
+          if sudo tailscale ping --tsmp --c 1 --timeout 5s "$TS_EXIT_NODE" >/dev/null 2>&1; then
+            sudo -E tailscale set --exit-node="$TS_EXIT_NODE" --exit-node-allow-lan-access=true
+            code=$(curl -sS --max-time 8 -A "Mozilla/5.0" -o /dev/null -w "%{http_code}" \
+              "http://update.hihonorcdn.com/TDS/data/bl/files/v960931/f1/full/filelist.xml" || echo "000")
+            echo "Exit node active; Honor CDN probe returned HTTP ${code}"
+          else
+            echo "::warning::Tailscale exit node is currently offline/unreachable; continuing without exit node."
+          fi
+
       - name: Query Honor firmware links
         env:
+          PYTHONUNBUFFERED: "1"
           # Secrets are read directly by honor_fw_dl.py from env and never written to disk or logs
           HONOR_DEVICE_CERTIFICATE: ${{ secrets.HONOR_DEVICE_CERTIFICATE }}
           HONOR_KEY_ATTESTATION: ${{ secrets.HONOR_KEY_ATTESTATION }}
@@ -122,3 +158,7 @@ jobs:
             python3 honor_fw_dl.py probe "$INPUT_PROBE_ID" --radius 15 --filter full --inspect-version | tee -a "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: Disable Tailscale exit node
+        if: always() && steps.ts-cfg.outputs.enabled == 'true'
+        run: sudo -E tailscale set --exit-node= || true
