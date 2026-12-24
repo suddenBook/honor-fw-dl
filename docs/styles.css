@@ -543,27 +543,6 @@ th[aria-sort="descending"] .sort-icon::before {
   border-color: var(--accent);
 }
 
-.region-note {
-  margin: 1rem 0 0;
-  padding: 0.85rem 1rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  font-size: 0.84rem;
-  color: var(--muted);
-  line-height: 1.55;
-}
-
-.region-note strong {
-  color: var(--ink);
-}
-
-.region-note code {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--ink);
-}
-
 .empty-state {
   padding: 2.5rem 1rem;
   text-align: center;
