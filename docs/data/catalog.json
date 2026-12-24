@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T21:15:31Z",
+  "generatedAt": "2026-12-24T23:33:20Z",
   "stats": {
-    "bundleCount": 6
+    "bundleCount": 10
   },
   "bundles": [
     {
@@ -54,6 +54,159 @@
           "size": 7027684,
           "sha256": "7B0DD9F2CD3CAF892E0C82026A605E592A5E75AD6709A663C6B24F58384E7F78",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v983511/f1/full/update_full_preload_BRP-N21M_opr_eea_R2.zip"
+        }
+      ]
+    },
+    {
+      "id": "MLA-W09|C431|MLA-W09 11.0.0.127(C431E2R302P1)",
+      "model": "MLA-W09",
+      "prefix": "MLA",
+      "names": {
+        "cn": [
+          "荣耀 MagicPad 4 12.1 英寸 Wi-Fi 版"
+        ],
+        "en": [
+          "HONOR Pad 20 Pro Wi-Fi"
+        ],
+        "codename": "Mulan"
+      },
+      "region": "C431",
+      "regionLabel": "Europe (C431)",
+      "vendorCountry": "def/eea",
+      "version": "MLA-W09 11.0.0.127(C431E2R302P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-12-01",
+      "updatedAt": "2026-12-24T23:33:05Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "982646",
+          "versionNumber": "MLA-LGRP12-OVS 11.0.0.127",
+          "fileName": "update_full_base.zip",
+          "size": 7134235762,
+          "sha256": "ECFB101CEA42F1366F3223095926A1942A9F22431D8F170BAF785409683D7843",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v982646/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "982647",
+          "versionNumber": "MLA-W09-CUST 11.0.0.2(C431)",
+          "fileName": "update_full_cust_MLA-W09_def_eea.zip",
+          "size": 132093,
+          "sha256": "B807B2F7A833BD7C1428321CA1F4A9CD66DD130CAAFD5A8DD6D70B3B5E52E9F5",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v982647/f1/full/update_full_cust_MLA-W09_def_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "982648",
+          "versionNumber": "MLA-W09-PRELOAD 11.0.0.1(C431R302)",
+          "fileName": "update_full_preload_MLA-W09_def_eea_R302.zip",
+          "size": 717915602,
+          "sha256": "B62A0534570F5E72C5F59500AC139038C3DDF48BE4EE94C18E5371AEF6B18A9E",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v982648/f1/full/update_full_preload_MLA-W09_def_eea_R302.zip"
+        }
+      ]
+    },
+    {
+      "id": "VER-N49P|C721|VER-N49P 11.0.0.124(C721E2R2P1)",
+      "model": "VER-N49P",
+      "prefix": "VER",
+      "names": {
+        "cn": [
+          "荣耀 Magic V2",
+          "荣耀 Magic V2 至臻版",
+          "荣耀 Magic V2 RSR 保时捷设计",
+          "荣耀 Magic Vs2"
+        ],
+        "en": [
+          "HONOR Magic V2",
+          "PORSCHE DESIGN HONOR Magic V2 RSR"
+        ],
+        "codename": ""
+      },
+      "region": "C721",
+      "regionLabel": "C721",
+      "vendorCountry": "porsche/normal",
+      "version": "VER-N49P 11.0.0.124(C721E2R2P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-24T23:33:09Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "974820",
+          "versionNumber": "VER-LGRP2-OVS 11.0.0.124",
+          "fileName": "update_full_base.zip",
+          "size": 8059956687,
+          "sha256": "EA80DB09ED4F4AB0EDD6D537620481821E29FB3EF9817CE9EA097A79FC6568E9",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v974820/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "982461",
+          "versionNumber": "VER-N49P-CUST 11.0.0.2(C721)",
+          "fileName": "update_full_cust_VER-N49P_porsche_normal.zip",
+          "size": 2780680,
+          "sha256": "C372CCF9BAA35123BCBB0977ABDCCCB0135B2BCC2B1357E8B822FEE7535F05DE",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v982461/f1/full/update_full_cust_VER-N49P_porsche_normal.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "982462",
+          "versionNumber": "VER-N49P-PRELOAD 11.0.0.1(C721R2)",
+          "fileName": "update_full_preload_VER-N49P_porsche_normal_R2.zip",
+          "size": 207670387,
+          "sha256": "1CD89A72DE4D77DA7047871532EC72495D33F0E2DDB2E577F0EE1E186EAA25BD",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v982462/f1/full/update_full_preload_VER-N49P_porsche_normal_R2.zip"
+        }
+      ]
+    },
+    {
+      "id": "ELN2-W09|C00|ELN2-W09 10.0.0.201(SP1C00E200R105P1)",
+      "model": "ELN2-W09",
+      "prefix": "ELN2",
+      "names": {
+        "cn": [
+          "荣耀平板 X9 Pro 11.5 英寸 Wi-Fi 版",
+          "荣耀平板 Z6 第二代 11.5 英寸 Wi-Fi 版"
+        ],
+        "en": [],
+        "codename": "Eileen2"
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "ELN2-W09 10.0.0.201(SP1C00E200R105P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-24T23:33:14Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "974939",
+          "versionNumber": "ELN2-LGRP11-CHN 10.0.0.201(SP1)",
+          "fileName": "update_full_base.zip",
+          "size": 5142639148,
+          "sha256": "6CC4EB25D378A10A144D8436AFD81BD342D72A4C90F319F27408FBFB21BFE3A0",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v974939/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "974940",
+          "versionNumber": "ELN2-W09-CUST 10.0.0.200(C00)",
+          "fileName": "update_full_cust_ELN2-W09_all_cn.zip",
+          "size": 165929,
+          "sha256": "8145F9153AB8E7D4F3992674933DBD21E681A1594D2E8D77D0DE08FE7C15097F",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v974940/f1/full/update_full_cust_ELN2-W09_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "974941",
+          "versionNumber": "ELN2-W09-PRELOAD 10.0.0.1(C00R105)",
+          "fileName": "update_full_preload_ELN2-W09_all_cn_R105.zip",
+          "size": 1211841495,
+          "sha256": "9B118D02F723C48663C6582F8ACF8F13D0551B3B89C2A041DBBCF353CA7D0C7F",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v974941/f1/full/update_full_preload_ELN2-W09_all_cn_R105.zip"
         }
       ]
     },
@@ -158,6 +311,60 @@
           "size": 383644825,
           "sha256": "DDF7C4B25553CB1482339D96C76DA280B127879F4A23A93EE41866DE237BB235",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v729460/f1/full/update_full_preload_VER-N49_def_spcseas_R2.zip"
+        }
+      ]
+    },
+    {
+      "id": "MTN-N21M|C431|MTN-N21M 11.0.0.135(C431E2R103P1)",
+      "model": "MTN-N21M",
+      "prefix": "MTN",
+      "names": {
+        "cn": [
+          "荣耀 X70",
+          "荣耀 X70 Pro Max"
+        ],
+        "en": [
+          "HONOR Magic8 Lite",
+          "HONOR X9d",
+          "HONOR X9e s",
+          "HONOR Turbo"
+        ],
+        "codename": ""
+      },
+      "region": "C431",
+      "regionLabel": "Europe (C431)",
+      "vendorCountry": "def/eea",
+      "version": "MTN-N21M 11.0.0.135(C431E2R103P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-24T23:33:19Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "963035",
+          "versionNumber": "MTN-LGRP8-OVS 11.0.0.135",
+          "fileName": "update_full_base.zip",
+          "size": 6728364993,
+          "sha256": "107E3C5C8917F5C4D6382D73484927C1132BF3CA0D32C43CC2EEE3A9B009A2A7",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v963035/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "963036",
+          "versionNumber": "MTN-N21M-CUST 11.0.0.2(C431)",
+          "fileName": "update_full_cust_MTN-N21M_def_eea.zip",
+          "size": 6221103,
+          "sha256": "82CA6649793E1B0D34AB936B71C3D33CD608013DC9434D9D41AAD7EA4A55B7C3",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v963036/f1/full/update_full_cust_MTN-N21M_def_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "963037",
+          "versionNumber": "MTN-N21M-PRELOAD 11.0.0.1(C431R103)",
+          "fileName": "update_full_preload_MTN-N21M_def_eea_R103.zip",
+          "size": 1158936544,
+          "sha256": "21AD90D5FBD4442EBD36F89AE88BFC7B81480AEDB9596315BBC6517021D0728C",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v963037/f1/full/update_full_preload_MTN-N21M_def_eea_R103.zip"
         }
       ]
     },

@@ -81,5 +81,57 @@
     "source": "auto_promoted",
     "promotedAt": "2026-12-24T21:15:27Z",
     "lastCheckedAt": "2026-12-24T21:15:31Z"
+  },
+  {
+    "model": "MLA-W09",
+    "cust": "C431",
+    "vendorCountry": "def/eea",
+    "base": "MLA-LGRP12-OVS 11.0.0.127",
+    "custVer": "MLA-W09-CUST 11.0.0.2(C431)",
+    "preloadVer": "MLA-W09-PRELOAD 11.0.0.1(C431R302)",
+    "patch": "patch00",
+    "boardId": "",
+    "source": "auto_promoted",
+    "promotedAt": "2026-12-24T23:31:53Z",
+    "lastCheckedAt": "2026-12-24T23:33:06Z"
+  },
+  {
+    "model": "VER-N49P",
+    "cust": "C721",
+    "vendorCountry": "porsche/normal",
+    "base": "VER-LGRP2-OVS 11.0.0.124",
+    "custVer": "VER-N49P-CUST 11.0.0.2(C721)",
+    "preloadVer": "VER-N49P-PRELOAD 11.0.0.1(C721R2)",
+    "patch": "patch00",
+    "boardId": "",
+    "source": "auto_promoted",
+    "promotedAt": "2026-12-24T23:31:56Z",
+    "lastCheckedAt": "2026-12-24T23:33:11Z"
+  },
+  {
+    "model": "ELN2-W09",
+    "cust": "C00",
+    "vendorCountry": "all/cn",
+    "base": "ELN2-LGRP11-CHN 10.0.0.201(SP1)",
+    "custVer": "ELN2-W09-CUST 10.0.0.200(C00)",
+    "preloadVer": "ELN2-W09-PRELOAD 10.0.0.1(C00R105)",
+    "patch": "patch00",
+    "boardId": "",
+    "source": "auto_promoted",
+    "promotedAt": "2026-12-24T23:32:55Z",
+    "lastCheckedAt": "2026-12-24T23:33:16Z"
+  },
+  {
+    "model": "MTN-N21M",
+    "cust": "C431",
+    "vendorCountry": "def/eea",
+    "base": "MTN-LGRP8-OVS 11.0.0.135",
+    "custVer": "MTN-N21M-CUST 11.0.0.2(C431)",
+    "preloadVer": "MTN-N21M-PRELOAD 11.0.0.1(C431R103)",
+    "patch": "patch00",
+    "boardId": "",
+    "source": "auto_promoted",
+    "promotedAt": "2026-12-24T23:32:58Z",
+    "lastCheckedAt": "2026-12-24T23:33:20Z"
   }
 ]
