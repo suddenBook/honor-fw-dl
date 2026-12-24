@@ -1,6 +1,6 @@
 # Honor Full Firmware Catalog
 
-Last updated: `2026-12-24T20:15:17Z` | Complete 3-package bundles: **5**
+Last updated: `2026-12-24T20:45:23Z` | Complete 3-package bundles: **5**
 
 | Device | Model | Region | Version | Files |
 | :--- | :--- | :--- | :--- | :--- |

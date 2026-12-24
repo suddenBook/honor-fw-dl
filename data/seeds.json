@@ -11,7 +11,7 @@
     "clientVersion": "170033100",
     "source": "curated",
     "latestKnown": "MTN-LGRP7-CHN 11.0.0.112(SP6)",
-    "lastCheckedAt": "2026-12-24T19:58:49Z"
+    "lastCheckedAt": "2026-12-24T20:44:22Z"
   },
   {
     "model": "MTN-N21",
@@ -25,7 +25,7 @@
     "clientVersion": "140100136",
     "source": "curated",
     "latestKnown": "MTN-LGRP8-OVS 11.0.0.131",
-    "lastCheckedAt": "2026-12-24T19:59:07Z"
+    "lastCheckedAt": "2026-12-24T20:44:30Z"
   },
   {
     "model": "MTN-N21",
@@ -39,7 +39,7 @@
     "clientVersion": "140100136",
     "source": "curated",
     "latestKnown": "MTN-LGRP8-OVS 11.0.0.131",
-    "lastCheckedAt": "2026-12-24T19:59:46Z"
+    "lastCheckedAt": "2026-12-24T20:44:37Z"
   },
   {
     "model": "VER-N49",
@@ -53,7 +53,7 @@
     "clientVersion": "140100136",
     "source": "curated",
     "latestKnown": "VER-LGRP2-OVS 10.0.0.159",
-    "lastCheckedAt": "2026-12-24T19:59:58Z"
+    "lastCheckedAt": "2026-12-24T20:44:43Z"
   },
   {
     "model": "MBH-N49",
@@ -67,6 +67,6 @@
     "clientVersion": "140100136",
     "source": "curated",
     "latestKnown": "MBH-LGRP2-OVS 11.0.0.136",
-    "lastCheckedAt": "2026-12-24T20:00:40Z"
+    "lastCheckedAt": "2026-12-24T20:44:49Z"
   }
 ]
