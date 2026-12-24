@@ -1,9 +1,9 @@
 {
   "lastCdnId": 984000,
   "lastHitId": 983505,
-  "backfillNextId": 984000,
+  "backfillNextId": 983000,
   "backfillFloorId": 650000,
-  "backfillTotalScanned": 0,
-  "lastCdnScanAt": "",
-  "lastRunAt": "2026-12-24T20:45:23Z"
+  "backfillTotalScanned": 1000,
+  "lastCdnScanAt": "2026-12-24T21:15:24Z",
+  "lastRunAt": "2026-12-24T21:15:31Z"
 }

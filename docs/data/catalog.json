@@ -1,10 +1,62 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T20:45:23Z",
+  "generatedAt": "2026-12-24T21:15:31Z",
   "stats": {
-    "bundleCount": 5
+    "bundleCount": 6
   },
   "bundles": [
+    {
+      "id": "BRP-N21M|C430|BRP-N21M 11.0.0.127(C430E4R2P1)",
+      "model": "BRP-N21M",
+      "prefix": "BRP",
+      "names": {
+        "cn": [
+          "荣耀 X60 Pro",
+          "荣耀 X60 Pro 卫星版"
+        ],
+        "en": [
+          "HONOR Magic7 Lite",
+          "HONOR X9c"
+        ],
+        "codename": ""
+      },
+      "region": "C430",
+      "regionLabel": "Europe (C430)",
+      "vendorCountry": "opr/eea",
+      "version": "BRP-N21M 11.0.0.127(C430E4R2P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-12-01",
+      "updatedAt": "2026-12-24T21:15:30Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "983506",
+          "versionNumber": "BRP-LGRP2-OVS 11.0.0.127",
+          "fileName": "update_full_base.zip",
+          "size": 6241909718,
+          "sha256": "D730D58115532E013CCA2ABE2BD3C6623FAC7A1B7F3C6351A47E1F6E08F82959",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v983506/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "983510",
+          "versionNumber": "BRP-N21M-CUST 11.0.0.4(C430)",
+          "fileName": "update_full_cust_BRP-N21M_opr_eea.zip",
+          "size": 196818619,
+          "sha256": "21E270105F76B3CDF386C60A207BE74F6CA38E3C9860A45D8DDBDC61BFD9FF13",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v983510/f1/full/update_full_cust_BRP-N21M_opr_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "983511",
+          "versionNumber": "BRP-N21M-PRELOAD 11.0.0.1(C430R2)",
+          "fileName": "update_full_preload_BRP-N21M_opr_eea_R2.zip",
+          "size": 7027684,
+          "sha256": "7B0DD9F2CD3CAF892E0C82026A605E592A5E75AD6709A663C6B24F58384E7F78",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v983511/f1/full/update_full_preload_BRP-N21M_opr_eea_R2.zip"
+        }
+      ]
+    },
     {
       "id": "MBH-N49|C431|MBH-N49 11.0.0.136(C431E3R2P1)",
       "model": "MBH-N49",

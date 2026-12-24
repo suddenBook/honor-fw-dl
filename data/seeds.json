@@ -68,5 +68,18 @@
     "source": "curated",
     "latestKnown": "MBH-LGRP2-OVS 11.0.0.136",
     "lastCheckedAt": "2026-12-24T20:44:49Z"
+  },
+  {
+    "model": "BRP-N21M",
+    "cust": "C430",
+    "vendorCountry": "opr/eea",
+    "base": "BRP-LGRP2-OVS 11.0.0.127",
+    "custVer": "BRP-N21M-CUST 11.0.0.4(C430)",
+    "preloadVer": "BRP-N21M-PRELOAD 11.0.0.1(C430R2)",
+    "patch": "patch00",
+    "boardId": "",
+    "source": "auto_promoted",
+    "promotedAt": "2026-12-24T21:15:27Z",
+    "lastCheckedAt": "2026-12-24T21:15:31Z"
   }
 ]
