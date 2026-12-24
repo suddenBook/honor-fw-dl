@@ -18,7 +18,7 @@ CLI tool and automated static catalog (GitHub Pages) to query, probe, inspect, d
 | `data/cdn_staging.json` | Internal CDN staging cache for incomplete packages (hidden until matched into a full 3-package trio) |
 | `docs/` | Zero-build static GitHub Pages frontend (`index.html`, `styles.css`, `app.js`, `data/catalog.json`) |
 | `.github/workflows/update-catalog.yml` | Weekly scheduled + manual forward catalog refresh workflow |
-| `.github/workflows/backfill-catalog.yml` | Automatic 3x-daily + manual reverse CDN bulk backfill workflow (sweeps `v984000 -> v650000` in resumable chunks) |
+| `.github/workflows/backfill-catalog.yml` | Continuous multi-batch + 3x-daily reverse CDN backfill workflow (sweeps `v984000 -> v1` in resumable 2-hour chunks) |
 | `.github/workflows/check-firmware.yml` | On-demand single-model query workflow (`workflow_dispatch`) |
 
 ## PKI Setup
@@ -127,7 +127,7 @@ python3 -m http.server -d docs 8080
 2. Enable GitHub Pages under **Settings -> Pages**:
    - **Source**: `Deploy from a branch`
    - **Branch**: `main`, folder: `/docs`
-3. Trigger **Actions -> Update Honor Firmware Catalog -> Run workflow** to run immediately (thereafter runs automatically every Monday at `03:00 UTC`).
+3. Trigger **Actions -> Update Honor Firmware Catalog -> Run workflow** to run immediately (thereafter runs automatically every Monday at `11:00 UTC`, checking all tracked seeds and forward-scanning new weekly CDN IDs to auto-discover newly launched Honor models).
 
 Visitors browse static CDN links on GitHub Pages without needing PKI. Community PRs can add new model seeds directly to `data/seeds.json`.
 
