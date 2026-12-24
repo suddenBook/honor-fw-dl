@@ -45,6 +45,7 @@ jobs:
 
       - name: Build hybrid firmware catalog
         env:
+          PYTHONUNBUFFERED: "1"
           # Secrets are read directly from env by honor_fw_dl.py and never written to git or logs
           HONOR_DEVICE_CERTIFICATE: ${{ secrets.HONOR_DEVICE_CERTIFICATE }}
           HONOR_KEY_ATTESTATION: ${{ secrets.HONOR_KEY_ATTESTATION }}

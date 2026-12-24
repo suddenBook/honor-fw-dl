@@ -337,10 +337,15 @@ def sync_seeded_models(
     timeout: int = 30,
 ) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]], dict[str, int]]:
     """Query all configured seeds via HnOUC (recovery + upgrade walk) and advance seeds."""
-    stats = {"seedsChecked": 0, "bundlesAddedOrUpdated": 0, "seedsAdvanced": 0, "errors": 0}
+    stats = {"seedsChecked": 0, "bundlesAddedOrUpdated": 0, "seedsAdvanced": 0, "cdnBlocked": 0, "errors": 0}
     if not dev_cert or not key_att or not device_id:
         print("[i] Skipping Stage 2 (seeded HnOUC check): HnPKI credentials not configured.")
         return seeds, existing_bundles, stats
+
+    def _count_cdn_blocks(filelists: dict[str, dict[str, Any]]) -> None:
+        for fl in (filelists or {}).values():
+            if fl.get("http") in (403, 429, 514, 567):
+                stats["cdnBlocked"] += 1
 
     updated_seeds: list[dict[str, Any]] = []
     for seed in seeds:
@@ -371,6 +376,7 @@ def sync_seeded_models(
                 timeout=timeout,
                 verbose=False,
             )
+            _count_cdn_blocks(rec_rep.get("filelists") or {})
             for step in rec_rep.get("hops") or []:
                 if step.get("http") != 200:
                     stats["errors"] += 1
@@ -408,6 +414,7 @@ def sync_seeded_models(
                 timeout=timeout,
                 verbose=False,
             )
+            _count_cdn_blocks(walk_rep.get("filelists") or {})
             last_prev_state = None
             for step in walk_rep.get("hops") or []:
                 for hop in step.get("results") or []:
@@ -466,6 +473,7 @@ def sync_seeded_models(
                     timeout=timeout,
                     verbose=False,
                 )
+                _count_cdn_blocks(rec2.get("filelists") or {})
                 for step in rec2.get("hops") or []:
                     for hop in step.get("results") or []:
                         bundle = _build_bundle_from_hop(s, hop, rec2["filelists"], models_db)
@@ -663,9 +671,14 @@ def scan_cdn_incremental(
         else:
             consecutive_empty_batches = 0
 
-    # Only advance persistent cursor when not doing a historical manual override
+    # Only advance persistent cursor when not doing a historical manual override and no WAF blocks occurred
     if start_override is None:
-        if highest_hit > int(state.get("lastHitId") or 0):
+        if stats["wafBlocks"] > 0:
+            print(
+                f"    [!] Preserving CDN watermark v{state.get('lastCdnId')} because "
+                f"{stats['wafBlocks']} EdgeOne WAF responses occurred during this scan."
+            )
+        elif highest_hit > int(state.get("lastHitId") or 0):
             state["lastHitId"] = highest_hit
             state["lastCdnId"] = highest_hit
         elif stats["circuitBroken"] == 0 and last_safe_scanned > int(state.get("lastCdnId") or 0):
@@ -914,7 +927,7 @@ def main() -> int:
     # Resolve HnPKI from env or ./pki
     dev_cert, key_att, device_id = h.resolve_pki(argparse.Namespace())
 
-    seed_stats = {"seedsChecked": 0, "bundlesAddedOrUpdated": 0, "seedsAdvanced": 0, "errors": 0}
+    seed_stats = {"seedsChecked": 0, "bundlesAddedOrUpdated": 0, "seedsAdvanced": 0, "cdnBlocked": 0, "errors": 0}
     if not args.skip_seeds:
         seeds, existing_bundles, seed_stats = sync_seeded_models(
             seeds,
@@ -1027,8 +1040,14 @@ def main() -> int:
         f"- **Generated At**: `{now}`",
         f"- **Seeds Checked**: {seed_stats['seedsChecked']} (advanced: {seed_stats['seedsAdvanced']}, promoted from CDN: {promoted_count}, errors: {seed_stats['errors']})",
         f"- **Published 3-Package Bundles**: {len(sorted_bundles)} (updated this run: {seed_stats['bundlesAddedOrUpdated']})",
-        f"- **Internal CDN Staging**: scanned {cdn_stats['scanned']} IDs, new full pkgs staged: {cdn_stats['fullAdded']}, total staged: {len(sorted_staging)}, watermark: `v{state.get('lastCdnId')}`",
+        f"- **Internal CDN Staging**: scanned {cdn_stats['scanned']} IDs, new full pkgs staged: {cdn_stats['fullAdded']}, total staged: {len(sorted_staging)}, WAF blocks: {cdn_stats['wafBlocks']}, watermark: `v{state.get('lastCdnId')}`",
     ]
+    if seed_stats.get("cdnBlocked", 0) > 0 or cdn_stats.get("wafBlocks", 0) > 0:
+        summary_lines.append(
+            f"- **CDN Notice**: `update.hihonorcdn.com` returned WAF/rate-limit responses "
+            f"(seed filelists: {seed_stats.get('cdnBlocked', 0)}, scan: {cdn_stats.get('wafBlocks', 0)}) from this IP; "
+            "existing catalog entries were preserved. Configure optional `HONOR_PROXY` secret or run from a residential IP for full CDN metadata refreshes."
+        )
     summary_text = "\n".join(summary_lines) + "\n"
     print("\n" + summary_text)
 
