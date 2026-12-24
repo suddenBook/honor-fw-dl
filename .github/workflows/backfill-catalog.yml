@@ -1,0 +1,157 @@
+name: Backfill Honor Firmware Catalog
+
+on:
+  schedule:
+    # Run 3x daily (10:00, 16:00, 21:00 UTC) to sweep backward from newest IDs toward floor_id.
+    # Exits cleanly in ~10s if the Tailscale exit node is offline or once floor_id is reached.
+    - cron: "0 10,16,21 * * *"
+  workflow_dispatch:
+    inputs:
+      max_ids:
+        description: "Number of CDN versionIds to scan backward in this batch (10000 ≈ 30 min)"
+        type: string
+        default: "10000"
+      rps:
+        description: "Max CDN requests per second (5.5 is safe below EdgeOne shadow-drop threshold)"
+        type: string
+        default: "5.5"
+      floor_id:
+        description: "Lowest versionId to backfill down to (e.g. 650000 covers MagicOS 9/10/11)"
+        type: string
+        default: "650000"
+      start_id:
+        description: "Optional manual start versionId override (does not advance persistent backfill cursor)"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: honor-firmware-catalog
+  cancel-in-progress: false
+
+jobs:
+  backfill-catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check remaining backfill work
+        id: check-floor
+        env:
+          FLOOR_ID: ${{ inputs.floor_id || '650000' }}
+          START_ID: ${{ inputs.start_id || '' }}
+        run: |
+          if [ -n "$START_ID" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          NEXT_ID=$(python3 -c 'import json; s=json.load(open("data/state.json")); print(s.get("backfillNextId", 984000))')
+          if [ "$NEXT_ID" -lt "$FLOOR_ID" ]; then
+            echo "Backfill already reached floor v${FLOOR_ID} (cursor v${NEXT_ID}); skipping."
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Backfill cursor at v${NEXT_ID} (target floor v${FLOOR_ID})."
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Python
+        if: steps.check-floor.outputs.should_run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Detect optional Tailscale exit node configuration
+        if: steps.check-floor.outputs.should_run == 'true'
+        id: ts-cfg
+        env:
+          HAS_ID: ${{ secrets.TS_OAUTH_CLIENT_ID != '' }}
+          HAS_SECRET: ${{ secrets.TS_OAUTH_SECRET != '' }}
+          HAS_EXIT: ${{ secrets.TS_EXIT_NODE != '' }}
+        run: |
+          if [ "$HAS_ID" = "true" ] && [ "$HAS_SECRET" = "true" ] && [ "$HAS_EXIT" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Connect to Tailscale
+        if: steps.check-floor.outputs.should_run == 'true' && steps.ts-cfg.outputs.enabled == 'true'
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Enable Tailscale exit node
+        if: steps.check-floor.outputs.should_run == 'true' && steps.ts-cfg.outputs.enabled == 'true'
+        id: ts-exit
+        env:
+          TS_EXIT_NODE: ${{ secrets.TS_EXIT_NODE }}
+        run: |
+          if sudo tailscale ping --tsmp --c 1 --timeout 5s "$TS_EXIT_NODE" >/dev/null 2>&1; then
+            sudo -E tailscale set --exit-node="$TS_EXIT_NODE" --exit-node-allow-lan-access=true
+            code=$(curl -sS --max-time 8 -A "Mozilla/5.0" -o /dev/null -w "%{http_code}" \
+              "http://update.hihonorcdn.com/TDS/data/bl/files/v960931/f1/full/filelist.xml" || echo "000")
+            echo "Exit node active; Honor CDN probe returned HTTP ${code}"
+            if [ "$code" = "200" ]; then
+              echo "ready=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "::warning::Honor CDN returned HTTP ${code} through exit node; skipping backfill batch."
+              echo "ready=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "Tailscale exit node is offline/asleep; skipping scheduled backfill cleanly."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run reverse CDN backfill and Auto-Seed Promotion
+        if: steps.check-floor.outputs.should_run == 'true' && (steps.ts-exit.outputs.ready == 'true' || steps.ts-cfg.outputs.enabled == 'false')
+        env:
+          PYTHONUNBUFFERED: "1"
+          HONOR_DEVICE_CERTIFICATE: ${{ secrets.HONOR_DEVICE_CERTIFICATE }}
+          HONOR_KEY_ATTESTATION: ${{ secrets.HONOR_KEY_ATTESTATION }}
+          HONOR_DEVICE_ID: ${{ secrets.HONOR_DEVICE_ID }}
+          HONOR_PROXY: ${{ secrets.HONOR_PROXY }}
+          MAX_IDS: ${{ inputs.max_ids || '10000' }}
+          RPS: ${{ inputs.rps || '5.5' }}
+          FLOOR_ID: ${{ inputs.floor_id || '650000' }}
+          START_ID: ${{ inputs.start_id || '' }}
+        run: |
+          set -euo pipefail
+          args=(
+            --skip-seeds
+            --backfill
+            --backfill-floor "$FLOOR_ID"
+            --cdn-max-ids "$MAX_IDS"
+            --cdn-workers 12
+            --cdn-rps "$RPS"
+            --cdn-timeout 2.5
+            --summary-out "$GITHUB_STEP_SUMMARY"
+          )
+          if [ -n "$START_ID" ]; then
+            args+=(--cdn-start "$START_ID")
+          fi
+          python3 catalog_builder.py "${args[@]}"
+
+      - name: Disable Tailscale exit node
+        if: always() && steps.ts-cfg.outputs.enabled == 'true'
+        run: sudo -E tailscale set --exit-node= || true
+
+      - name: Commit backfill progress and newly promoted bundles
+        if: steps.check-floor.outputs.should_run == 'true' && (steps.ts-exit.outputs.ready == 'true' || steps.ts-cfg.outputs.enabled == 'false')
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/seeds.json data/state.json data/cdn_staging.json docs/data/catalog.json CATALOG.md
+          if git diff --staged --quiet; then
+            echo "No backfill changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(backfill): scan historical Honor CDN packages [skip ci]"
+          git push

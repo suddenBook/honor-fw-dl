@@ -17,7 +17,7 @@ on:
       cdn_max_ids:
         description: "Max CDN versionIds to scan"
         type: string
-        default: "1200"
+        default: "4000"
       cdn_start_id:
         description: "Optional manual CDN start versionId (backfill; does not advance watermark)"
         type: string
@@ -88,11 +88,11 @@ jobs:
           HONOR_PROXY: ${{ secrets.HONOR_PROXY }}
           RUN_SEEDS: ${{ github.event_name == 'schedule' || inputs.run_seeds }}
           RUN_CDN: ${{ github.event_name == 'schedule' || inputs.run_cdn_scan }}
-          CDN_MAX_IDS: ${{ inputs.cdn_max_ids || '1200' }}
+          CDN_MAX_IDS: ${{ inputs.cdn_max_ids || '4000' }}
           CDN_START_ID: ${{ inputs.cdn_start_id || '' }}
         run: |
           set -euo pipefail
-          args=(--cdn-max-ids "$CDN_MAX_IDS" --summary-out "$GITHUB_STEP_SUMMARY")
+          args=(--cdn-max-ids "$CDN_MAX_IDS" --cdn-workers 12 --cdn-rps 5.5 --cdn-timeout 2.5 --summary-out "$GITHUB_STEP_SUMMARY")
           if [ "$RUN_SEEDS" = "false" ]; then
             args+=(--skip-seeds --skip-promote)
           fi

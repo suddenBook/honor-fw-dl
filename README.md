@@ -17,7 +17,8 @@ CLI tool and automated static catalog (GitHub Pages) to query, probe, inspect, d
 | `data/state.json` | Persistent incremental CDN watermark (`lastCdnId`) |
 | `data/cdn_staging.json` | Internal CDN staging cache for incomplete packages (hidden until matched into a full 3-package trio) |
 | `docs/` | Zero-build static GitHub Pages frontend (`index.html`, `styles.css`, `app.js`, `data/catalog.json`) |
-| `.github/workflows/update-catalog.yml` | Weekly scheduled + manual catalog refresh workflow |
+| `.github/workflows/update-catalog.yml` | Weekly scheduled + manual forward catalog refresh workflow |
+| `.github/workflows/backfill-catalog.yml` | Automatic 3x-daily + manual reverse CDN bulk backfill workflow (sweeps `v984000 -> v650000` in resumable chunks) |
 | `.github/workflows/check-firmware.yml` | On-demand single-model query workflow (`workflow_dispatch`) |
 
 ## PKI Setup
@@ -102,10 +103,15 @@ python3 honor_fw_dl.py extract 960931 --parts boot,init_boot,vbmeta -o ./extract
 python3 honor_fw_dl.py extract ./downloads/update_full_base.zip --all -o ./extracted
 ```
 
-### 7. Run hybrid catalog builder locally
+### 7. Run hybrid catalog builder / reverse bulk backfill locally
 
 ```bash
-python3 catalog_builder.py --cdn-max-ids 200
+# Forward check + incremental scan
+python3 catalog_builder.py --cdn-max-ids 4000
+
+# Reverse bulk backfill (scans downward from newest IDs with periodic checkpoints & Canary WAF guard)
+python3 catalog_builder.py --skip-seeds --backfill --cdn-max-ids 10000 --cdn-rps 6.0
+
 # Preview GitHub Pages locally:
 python3 -m http.server -d docs 8080
 ```
@@ -152,8 +158,6 @@ Visitors browse static CDN links on GitHub Pages without needing PKI. Community 
 | `C675` | India | Open Market | - |
 | `C900` | Global | General Free International | - |
 | `C901` | Global (Consolidated) | Open Market | *(see note below)* |
-
-> **Global Region Consolidation (`C901`)**: To increase the speed of update distribution and reduce software maintenance costs, Honor has consolidated almost all global regions—excluding Europe (`C430`/`C431`/`C432`) and China (`C00`)—under the `C901` designation (including `C185` Middle East/Africa, `C636` Asia-Pacific, `C601`/`C605` Latin America, and `C170`/`C433`). The device's hardware-based original region identifier is not deleted: after updating, a **Custom Version** entry under **Settings → About Phone** still shows the original region code (e.g., `C185` or `C636`).
 
 ## Notes
 

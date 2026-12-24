@@ -15,15 +15,17 @@ Pure Python 3 standard library. Imports network/parsing primitives from honor_fw
 from __future__ import annotations
 
 import argparse
+import asyncio
 import concurrent.futures
 import datetime as dt
 import json
 import os
 import random
 import re
+import socket
 import sys
 import time
-from typing import Any
+from typing import Any, Callable
 
 import honor_fw_dl as h
 
@@ -94,13 +96,16 @@ def format_region_label(code: str) -> str:
 
 
 # Regex patterns for parsing VERSION.mbn and zip filenames
-RE_BASE_MBN = re.compile(r"^([A-Z0-9]{3,5})-LGRP\d+-(CHN|OVS)\s+(.+)$")
-RE_CUST_MBN = re.compile(r"^([A-Z0-9]{3,5}-[A-Z0-9]+)-CUST\s+([^(]+)\((C\d+)\)$")
-RE_PRELOAD_MBN = re.compile(r"^([A-Z0-9]{3,5}-[A-Z0-9]+)-PRELOAD\s+([^(]+)\((C\d+)R\d+\)$")
+RE_BASE_MBN = re.compile(r"^([A-Z0-9]{3,5})-[A-Z]GRP\d+-(CHN|OVS)\s+(.+)$")
+RE_CUST_MBN = re.compile(r"^([A-Z0-9]{3,5}-[A-Z0-9]+)-CUST\s+([^(]+)\((?:SP\d+)?(C\d+)[^)]*\)$")
+RE_PRELOAD_MBN = re.compile(r"^([A-Z0-9]{3,5}-[A-Z0-9]+)-PRELOAD\s+([^(]+)\((?:SP\d+)?(C\d+)[^)]*\)$")
 RE_ZIP_MODEL_VC = re.compile(
-    r"^update_full_(?:cust|preload)_([A-Z0-9]{3,5}-[A-Z0-9]+)_([a-z0-9]+)_([a-z0-9]+)(?:_R\d+)?\.zip$",
+    r"^update_full_(?:cust|preload)_([A-Z0-9]{3,5}-[A-Z0-9]+)_([a-z0-9]+)_([a-z0-9]+)(?:_[^.]+)?\.zip$",
     re.IGNORECASE,
 )
+
+# Known-alive full package used as canary to detect EdgeOne silent shadow-drops
+CANARY_VERSION_ID = 960931
 
 
 def utc_now_iso() -> str:
@@ -589,12 +594,10 @@ def parse_cdn_package_metadata(
         prefix = prefix or model_code.split("-", 1)[0]
         vendor_country = f"{m_fn.group(2).lower()}/{m_fn.group(3).lower()}"
 
-    vab = fl.get("virtualAb") or {}
     return {
         "versionId": str(fl["versionId"]),
         "prefix": prefix,
         "model": model_code,
-        "names": lookup_device_names(models_db, model_code, prefix),
         "role": role or "unknown",
         "packageType": fl.get("packageType") or "full",
         "versionMbn": version_mbn,
@@ -603,7 +606,6 @@ def parse_cdn_package_metadata(
         "vendorCountry": vendor_country,
         "sdkVersion": fl.get("sdkVersion") or "",
         "securityPatch": fl.get("securityPatch") or "",
-        "forceCowCompress": vab.get("forceCowCompress") == "1",
         "fileName": fname,
         "size": zip_f["size"],
         "sha256": zip_f["sha256"],
@@ -612,123 +614,317 @@ def parse_cdn_package_metadata(
     }
 
 
+def _resolve_cdn_ipv4s() -> list[str]:
+    infos = socket.getaddrinfo(h.CDN_HOST, 80, socket.AF_INET, socket.SOCK_STREAM)
+    ips = sorted({ai[4][0] for ai in infos})
+    if not ips:
+        raise RuntimeError(f"Could not resolve IPv4 addresses for {h.CDN_HOST}")
+    return ips
+
+
+async def _async_fetch_filelist_one(
+    vid: int,
+    ip: str,
+    timeout: float,
+    user_agent: str = h.DEFAULT_CDN_UA,
+) -> tuple[int, dict[str, Any] | None, str]:
+    """Fetch one filelist.xml via non-blocking IPv4 HTTP/1.1 without subprocess overhead."""
+    path = f"{h.CDN_PREFIX}/v{vid}/f1/full/filelist.xml"
+    req = (
+        f"GET {path} HTTP/1.1\r\n"
+        f"Host: {h.CDN_HOST}\r\n"
+        f"User-Agent: {user_agent}\r\n"
+        f"Accept-Encoding: identity\r\n"
+        f"Connection: close\r\n\r\n"
+    ).encode("ascii")
+    writer = None
+    try:
+        reader, writer = await asyncio.wait_for(asyncio.open_connection(ip, 80), timeout=timeout)
+        writer.write(req)
+        await writer.drain()
+        hdr_raw = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), timeout=timeout)
+        m_st = re.match(rb"HTTP/\d\.\d (\d+)", hdr_raw)
+        code = int(m_st.group(1)) if m_st else 0
+        if code in (403, 429, 514, 567):
+            return vid, None, f"waf_{code}"
+        if code != 200:
+            return vid, None, f"http_{code}"
+
+        m_cl = re.search(rb"(?i)Content-Length:\s*(\d+)", hdr_raw)
+        is_chunked = bool(re.search(rb"(?i)Transfer-Encoding:\s*chunked", hdr_raw))
+        if m_cl:
+            xml_b = await asyncio.wait_for(reader.readexactly(int(m_cl.group(1))), timeout=timeout)
+        elif is_chunked:
+            parts = []
+            while True:
+                line = await asyncio.wait_for(reader.readline(), timeout=timeout)
+                sz = int(line.split(b";", 1)[0].strip(), 16)
+                if sz == 0:
+                    break
+                parts.append(await asyncio.wait_for(reader.readexactly(sz), timeout=timeout))
+                await asyncio.wait_for(reader.readexactly(2), timeout=timeout)
+            xml_b = b"".join(parts)
+        else:
+            xml_b = await asyncio.wait_for(reader.read(65536), timeout=timeout)
+
+        fl = h.parse_filelist_xml(vid, xml_b)
+        fl["http"] = 200
+        fl["url"] = h.cdn_url(vid, "full/filelist.xml")
+        return vid, fl, "ok"
+    except asyncio.TimeoutError:
+        return vid, None, "timeout"
+    except Exception:
+        return vid, None, "err"
+    finally:
+        if writer is not None:
+            writer.close()
+
+
+async def _async_scan_chunk(
+    vids: list[int],
+    cdn_ips: list[str],
+    *,
+    workers: int,
+    rps: float,
+    timeout: float,
+) -> list[tuple[int, dict[str, Any] | None, str]]:
+    """Scan a chunk of versionIds with token-bucket pacing and bounded concurrency."""
+    sem = asyncio.Semaphore(max(1, workers))
+    interval = 1.0 / max(0.5, rps)
+    pace_lock = asyncio.Lock()
+    next_slot = time.monotonic()
+
+    async def worker_task(idx: int, vid: int) -> tuple[int, dict[str, Any] | None, str]:
+        nonlocal next_slot
+        async with pace_lock:
+            now = time.monotonic()
+            wait = next_slot - now
+            next_slot = max(now, next_slot) + interval
+        if wait > 0:
+            await asyncio.sleep(wait)
+        async with sem:
+            ip = cdn_ips[(vid + idx) % len(cdn_ips)]
+            return await _async_fetch_filelist_one(vid, ip, timeout)
+
+    return await asyncio.gather(*(worker_task(i, v) for i, v in enumerate(vids)))
+
+
+def _check_canary(cdn_ips: list[str] | None, *, proxy: str | None, timeout: float) -> bool:
+    """Verify EdgeOne is not shadow-dropping requests by probing a known-alive full package."""
+    if proxy or not cdn_ips:
+        try:
+            fl = h.fetch_filelist(CANARY_VERSION_ID, proxy=proxy, timeout=max(3, int(timeout) + 1), retries=0)
+            return fl.get("http") == 200
+        except Exception:
+            return False
+    _, _, st = asyncio.run(_async_fetch_filelist_one(CANARY_VERSION_ID, cdn_ips[0], max(2.5, timeout)))
+    return st == "ok"
+
+
 def scan_cdn_incremental(
     state: dict[str, Any],
     existing_cdn: dict[str, dict[str, Any]],
     models_db: dict[str, Any],
     *,
     start_override: int | None = None,
+    backfill: bool = False,
+    backfill_floor: int = 650000,
     max_ids: int = 1200,
-    workers: int = 4,
-    probe_timeout: int = 4,
+    workers: int = 12,
+    rps: float = 6.0,
+    probe_timeout: float = 2.0,
+    chunk_size: int = 200,
+    checkpoint_cb: Callable[[dict[str, Any], dict[str, dict[str, Any]]], None] | None = None,
     proxy: str | None = None,
 ) -> tuple[dict[str, Any], dict[str, dict[str, Any]], dict[str, int]]:
     """
-    Politely scan CDN versionIds in batches with jitter and WAF circuit-breaker.
-    Only advances state['lastCdnId'] safely up to the highest confirmed hit + small margin,
-    so temporary WAF blocks or empty future ranges never skip real releases.
+    High-throughput, WAF-safe CDN scanner supporting:
+      - Forward incremental mode (default): scans upward from state['lastCdnId'] + 1
+      - Reverse backfill mode (--backfill): scans downward from state['backfillNextId'] toward backfill_floor
+    Uses pure-stdlib asyncio IPv4 with token-bucket pacing, Canary liveness guard (v960931),
+    AIMD backoff on EdgeOne shadow-drops/WAF, and periodic checkpoint persistence.
     """
-    stats = {"scanned": 0, "http200": 0, "fullAdded": 0, "wafBlocks": 0, "circuitBroken": 0}
-    start_id = start_override if start_override is not None else int(state.get("lastCdnId") or 964500) + 1
-    end_id = start_id + max_ids - 1
+    stats = {
+        "scanned": 0,
+        "http200": 0,
+        "fullAdded": 0,
+        "wafBlocks": 0,
+        "canaryTrips": 0,
+        "circuitBroken": 0,
+    }
 
-    print(f"\n[*] Stage 3 CDN incremental scan: v{start_id}..v{end_id} (max={max_ids}, workers={workers}, timeout={probe_timeout}s)")
+    if backfill:
+        default_back = int(state.get("backfillNextId") or max(int(state.get("lastCdnId") or 0), 984000))
+        start_id = start_override if start_override is not None else default_back
+        if start_id < backfill_floor:
+            print(f"\n[i] Reverse backfill complete (cursor v{start_id} < floor v{backfill_floor}).")
+            return state, existing_cdn, stats
+        end_id = max(backfill_floor, start_id - max_ids + 1)
+        all_vids = list(range(start_id, end_id - 1, -1))
+        mode_label = f"REVERSE BACKFILL v{start_id} -> v{end_id} (floor v{backfill_floor})"
+    else:
+        start_id = start_override if start_override is not None else int(state.get("lastCdnId") or 984000) + 1
+        end_id = start_id + max_ids - 1
+        all_vids = list(range(start_id, end_id + 1))
+        mode_label = f"FORWARD INCREMENTAL v{start_id} -> v{end_id}"
 
-    batch_size = max(workers * 3, 12)
+    cdn_ips = None if proxy else _resolve_cdn_ipv4s()
+    current_rps = max(1.0, float(rps))
+    print(
+        f"\n[*] Stage 3 CDN scan [{mode_label}]: count={len(all_vids)}, "
+        f"workers={workers}, rps={current_rps:.1f}, timeout={probe_timeout}s"
+    )
+
+    if not _check_canary(cdn_ips, proxy=proxy, timeout=probe_timeout):
+        print(f"    [!] Pre-scan canary v{CANARY_VERSION_ID} unreachable; aborting CDN scan without moving cursor.")
+        stats["circuitBroken"] = 1
+        stats["canaryTrips"] += 1
+        return state, existing_cdn, stats
+
     highest_hit = int(state.get("lastHitId") or 0)
-    last_safe_scanned = start_id - 1
-    consecutive_empty_batches = 0
-    consecutive_waf = 0
+    last_safe_forward = int(state.get("lastCdnId") or 0)
+    consecutive_empty_ids = 0
+    chunks_since_checkpoint = 0
+    t_start = time.monotonic()
 
-    def fetch_one(vid: int) -> tuple[int, dict[str, Any] | None, str]:
-        time.sleep(random.uniform(0.12, 0.30))
+    def scan_chunk_proxy(vids: list[int]) -> list[tuple[int, dict[str, Any] | None, str]]:
+        def _one(vid: int) -> tuple[int, dict[str, Any] | None, str]:
+            time.sleep(1.0 / max(1.0, current_rps))
+            try:
+                fl = h.fetch_filelist(vid, proxy=proxy, timeout=max(2, int(probe_timeout)), retries=0)
+                st = fl.get("http")
+                if st == 200:
+                    return vid, fl, "ok"
+                if st in (403, 429, 514, 567):
+                    return vid, None, f"waf_{st}"
+                return vid, None, f"http_{st}"
+            except Exception:
+                return vid, None, "timeout"
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(workers, 8)) as ex:
+            return list(ex.map(_one, vids))
+
+    def inspect_full_pkg(fl: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
         try:
-            fl = h.fetch_filelist(vid, proxy=proxy, timeout=probe_timeout, retries=0)
-            st = fl.get("http")
-            if st == 200:
-                return vid, fl, "ok"
-            if st in (403, 429, 514, 567):
-                return vid, None, f"waf_{st}"
-            return vid, None, f"http_{st}"
-        except Exception:
-            return vid, None, "timeout"
+            zmeta = h.inspect_remote_zip_meta(fl, proxy=proxy, timeout=12)
+        except Exception as exc:
+            zmeta = {}
+            print(f"    [!] Range inspect failed for v{fl['versionId']}: {exc}", file=sys.stderr)
+        return fl, zmeta
 
-    for b_start in range(start_id, end_id + 1, batch_size):
-        b_end = min(end_id, b_start + batch_size - 1)
-        batch_ids = list(range(b_start, b_end + 1))
+    for offset in range(0, len(all_vids), chunk_size):
+        chunk_vids = all_vids[offset : offset + chunk_size]
+        chunk_results: list[tuple[int, dict[str, Any] | None, str]] | None = None
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
-            results = list(ex.map(fetch_one, batch_ids))
+        for attempt in range(3):
+            if proxy or not cdn_ips:
+                res = scan_chunk_proxy(chunk_vids)
+            else:
+                res = asyncio.run(
+                    _async_scan_chunk(
+                        chunk_vids,
+                        cdn_ips,
+                        workers=workers,
+                        rps=current_rps,
+                        timeout=probe_timeout,
+                    )
+                )
 
-        batch_hits = 0
-        batch_waf = 0
-        for vid, fl, status in results:
+            c_waf = sum(1 for _, _, st in res if st.startswith("waf_"))
+            c_hits = sum(1 for _, fl, _ in res if fl is not None)
+            canary_ok = _check_canary(cdn_ips, proxy=proxy, timeout=probe_timeout)
+
+            if canary_ok and c_waf < 2:
+                chunk_results = res
+                break
+
+            stats["canaryTrips"] += 1
+            stats["wafBlocks"] += c_waf
+            current_rps = max(2.0, current_rps * 0.6)
+            print(
+                f"    [!] Chunk v{chunk_vids[0]}..v{chunk_vids[-1]} failed health check "
+                f"(hits={c_hits}, waf={c_waf}, canary={canary_ok}); cooling 45s and lowering rps -> {current_rps:.1f}"
+            )
+            if attempt < 2:
+                time.sleep(45.0)
+            else:
+                stats["circuitBroken"] = 1
+                print("    [!] Circuit breaker tripped after retries; preserving safe cursor.")
+
+        if chunk_results is None:
+            break
+
+        full_fls: list[dict[str, Any]] = []
+        chunk_hits = 0
+        for vid, fl, status in chunk_results:
             stats["scanned"] += 1
             if status.startswith("waf_"):
-                batch_waf += 1
                 stats["wafBlocks"] += 1
                 continue
             if fl is None:
                 continue
-            batch_hits += 1
+            chunk_hits += 1
             stats["http200"] += 1
             if vid > highest_hit:
                 highest_hit = vid
-
             if fl.get("packageType") == "full":
-                try:
-                    zmeta = h.inspect_remote_zip_meta(fl, proxy=proxy, timeout=15)
-                except Exception as exc:
-                    zmeta = {}
-                    print(f"    [!] Range inspect failed for v{vid}: {exc}", file=sys.stderr)
-                rec = parse_cdn_package_metadata(fl, zmeta, models_db)
-                if rec:
-                    is_new = rec["versionId"] not in existing_cdn
-                    existing_cdn[rec["versionId"]] = rec
-                    if is_new:
-                        stats["fullAdded"] += 1
-                    print(
-                        f"    [FULL v{vid}] {rec['role']:7s} | {rec['versionMbn'] or rec['fileName']} "
-                        f"({h.human_size(rec['size'])})"
-                    )
+                full_fls.append(fl)
 
-        if batch_waf >= max(2, len(batch_ids) // 2):
-            consecutive_waf += 1
-            print(f"    [!] EdgeOne WAF responses detected ({batch_waf}/{len(batch_ids)}); backing off...")
-            if consecutive_waf >= 2:
-                stats["circuitBroken"] = 1
-                print("    [!] Circuit breaker tripped on WAF; stopping CDN scan cleanly.")
-                break
-            time.sleep(5.0)
-            continue
-        else:
-            consecutive_waf = 0
+        if full_fls:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+                for fl, zmeta in ex.map(inspect_full_pkg, full_fls):
+                    rec = parse_cdn_package_metadata(fl, zmeta, models_db)
+                    if rec:
+                        is_new = rec["versionId"] not in existing_cdn
+                        existing_cdn[rec["versionId"]] = rec
+                        if is_new:
+                            stats["fullAdded"] += 1
+                        print(
+                            f"    [FULL v{rec['versionId']}] {rec['role']:7s} | "
+                            f"{rec['versionMbn'] or rec['fileName']} ({h.human_size(rec['size'])})"
+                        )
 
-        last_safe_scanned = b_end
-        if batch_hits == 0:
-            consecutive_empty_batches += 1
-            # Stop after 12 consecutive empty batches (~144 IDs) when past the live CDN tip
-            if consecutive_empty_batches >= 12 and start_override is None:
-                print(f"    [i] Reached empty CDN frontier after v{highest_hit}; stopping cleanly.")
-                break
-        else:
-            consecutive_empty_batches = 0
+        # Advance cursor safely after verified chunk
+        if start_override is None:
+            if backfill:
+                state["backfillNextId"] = chunk_vids[-1] - 1
+                state["backfillFloorId"] = backfill_floor
+                state["backfillTotalScanned"] = int(state.get("backfillTotalScanned") or 0) + len(chunk_vids)
+            else:
+                last_safe_forward = max(last_safe_forward, chunk_vids[-1])
+                if highest_hit > int(state.get("lastHitId") or 0):
+                    state["lastHitId"] = highest_hit
+                    state["lastCdnId"] = highest_hit
+                elif last_safe_forward > int(state.get("lastCdnId") or 0):
+                    cap = int(state.get("lastHitId") or 0) + 100 if state.get("lastHitId") else last_safe_forward
+                    state["lastCdnId"] = min(last_safe_forward, cap)
 
-    # Only advance persistent cursor when not doing a historical manual override and no WAF blocks occurred
+        elapsed = max(0.1, time.monotonic() - t_start)
+        print(
+            f"    [progress] chunk v{chunk_vids[0]}..v{chunk_vids[-1]}: "
+            f"hits={chunk_hits}, full={len(full_fls)} | total={stats['scanned']}/{len(all_vids)} "
+            f"({stats['scanned']/elapsed:.1f} IDs/s, staged={len(existing_cdn)})"
+        )
+
+        chunks_since_checkpoint += 1
+        if checkpoint_cb and chunks_since_checkpoint >= 2:
+            state["lastCdnScanAt"] = utc_now_iso()
+            checkpoint_cb(state, existing_cdn)
+            chunks_since_checkpoint = 0
+
+        if not backfill and start_override is None:
+            if chunk_hits == 0:
+                consecutive_empty_ids += len(chunk_vids)
+                if consecutive_empty_ids >= 2500:
+                    print(f"    [i] Reached empty forward frontier ({consecutive_empty_ids} empty IDs after v{highest_hit}); stopping.")
+                    break
+            else:
+                consecutive_empty_ids = 0
+
     if start_override is None:
-        if stats["wafBlocks"] > 0:
-            print(
-                f"    [!] Preserving CDN watermark v{state.get('lastCdnId')} because "
-                f"{stats['wafBlocks']} EdgeOne WAF responses occurred during this scan."
-            )
-        elif highest_hit > int(state.get("lastHitId") or 0):
-            state["lastHitId"] = highest_hit
-            state["lastCdnId"] = highest_hit
-        elif stats["circuitBroken"] == 0 and last_safe_scanned > int(state.get("lastCdnId") or 0):
-            # Never overshoot more than 50 IDs past lastHitId so future releases aren't skipped
-            cap = int(state.get("lastHitId") or 0) + 50 if state.get("lastHitId") else last_safe_scanned
-            state["lastCdnId"] = min(last_safe_scanned, cap)
         state["lastCdnScanAt"] = utc_now_iso()
+        if checkpoint_cb:
+            checkpoint_cb(state, existing_cdn)
 
     return state, existing_cdn, stats
 
@@ -857,7 +1053,7 @@ def promote_cdn_seeds(
         return seeds, existing_bundles, 0
 
     print(f"\n[*] Stage 3b Auto-Seed Promotion: testing {len(candidates)} candidate(s) from CDN discoveries...")
-    promoted = 0
+    newly_promoted: list[dict[str, Any]] = []
     for cand in candidates:
         label = f"{cand['model']} ({cand['cust']} / {cand['vendorCountry']})"
         for action in ("recovery", "upgrade"):
@@ -887,8 +1083,7 @@ def promote_cdn_seeds(
                 ]
                 if valid_results:
                     cand["promotedAt"] = utc_now_iso()
-                    seeds.append(cand)
-                    promoted += 1
+                    newly_promoted.append(cand)
                     print(f"    [PROMOTED] {label} via action={action} ({cand['base']})")
                     for hop in valid_results:
                         bundle = _build_bundle_from_hop(cand, hop, rep["filelists"], models_db)
@@ -898,7 +1093,21 @@ def promote_cdn_seeds(
             except Exception as exc:
                 print(f"    [!] Candidate probe failed for {label}: {exc}", file=sys.stderr)
 
-    return seeds, existing_bundles, promoted
+    # Immediately walk newly promoted seeds to their very latest 3-package full recovery bundle
+    if newly_promoted:
+        advanced_new, existing_bundles, _ = sync_seeded_models(
+            newly_promoted,
+            existing_bundles,
+            models_db,
+            dev_cert=dev_cert,
+            key_att=key_att,
+            device_id=device_id,
+            proxy=proxy,
+            timeout=timeout,
+        )
+        seeds.extend(advanced_new)
+
+    return seeds, existing_bundles, len(newly_promoted)
 
 
 # ==============================================================================
@@ -952,10 +1161,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--skip-cdn", action="store_true", help="Skip Stage 3 (internal CDN scan)")
     p.add_argument("--skip-promote", action="store_true", help="Skip Stage 3b (auto-seed promotion)")
     p.add_argument("--offline-models", action="store_true", help="Use cached MobileModels dictionary instead of fetching GitHub")
+    p.add_argument("--backfill", action="store_true", help="Reverse-scan downward from state.backfillNextId toward --backfill-floor")
+    p.add_argument("--backfill-floor", type=int, default=650000, help="Lowest versionId for --backfill (default: 650000)")
     p.add_argument("--cdn-start", type=int, default=None, help="Manual CDN start versionId override (does not advance watermark)")
-    p.add_argument("--cdn-max-ids", type=int, default=1200, help="Max CDN versionIds to scan per run (default: 1200)")
-    p.add_argument("--cdn-workers", type=int, default=4, help="CDN scan concurrency (default: 4)")
-    p.add_argument("--cdn-timeout", type=int, default=4, help="Per-ID CDN timeout in seconds (default: 4)")
+    p.add_argument("--cdn-max-ids", type=int, default=4000, help="Max CDN versionIds to scan per run (default: 4000)")
+    p.add_argument("--cdn-workers", type=int, default=12, help="CDN scan concurrency (default: 12)")
+    p.add_argument("--cdn-rps", type=float, default=6.0, help="Max CDN requests per second (default: 6.0)")
+    p.add_argument("--cdn-timeout", type=float, default=2.0, help="Per-ID CDN timeout in seconds (default: 2.0)")
     p.add_argument("--proxy", default=os.environ.get("HONOR_PROXY", ""), help="Optional proxy URL (or set HONOR_PROXY env)")
     p.add_argument("--timeout", type=int, default=30, help="API request timeout in seconds (default: 30)")
     p.add_argument("--summary-out", default="", help="Optional short Markdown summary path (for $GITHUB_STEP_SUMMARY)")
@@ -987,11 +1199,17 @@ def main() -> int:
         args.models_cache, proxy=proxy, timeout=args.timeout, offline=args.offline_models
     )
 
-    # Refresh names on existing records in case MobileModels added new phones
+    # Refresh names on existing published bundles in case MobileModels added new phones
     for b in existing_bundles.values():
         b["names"] = lookup_device_names(models_db, b.get("model", ""), b.get("prefix", ""))
+    # Strip bulky names field from staging records to keep cdn_staging.json compact
     for rec in existing_cdn.values():
-        rec["names"] = lookup_device_names(models_db, rec.get("model", ""), rec.get("prefix", ""))
+        rec.pop("names", None)
+
+    def _save_staging_checkpoint(st: dict[str, Any], cdn_map: dict[str, dict[str, Any]]) -> None:
+        sorted_st = sorted(cdn_map.values(), key=lambda p: int(p["versionId"]), reverse=True)
+        save_json(args.state, st)
+        save_json(args.cdn_staging, {"updatedAt": utc_now_iso(), "packages": sorted_st})
 
     # Resolve HnPKI from env or ./pki
     dev_cert, key_att, device_id = h.resolve_pki(argparse.Namespace())
@@ -1009,16 +1227,20 @@ def main() -> int:
             timeout=args.timeout,
         )
 
-    cdn_stats = {"scanned": 0, "http200": 0, "fullAdded": 0, "wafBlocks": 0, "circuitBroken": 0}
+    cdn_stats = {"scanned": 0, "http200": 0, "fullAdded": 0, "wafBlocks": 0, "canaryTrips": 0, "circuitBroken": 0}
     if not args.skip_cdn:
         state, existing_cdn, cdn_stats = scan_cdn_incremental(
             state,
             existing_cdn,
             models_db,
             start_override=args.cdn_start,
+            backfill=args.backfill,
+            backfill_floor=args.backfill_floor,
             max_ids=args.cdn_max_ids,
             workers=args.cdn_workers,
+            rps=args.cdn_rps,
             probe_timeout=args.cdn_timeout,
+            checkpoint_cb=_save_staging_checkpoint if args.cdn_start is None else None,
             proxy=proxy,
         )
 
@@ -1108,9 +1330,10 @@ def main() -> int:
         "## Honor Firmware Catalog Update Summary",
         "",
         f"- **Generated At**: `{now}`",
-        f"- **Seeds Checked**: {seed_stats['seedsChecked']} (advanced: {seed_stats['seedsAdvanced']}, promoted from CDN: {promoted_count}, errors: {seed_stats['errors']})",
+        f"- **Seeds Checked**: {seed_stats['seedsChecked']} (advanced: {seed_stats['seedsAdvanced']}, promoted from CDN: {promoted_count}, total seeds: {len(seeds)}, errors: {seed_stats['errors']})",
         f"- **Published 3-Package Bundles**: {len(sorted_bundles)} (updated this run: {seed_stats['bundlesAddedOrUpdated']})",
-        f"- **Internal CDN Staging**: scanned {cdn_stats['scanned']} IDs, new full pkgs staged: {cdn_stats['fullAdded']}, total staged: {len(sorted_staging)}, WAF blocks: {cdn_stats['wafBlocks']}, watermark: `v{state.get('lastCdnId')}`",
+        f"- **Internal CDN Staging**: scanned {cdn_stats['scanned']} IDs, new full pkgs staged: {cdn_stats['fullAdded']}, total staged: {len(sorted_staging)}, WAF/canary trips: {cdn_stats['wafBlocks']}/{cdn_stats.get('canaryTrips', 0)}",
+        f"- **Cursors**: forward `v{state.get('lastCdnId')}` | reverse backfill next `v{state.get('backfillNextId', '-')}` (floor `v{state.get('backfillFloorId', args.backfill_floor)}`)",
     ]
     if seed_stats.get("cdnBlocked", 0) > 0 or cdn_stats.get("wafBlocks", 0) > 0:
         summary_lines.append(
