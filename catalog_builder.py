@@ -725,6 +725,33 @@ def _check_canary(cdn_ips: list[str] | None, *, proxy: str | None, timeout: floa
     return st == "ok"
 
 
+def save_staging_compact(
+    path: str,
+    packages: list[dict[str, Any]],
+    failed_candidates: set[str],
+    updated_at: str,
+) -> None:
+    """Write cdn_staging.json as standard JSON with 1 compact line per package for small git diffs."""
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("{\n")
+        f.write(f'  "updatedAt": {json.dumps(updated_at)},\n')
+        f.write('  "packages": [\n')
+        for idx, rec in enumerate(packages):
+            comma = "," if idx + 1 < len(packages) else ""
+            f.write("    " + json.dumps(rec, ensure_ascii=False, separators=(",", ":")) + comma + "\n")
+        f.write("  ],\n")
+        f.write('  "failedCandidates": [\n')
+        sorted_failed = sorted(failed_candidates)
+        for idx, key in enumerate(sorted_failed):
+            comma = "," if idx + 1 < len(sorted_failed) else ""
+            f.write("    " + json.dumps(key, ensure_ascii=False) + comma + "\n")
+        f.write("  ]\n")
+        f.write("}\n")
+    os.replace(tmp, path)
+
+
 def scan_cdn_incremental(
     state: dict[str, Any],
     existing_cdn: dict[str, dict[str, Any]],
@@ -732,9 +759,10 @@ def scan_cdn_incremental(
     *,
     start_override: int | None = None,
     backfill: bool = False,
-    backfill_floor: int = 650000,
-    max_ids: int = 1200,
-    workers: int = 12,
+    backfill_floor: int = 1,
+    max_ids: int = 4000,
+    max_minutes: float = 0.0,
+    workers: int = 16,
     rps: float = 6.0,
     probe_timeout: float = 2.0,
     chunk_size: int = 200,
@@ -817,6 +845,12 @@ def scan_cdn_incremental(
         return fl, zmeta
 
     for offset in range(0, len(all_vids), chunk_size):
+        if max_minutes > 0 and (time.monotonic() - t_start) >= max_minutes * 60.0:
+            print(
+                f"    [i] Reached soft time budget ({max_minutes:.1f} min); stopping cleanly for checkpoint & promotion."
+            )
+            break
+
         chunk_vids = all_vids[offset : offset + chunk_size]
         chunk_results: list[tuple[int, dict[str, Any] | None, str]] | None = None
 
@@ -942,13 +976,28 @@ def _extract_major_ver(version_mbn: str) -> str:
     return m.group(1) if m else ""
 
 
+def _candidate_fingerprint(cand: dict[str, Any]) -> str:
+    return "|".join([
+        cand["model"].upper(),
+        cand["cust"].upper(),
+        cand["vendorCountry"].lower(),
+        cand["base"],
+        cand["custVer"],
+        cand["preloadVer"],
+    ])
+
+
 def synthesize_candidate_seeds(
     cdn_packages: dict[str, dict[str, Any]],
     existing_seeds: list[dict[str, Any]],
+    *,
+    max_generations_per_model: int = 3,
 ) -> list[dict[str, Any]]:
     """
     Find complete same-generation (base + cust + preload) trios in internal CDN staging
     whose (model, cust, vc) is not yet tracked in existing_seeds.
+    Emits up to max_generations_per_model distinct OS generations per model (newest first),
+    always prioritizing exact (model, region) cust over C901 consolidated fallback.
     """
     existing_keys = {_seed_key(s) for s in existing_seeds}
 
@@ -972,7 +1021,7 @@ def synthesize_candidate_seeds(
             preloads_by_model_reg.setdefault((model, reg), []).append(rec)
 
     candidates: list[dict[str, Any]] = []
-    seen_cands: set[tuple[str, str, str]] = set()
+    seen_fps: set[str] = set()
 
     for (model, cver), pre_list in preloads_by_model_reg.items():
         pref = model.split("-", 1)[0]
@@ -995,43 +1044,52 @@ def synthesize_candidate_seeds(
         if not exact_custs and not c901_custs:
             continue
 
-        # Sort newest versionId first and match same major OS version across the trio:
-        # 1) Exact (model, region) cust with matching major version
-        # 2) Consolidated C901 cust with matching major version (non-CN / non-Europe only)
-        # 3) Fallback to newest exact cust, then newest C901 cust
         base_sorted = sorted(base_list, key=lambda x: int(x["versionId"]), reverse=True)
         pre_sorted = sorted(pre_list, key=lambda x: int(x["versionId"]), reverse=True)
 
-        base_rec = base_sorted[0]
-        major = _extract_major_ver(base_rec.get("versionMbn", ""))
-        pre_rec = next((p for p in pre_sorted if _extract_major_ver(p.get("versionMbn", "")) == major), pre_sorted[0])
+        # Pick newest base per distinct major OS version (up to max_generations_per_model)
+        bases_by_major: list[tuple[str, dict[str, Any]]] = []
+        seen_majors: set[str] = set()
+        for b_rec in base_sorted:
+            maj = _extract_major_ver(b_rec.get("versionMbn", ""))
+            if maj not in seen_majors:
+                seen_majors.add(maj)
+                bases_by_major.append((maj, b_rec))
+                if len(bases_by_major) >= max_generations_per_model:
+                    break
 
-        cust_rec = (
-            next((c for c in exact_custs if _extract_major_ver(c.get("versionMbn", "")) == major), None)
-            or next((c for c in c901_custs if _extract_major_ver(c.get("versionMbn", "")) == major), None)
-            or (exact_custs[0] if exact_custs else c901_custs[0])
-        )
+        for major, base_rec in bases_by_major:
+            pre_rec = next((p for p in pre_sorted if _extract_major_ver(p.get("versionMbn", "")) == major), pre_sorted[0])
+            # Priority: 1) exact same-major cust, 2) C901 same-major cust (non-CN/non-EU), 3) newest exact/C901
+            cust_rec = (
+                next((c for c in exact_custs if _extract_major_ver(c.get("versionMbn", "")) == major), None)
+                or next((c for c in c901_custs if _extract_major_ver(c.get("versionMbn", "")) == major), None)
+                or (exact_custs[0] if exact_custs else c901_custs[0])
+            )
 
-        vc = pre_rec.get("vendorCountry") or cust_rec.get("vendorCountry") or ("all/cn" if cver == "C00" else "")
-        if not vc:
-            continue
+            vc = pre_rec.get("vendorCountry") or cust_rec.get("vendorCountry") or ("all/cn" if cver == "C00" else "")
+            if not vc:
+                continue
 
-        key = (model.upper(), cver.upper(), vc.lower())
-        if key in existing_keys or key in seen_cands:
-            continue
-        seen_cands.add(key)
+            if (model.upper(), cver.upper(), vc.lower()) in existing_keys:
+                continue
 
-        candidates.append({
-            "model": model,
-            "cust": cver,
-            "vendorCountry": vc,
-            "base": base_rec["versionMbn"],
-            "custVer": cust_rec["versionMbn"],
-            "preloadVer": pre_rec["versionMbn"],
-            "patch": "patch00",
-            "boardId": "",
-            "source": "auto_promoted",
-        })
+            cand = {
+                "model": model,
+                "cust": cver,
+                "vendorCountry": vc,
+                "base": base_rec["versionMbn"],
+                "custVer": cust_rec["versionMbn"],
+                "preloadVer": pre_rec["versionMbn"],
+                "patch": "patch00",
+                "boardId": "",
+                "source": "auto_promoted",
+            }
+            fp = _candidate_fingerprint(cand)
+            if fp in seen_fps:
+                continue
+            seen_fps.add(fp)
+            candidates.append(cand)
 
     return candidates
 
@@ -1042,6 +1100,7 @@ def promote_cdn_seeds(
     existing_bundles: dict[str, dict[str, Any]],
     models_db: dict[str, Any],
     *,
+    failed_candidates: set[str] | None = None,
     dev_cert: str,
     key_att: str,
     device_id: str,
@@ -1052,14 +1111,25 @@ def promote_cdn_seeds(
     if not dev_cert or not key_att or not device_id:
         return seeds, existing_bundles, 0
 
-    candidates = synthesize_candidate_seeds(cdn_packages, seeds)
+    all_candidates = synthesize_candidate_seeds(cdn_packages, seeds)
+    failed_set = failed_candidates if failed_candidates is not None else set()
+    candidates = [c for c in all_candidates if _candidate_fingerprint(c) not in failed_set]
     if not candidates:
         return seeds, existing_bundles, 0
 
-    print(f"\n[*] Stage 3b Auto-Seed Promotion: testing {len(candidates)} candidate(s) from CDN discoveries...")
+    print(
+        f"\n[*] Stage 3b Auto-Seed Promotion: testing {len(candidates)} candidate(s) "
+        f"({len(all_candidates) - len(candidates)} cached invalid skipped)..."
+    )
     newly_promoted: list[dict[str, Any]] = []
+    promoted_keys: set[tuple[str, str, str]] = set()
     for cand in candidates:
+        skey = _seed_key(cand)
+        if skey in promoted_keys:
+            continue
         label = f"{cand['model']} ({cand['cust']} / {cand['vendorCountry']})"
+        got_clean_200 = False
+        matched = False
         for action in ("recovery", "upgrade"):
             try:
                 rep = h.run_check_query(
@@ -1079,15 +1149,20 @@ def promote_cdn_seeds(
                     timeout=timeout,
                     verbose=False,
                 )
+                hops = rep.get("hops") or []
+                if any(step.get("http") == 200 for step in hops):
+                    got_clean_200 = True
                 valid_results = [
                     hop
-                    for step in rep.get("hops") or []
+                    for step in hops
                     if step.get("http") == 200
                     for hop in step.get("results") or []
                 ]
                 if valid_results:
                     cand["promotedAt"] = utc_now_iso()
                     newly_promoted.append(cand)
+                    promoted_keys.add(skey)
+                    matched = True
                     print(f"    [PROMOTED] {label} via action={action} ({cand['base']})")
                     for hop in valid_results:
                         bundle = _build_bundle_from_hop(cand, hop, rep["filelists"], models_db)
@@ -1096,6 +1171,8 @@ def promote_cdn_seeds(
                     break
             except Exception as exc:
                 print(f"    [!] Candidate probe failed for {label}: {exc}", file=sys.stderr)
+        if not matched and got_clean_200:
+            failed_set.add(_candidate_fingerprint(cand))
 
     # Immediately walk newly promoted seeds to their very latest 3-package full recovery bundle
     if newly_promoted:
@@ -1166,10 +1243,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--skip-promote", action="store_true", help="Skip Stage 3b (auto-seed promotion)")
     p.add_argument("--offline-models", action="store_true", help="Use cached MobileModels dictionary instead of fetching GitHub")
     p.add_argument("--backfill", action="store_true", help="Reverse-scan downward from state.backfillNextId toward --backfill-floor")
-    p.add_argument("--backfill-floor", type=int, default=650000, help="Lowest versionId for --backfill (default: 650000)")
+    p.add_argument("--backfill-floor", type=int, default=1, help="Lowest versionId for --backfill (default: 1)")
+    p.add_argument("--max-minutes", type=float, default=0.0, help="Soft time budget in minutes for CDN scan before clean checkpoint & promotion (0 = unlimited)")
     p.add_argument("--cdn-start", type=int, default=None, help="Manual CDN start versionId override (does not advance watermark)")
     p.add_argument("--cdn-max-ids", type=int, default=4000, help="Max CDN versionIds to scan per run (default: 4000)")
-    p.add_argument("--cdn-workers", type=int, default=12, help="CDN scan concurrency (default: 12)")
+    p.add_argument("--cdn-workers", type=int, default=16, help="CDN scan concurrency (default: 16)")
     p.add_argument("--cdn-rps", type=float, default=6.0, help="Max CDN requests per second (default: 6.0)")
     p.add_argument("--cdn-timeout", type=float, default=2.0, help="Per-ID CDN timeout in seconds (default: 2.0)")
     p.add_argument("--proxy", default=os.environ.get("HONOR_PROXY", ""), help="Optional proxy URL (or set HONOR_PROXY env)")
@@ -1194,6 +1272,9 @@ def main() -> int:
         if isinstance(b, dict) and b.get("id") and is_complete_trio(b)
     }
     staging_list = staging_raw.get("packages", []) if isinstance(staging_raw, dict) else (staging_raw or [])
+    failed_candidates: set[str] = set(
+        staging_raw.get("failedCandidates", []) if isinstance(staging_raw, dict) else []
+    )
     existing_cdn: dict[str, dict[str, Any]] = {
         str(p["versionId"]): p for p in staging_list if isinstance(p, dict) and p.get("versionId")
     }
@@ -1213,7 +1294,7 @@ def main() -> int:
     def _save_staging_checkpoint(st: dict[str, Any], cdn_map: dict[str, dict[str, Any]]) -> None:
         sorted_st = sorted(cdn_map.values(), key=lambda p: int(p["versionId"]), reverse=True)
         save_json(args.state, st)
-        save_json(args.cdn_staging, {"updatedAt": utc_now_iso(), "packages": sorted_st})
+        save_staging_compact(args.cdn_staging, sorted_st, failed_candidates, utc_now_iso())
 
     # Resolve HnPKI from env or ./pki
     dev_cert, key_att, device_id = h.resolve_pki(argparse.Namespace())
@@ -1241,6 +1322,7 @@ def main() -> int:
             backfill=args.backfill,
             backfill_floor=args.backfill_floor,
             max_ids=args.cdn_max_ids,
+            max_minutes=args.max_minutes,
             workers=args.cdn_workers,
             rps=args.cdn_rps,
             probe_timeout=args.cdn_timeout,
@@ -1255,6 +1337,7 @@ def main() -> int:
             seeds,
             existing_bundles,
             models_db,
+            failed_candidates=failed_candidates,
             dev_cert=dev_cert,
             key_att=key_att,
             device_id=device_id,
@@ -1322,7 +1405,7 @@ def main() -> int:
 
     save_json(args.seeds, seeds)
     save_json(args.state, state)
-    save_json(args.cdn_staging, {"updatedAt": now, "packages": sorted_staging})
+    save_staging_compact(args.cdn_staging, sorted_staging, failed_candidates, now)
     save_json(args.catalog_out, catalog)
 
     md_text = render_catalog_markdown(catalog)

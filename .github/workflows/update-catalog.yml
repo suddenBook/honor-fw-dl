@@ -2,8 +2,9 @@ name: Update Honor Firmware Catalog
 
 on:
   schedule:
-    # Weekly run every Monday at 03:00 UTC
-    - cron: "0 3 * * 1"
+    # Weekly run every Monday at 11:00 UTC (midday Europe / evening China)
+    # Checks all tracked seeds + forward-scans new weekly CDN IDs to auto-discover newly launched Honor models.
+    - cron: "0 11 * * 1"
   workflow_dispatch:
     inputs:
       run_seeds:
@@ -11,13 +12,13 @@ on:
         type: boolean
         default: true
       run_cdn_scan:
-        description: "Run PKI-free incremental CDN scan"
+        description: "Run forward CDN scan to auto-discover brand-new Honor models"
         type: boolean
         default: true
       cdn_max_ids:
-        description: "Max CDN versionIds to scan"
+        description: "Max new forward CDN versionIds to scan (8000 covers >1 full week of releases)"
         type: string
-        default: "4000"
+        default: "8000"
       cdn_start_id:
         description: "Optional manual CDN start versionId (backfill; does not advance watermark)"
         type: string
@@ -88,11 +89,11 @@ jobs:
           HONOR_PROXY: ${{ secrets.HONOR_PROXY }}
           RUN_SEEDS: ${{ github.event_name == 'schedule' || inputs.run_seeds }}
           RUN_CDN: ${{ github.event_name == 'schedule' || inputs.run_cdn_scan }}
-          CDN_MAX_IDS: ${{ inputs.cdn_max_ids || '4000' }}
+          CDN_MAX_IDS: ${{ inputs.cdn_max_ids || '8000' }}
           CDN_START_ID: ${{ inputs.cdn_start_id || '' }}
         run: |
           set -euo pipefail
-          args=(--cdn-max-ids "$CDN_MAX_IDS" --cdn-workers 12 --cdn-rps 5.5 --cdn-timeout 2.5 --summary-out "$GITHUB_STEP_SUMMARY")
+          args=(--cdn-max-ids "$CDN_MAX_IDS" --cdn-workers 16 --cdn-rps 6.0 --cdn-timeout 2.0 --summary-out "$GITHUB_STEP_SUMMARY")
           if [ "$RUN_SEEDS" = "false" ]; then
             args+=(--skip-seeds --skip-promote)
           fi
