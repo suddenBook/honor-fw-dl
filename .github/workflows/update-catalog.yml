@@ -1,0 +1,82 @@
+name: Update Honor Firmware Catalog
+
+on:
+  schedule:
+    # Weekly run every Monday at 03:00 UTC
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      run_seeds:
+        description: "Run HnOUC seeded tracker (uses PKI secrets)"
+        type: boolean
+        default: true
+      run_cdn_scan:
+        description: "Run PKI-free incremental CDN scan"
+        type: boolean
+        default: true
+      cdn_max_ids:
+        description: "Max CDN versionIds to scan"
+        type: string
+        default: "1200"
+      cdn_start_id:
+        description: "Optional manual CDN start versionId (backfill; does not advance watermark)"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: honor-firmware-catalog
+  cancel-in-progress: false
+
+jobs:
+  update-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build hybrid firmware catalog
+        env:
+          # Secrets are read directly from env by honor_fw_dl.py and never written to git or logs
+          HONOR_DEVICE_CERTIFICATE: ${{ secrets.HONOR_DEVICE_CERTIFICATE }}
+          HONOR_KEY_ATTESTATION: ${{ secrets.HONOR_KEY_ATTESTATION }}
+          HONOR_DEVICE_ID: ${{ secrets.HONOR_DEVICE_ID }}
+          HONOR_PROXY: ${{ secrets.HONOR_PROXY }}
+          RUN_SEEDS: ${{ github.event_name == 'schedule' || inputs.run_seeds }}
+          RUN_CDN: ${{ github.event_name == 'schedule' || inputs.run_cdn_scan }}
+          CDN_MAX_IDS: ${{ inputs.cdn_max_ids || '1200' }}
+          CDN_START_ID: ${{ inputs.cdn_start_id || '' }}
+        run: |
+          set -euo pipefail
+          args=(--cdn-max-ids "$CDN_MAX_IDS" --summary-out "$GITHUB_STEP_SUMMARY")
+          if [ "$RUN_SEEDS" = "false" ]; then
+            args+=(--skip-seeds --skip-promote)
+          fi
+          if [ "$RUN_CDN" = "false" ]; then
+            args+=(--skip-cdn)
+          fi
+          if [ -n "$CDN_START_ID" ]; then
+            args+=(--cdn-start "$CDN_START_ID")
+          fi
+          python3 catalog_builder.py "${args[@]}"
+
+      - name: Commit updated catalog and state
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/seeds.json data/state.json data/cdn_staging.json docs/data/catalog.json CATALOG.md
+          if git diff --staged --quiet; then
+            echo "No catalog changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(catalog): update Honor firmware index [skip ci]"
+          git push

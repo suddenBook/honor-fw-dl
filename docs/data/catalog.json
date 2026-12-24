@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-24T19:51:15Z",
+  "stats": {
+    "bundleCount": 5
+  },
+  "bundles": [
+    {
+      "id": "MBH-N49|C431|MBH-N49 11.0.0.136(C431E3R2P1)",
+      "model": "MBH-N49",
+      "prefix": "MBH",
+      "names": {
+        "cn": [
+          "荣耀 Magic V5"
+        ],
+        "en": [
+          "HONOR Magic V5"
+        ],
+        "codename": "Maybach"
+      },
+      "region": "C431",
+      "vendorCountry": "def/eea",
+      "version": "MBH-N49 11.0.0.136(C431E3R2P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-24T19:48:12Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "965011",
+          "versionNumber": "MBH-LGRP2-OVS 11.0.0.136",
+          "fileName": "update_full_base.zip",
+          "size": 8051665411,
+          "sha256": "EF157A41C5D007BEF1C5203523CB63E2659B97621B4B94E9162007945C7AD7AB",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v965011/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "921551",
+          "versionNumber": "MBH-N49-CUST 11.0.0.3(C431)",
+          "fileName": "update_full_cust_MBH-N49_def_eea.zip",
+          "size": 47229,
+          "sha256": "EAA5AF8232A00031B75082B44CBF42387FAEDDF6F19C226CC024D85FDBF03D4C",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v921551/f1/full/update_full_cust_MBH-N49_def_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "921553",
+          "versionNumber": "MBH-N49-PRELOAD 11.0.0.1(C431R2)",
+          "fileName": "update_full_preload_MBH-N49_def_eea_R2.zip",
+          "size": 7314538,
+          "sha256": "7C0355B21EFCF0122E5916C69D35414B3B998402369E4C77322C20986AB70672",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v921553/f1/full/update_full_preload_MBH-N49_def_eea_R2.zip"
+        }
+      ]
+    },
+    {
+      "id": "VER-N49|C636|VER-N49 10.0.0.159(C636E4R2P3)",
+      "model": "VER-N49",
+      "prefix": "VER",
+      "names": {
+        "cn": [
+          "荣耀 Magic V2",
+          "荣耀 Magic V2 至臻版",
+          "荣耀 Magic V2 RSR 保时捷设计",
+          "荣耀 Magic Vs2"
+        ],
+        "en": [
+          "HONOR Magic V2",
+          "PORSCHE DESIGN HONOR Magic V2 RSR"
+        ],
+        "codename": "Veyron"
+      },
+      "region": "C636",
+      "vendorCountry": "def/spcseas",
+      "version": "VER-N49 10.0.0.159(C636E4R2P3)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-24T19:47:16Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "963113",
+          "versionNumber": "VER-LGRP2-OVS 10.0.0.159",
+          "fileName": "update_full_base.zip",
+          "size": 7654606278,
+          "sha256": "360D3BD93E9A22D8B809C30691F6FB94E350803C6E66DE8EE8BE27547F85DA0E",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v963113/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "825104",
+          "versionNumber": "VER-N49-CUST 10.0.0.4(C636)",
+          "fileName": "update_full_cust_VER-N49_def_spcseas.zip",
+          "size": 2271819,
+          "sha256": "006B3CA4775E661A34721E8E50900887FF82C97DCF1D1EFDC2F362CA7A3784ED",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v825104/f1/full/update_full_cust_VER-N49_def_spcseas.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "729460",
+          "versionNumber": "VER-N49-PRELOAD 10.0.0.3(C636R2)",
+          "fileName": "update_full_preload_VER-N49_def_spcseas_R2.zip",
+          "size": 383644825,
+          "sha256": "DDF7C4B25553CB1482339D96C76DA280B127879F4A23A93EE41866DE237BB235",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v729460/f1/full/update_full_preload_VER-N49_def_spcseas_R2.zip"
+        }
+      ]
+    },
+    {
+      "id": "MTN-AN80|C00|MTN-AN80 11.0.0.112(SP6C00E112R103P1)",
+      "model": "MTN-AN80",
+      "prefix": "MTN",
+      "names": {
+        "cn": [
+          "荣耀 X70 (12GB+512GB)",
+          "荣耀 X70",
+          "荣耀 X70 Pro Max"
+        ],
+        "en": [
+          "HONOR Magic8 Lite",
+          "HONOR X9d",
+          "HONOR X9e s",
+          "HONOR Turbo"
+        ],
+        "codename": ""
+      },
+      "region": "C00",
+      "vendorCountry": "all/cn",
+      "version": "MTN-AN80 11.0.0.112(SP6C00E112R103P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-24T19:47:12Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "960931",
+          "versionNumber": "MTN-LGRP7-CHN 11.0.0.112(SP6)",
+          "fileName": "update_full_base.zip",
+          "size": 7297271649,
+          "sha256": "41A1EC8A10213800F57416A0FC671646568624A62899C4767C6F41F049C13B54",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v960931/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "951710",
+          "versionNumber": "MTN-AN80-CUST 11.0.0.112(C00)",
+          "fileName": "update_full_cust_MTN-AN80_all_cn.zip",
+          "size": 167005,
+          "sha256": "C06C5D2D2C3578E53B756518897D40D0FE2EE49B0B2D8F33450264B13520864F",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v951710/f1/full/update_full_cust_MTN-AN80_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "929730",
+          "versionNumber": "MTN-AN80-PRELOAD 11.0.0.1(C00R103)",
+          "fileName": "update_full_preload_MTN-AN80_all_cn_R103.zip",
+          "size": 1566952215,
+          "sha256": "6D4750931AD2854376D5D042C61886A27AAFDDF448EBA0BD4DEBFC59DE028BF1",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v929730/f1/full/update_full_preload_MTN-AN80_all_cn_R103.zip"
+        }
+      ]
+    },
+    {
+      "id": "MTN-N21|C185|MTN-N21 11.0.0.131(C185E5R103P1)",
+      "model": "MTN-N21",
+      "prefix": "MTN",
+      "names": {
+        "cn": [
+          "荣耀 X70",
+          "荣耀 X70 Pro Max"
+        ],
+        "en": [
+          "HONOR Magic8 Lite",
+          "HONOR X9d",
+          "HONOR X9e s",
+          "HONOR Turbo"
+        ],
+        "codename": ""
+      },
+      "region": "C185",
+      "vendorCountry": "def/meafnaf",
+      "version": "MTN-N21 11.0.0.131(C185E5R103P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-10-01",
+      "updatedAt": "2026-12-24T19:47:15Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "946457",
+          "versionNumber": "MTN-LGRP8-OVS 11.0.0.131",
+          "fileName": "update_full_base.zip",
+          "size": 6727647473,
+          "sha256": "E6EAED317866D712B739CD92F8B2B25C61A45AB4633A8370F827D554818EF80E",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v946457/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "930761",
+          "versionNumber": "MTN-N21-CUST 11.0.0.5(C185)",
+          "fileName": "update_full_cust_.zip",
+          "size": 3594339,
+          "sha256": "AE96B377D40801F7E9D74DC4E0E5C4C86BB0FD2D181D64E2E26202D0637C08E9",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v930761/f1/full/update_full_cust_.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "950284",
+          "versionNumber": "MTN-N21-PRELOAD 11.0.0.1(C185R103)",
+          "fileName": "update_full_preload_MTN-N21_def_meafnaf_R103.zip",
+          "size": 1394579803,
+          "sha256": "23523AEB48A590E54E45283B785764CDFB03427F28D93721706D7031F5CFB426",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v950284/f1/full/update_full_preload_MTN-N21_def_meafnaf_R103.zip"
+        }
+      ]
+    },
+    {
+      "id": "MTN-N21|C636|MTN-N21 11.0.0.131(C636E5R103P1)",
+      "model": "MTN-N21",
+      "prefix": "MTN",
+      "names": {
+        "cn": [
+          "荣耀 X70",
+          "荣耀 X70 Pro Max"
+        ],
+        "en": [
+          "HONOR Magic8 Lite",
+          "HONOR X9d",
+          "HONOR X9e s",
+          "HONOR Turbo"
+        ],
+        "codename": ""
+      },
+      "region": "C636",
+      "vendorCountry": "def/spcseas",
+      "version": "MTN-N21 11.0.0.131(C636E5R103P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-10-01",
+      "updatedAt": "2026-12-24T19:47:14Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "946457",
+          "versionNumber": "MTN-LGRP8-OVS 11.0.0.131",
+          "fileName": "update_full_base.zip",
+          "size": 6727647473,
+          "sha256": "E6EAED317866D712B739CD92F8B2B25C61A45AB4633A8370F827D554818EF80E",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v946457/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "930761",
+          "versionNumber": "MTN-N21-CUST 11.0.0.5(C636)",
+          "fileName": "update_full_cust_.zip",
+          "size": 3594339,
+          "sha256": "AE96B377D40801F7E9D74DC4E0E5C4C86BB0FD2D181D64E2E26202D0637C08E9",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v930761/f1/full/update_full_cust_.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "930762",
+          "versionNumber": "MTN-N21-PRELOAD 11.0.0.1(C636R103)",
+          "fileName": "update_full_preload_MTN-N21_def_spcseas_R103.zip",
+          "size": 1102019601,
+          "sha256": "4E7688A0950E7DDA72FCDD4BA8D19A9AE3EC204171B849D5BA837C9674E092AC",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v930762/f1/full/update_full_preload_MTN-N21_def_spcseas_R103.zip"
+        }
+      ]
+    }
+  ]
+}

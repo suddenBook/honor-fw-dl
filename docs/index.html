@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Honor Full Firmware Index</title>
+  <meta name="description" content="Searchable index of complete 3-package Honor full firmware downloads and SHA-256 checksums.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c4da2'/%3E%3Cpath d='M9 8h4v6h6V8h4v16h-4v-6h-6v6H9z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to firmware list</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1>Honor Full Firmware Index</h1>
+        <p class="subtitle">Complete 3-package (base + cust + preload) full firmware downloads</p>
+      </div>
+      <div class="header-actions">
+        <span class="meta-updated" id="meta-updated">Loading...</span>
+        <button type="button" id="theme-toggle" class="icon-btn" title="Toggle color theme">
+          <span class="theme-when-light">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+            </svg>
+            <span class="sr-only">Switch to dark theme</span>
+          </span>
+          <span class="theme-when-dark">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+            </svg>
+            <span class="sr-only">Switch to light theme</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="controls" aria-label="Filter firmware list">
+      <div class="search-row">
+        <label for="search-input" class="sr-only">Search device name, model, region, version, or filename</label>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search device (Magic V5, X70), model (MTN-AN80), region (C636), version, or filename..."
+          autocomplete="off"
+          spellcheck="false"
+        >
+      </div>
+
+      <div class="toolbar-row">
+        <div class="filter-group">
+          <label class="select-field" for="filter-region">
+            <span class="field-label">Region</span>
+            <select id="filter-region">
+              <option value="">All regions</option>
+            </select>
+          </label>
+          <button type="button" id="reset-filters" class="text-btn" hidden>Reset</button>
+        </div>
+
+        <div class="result-count" id="result-count"></div>
+      </div>
+    </section>
+
+    <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+    <div class="table-wrapper" role="region" tabindex="0" aria-labelledby="firmware-caption">
+      <table id="firmware-table" class="data-table">
+        <caption id="firmware-caption" class="sr-only">Complete 3-package Honor full firmware downloads</caption>
+        <thead>
+          <tr>
+            <th scope="col" data-type="text">
+              <button type="button" commandfor="firmware-table" command="--sort" aria-description="Sortable">
+                Device <span class="sort-icon" aria-hidden="true"></span>
+              </button>
+            </th>
+            <th scope="col" data-type="text">
+              <button type="button" commandfor="firmware-table" command="--sort" aria-description="Sortable">
+                Model <span class="sort-icon" aria-hidden="true"></span>
+              </button>
+            </th>
+            <th scope="col" data-type="text">
+              <button type="button" commandfor="firmware-table" command="--sort" aria-description="Sortable">
+                Version <span class="sort-icon" aria-hidden="true"></span>
+              </button>
+            </th>
+            <th scope="col">Download Files</th>
+          </tr>
+        </thead>
+        <tbody id="firmware-tbody"></tbody>
+      </table>
+    </div>
+
+    <div id="firmware-empty" class="empty-state" hidden>
+      No matching firmware packages. Try clearing the search or region filter.
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Direct official download links. Verify SHA-256 before flashing.</p>
+  </footer>
+
+  <div id="sr-status" role="status" class="sr-only"></div>
+  <div id="toast" class="toast" aria-hidden="true"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

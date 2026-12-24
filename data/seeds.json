@@ -1,0 +1,72 @@
+[
+  {
+    "model": "MTN-AN80",
+    "cust": "C00",
+    "vendorCountry": "all/cn",
+    "base": "MTN-LGRP7-CHN 10.0.0.175",
+    "custVer": "MTN-AN80-CUST 10.0.0.157(C00)",
+    "preloadVer": "MTN-AN80-PRELOAD 9.0.0.1(C00R103)",
+    "patch": "patch00",
+    "boardId": "8907",
+    "clientVersion": "170033100",
+    "source": "curated",
+    "latestKnown": "MTN-LGRP7-CHN 11.0.0.112(SP6)",
+    "lastCheckedAt": "2026-12-24T19:47:12Z"
+  },
+  {
+    "model": "MTN-N21",
+    "cust": "C636",
+    "vendorCountry": "def/spcseas",
+    "base": "MTN-LGRP8-OVS 10.0.0.204",
+    "custVer": "MTN-N21-CUST 10.0.0.10(C636)",
+    "preloadVer": "MTN-N21-PRELOAD 10.0.0.1(C636R103)",
+    "patch": "patch00",
+    "boardId": "8907",
+    "clientVersion": "140100136",
+    "source": "curated",
+    "latestKnown": "MTN-LGRP8-OVS 11.0.0.131",
+    "lastCheckedAt": "2026-12-24T19:47:14Z"
+  },
+  {
+    "model": "MTN-N21",
+    "cust": "C185",
+    "vendorCountry": "def/meafnaf",
+    "base": "MTN-LGRP8-OVS 10.0.0.204",
+    "custVer": "MTN-N21-CUST 10.0.0.10(C185)",
+    "preloadVer": "MTN-N21-PRELOAD 10.0.0.1(C185R103)",
+    "patch": "patch00",
+    "boardId": "8907",
+    "clientVersion": "140100136",
+    "source": "curated",
+    "latestKnown": "MTN-LGRP8-OVS 11.0.0.131",
+    "lastCheckedAt": "2026-12-24T19:47:15Z"
+  },
+  {
+    "model": "VER-N49",
+    "cust": "C636",
+    "vendorCountry": "def/spcseas",
+    "base": "VER-LGRP2-OVS 10.0.0.155",
+    "custVer": "VER-N49-CUST 10.0.0.4(C636)",
+    "preloadVer": "VER-N49-PRELOAD 10.0.0.3(C636R2)",
+    "patch": "patch00",
+    "boardId": "",
+    "clientVersion": "140100136",
+    "source": "curated",
+    "latestKnown": "VER-LGRP2-OVS 10.0.0.159",
+    "lastCheckedAt": "2026-12-24T19:47:16Z"
+  },
+  {
+    "model": "MBH-N49",
+    "cust": "C431",
+    "vendorCountry": "def/eea",
+    "base": "MBH-LGRP2-OVS 11.0.0.121",
+    "custVer": "MBH-N49-CUST 11.0.0.3(C431)",
+    "preloadVer": "MBH-N49-PRELOAD 11.0.0.1(C431R2)",
+    "patch": "patch00",
+    "boardId": "",
+    "clientVersion": "140100136",
+    "source": "curated",
+    "latestKnown": "MBH-LGRP2-OVS 11.0.0.136",
+    "lastCheckedAt": "2026-12-24T19:48:12Z"
+  }
+]

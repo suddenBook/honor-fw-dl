@@ -1,0 +1,124 @@
+name: Check Honor Firmware
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Query mode"
+        type: choice
+        required: true
+        default: "recovery"
+        options:
+          - recovery
+          - upgrade
+      walk:
+        description: "Follow full upgrade chain (for upgrade mode)"
+        type: boolean
+        default: false
+      model:
+        description: "Device model (e.g. MTN-AN80 or MTN-N21)"
+        type: string
+        required: true
+        default: "MTN-AN80"
+      cust:
+        description: "Region C-version (e.g. C00, C636, C185, C431)"
+        type: string
+        required: true
+        default: "C00"
+      vendor_country:
+        description: "Vendor/country (e.g. all/cn, def/spcseas)"
+        type: string
+        required: true
+        default: "all/cn"
+      base:
+        description: "Base version (e.g. MTN-LGRP7-CHN 10.0.0.175)"
+        type: string
+        required: true
+        default: "MTN-LGRP7-CHN 10.0.0.175"
+      cust_ver:
+        description: "Cust version (optional)"
+        type: string
+        required: false
+        default: "MTN-AN80-CUST 10.0.0.157(C00)"
+      preload_ver:
+        description: "Preload version (optional)"
+        type: string
+        required: false
+        default: "MTN-AN80-PRELOAD 9.0.0.1(C00R103)"
+      board_id:
+        description: "Board ID"
+        type: string
+        required: false
+        default: "8907"
+      probe_id:
+        description: "Optional versionId to probe nearby full packages (leave empty to skip)"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Query Honor firmware links
+        env:
+          # Secrets are read directly by honor_fw_dl.py from env and never written to disk or logs
+          HONOR_DEVICE_CERTIFICATE: ${{ secrets.HONOR_DEVICE_CERTIFICATE }}
+          HONOR_KEY_ATTESTATION: ${{ secrets.HONOR_KEY_ATTESTATION }}
+          HONOR_DEVICE_ID: ${{ secrets.HONOR_DEVICE_ID }}
+          HONOR_PROXY: ${{ secrets.HONOR_PROXY }}
+          INPUT_ACTION: ${{ inputs.action }}
+          INPUT_WALK: ${{ inputs.walk }}
+          INPUT_MODEL: ${{ inputs.model }}
+          INPUT_CUST: ${{ inputs.cust }}
+          INPUT_VC: ${{ inputs.vendor_country }}
+          INPUT_BASE: ${{ inputs.base }}
+          INPUT_CUST_VER: ${{ inputs.cust_ver }}
+          INPUT_PRELOAD_VER: ${{ inputs.preload_ver }}
+          INPUT_BOARD_ID: ${{ inputs.board_id }}
+          INPUT_PROBE_ID: ${{ inputs.probe_id }}
+        run: |
+          set -euo pipefail
+
+          args=(
+            check
+            --action "$INPUT_ACTION"
+            --filelist
+            --model "$INPUT_MODEL"
+            --cust "$INPUT_CUST"
+            --vendor-country "$INPUT_VC"
+            --base "$INPUT_BASE"
+            --board-id "$INPUT_BOARD_ID"
+            --markdown-out summary.md
+          )
+          if [ "$INPUT_WALK" = "true" ]; then
+            args+=(--walk)
+          fi
+          if [ -n "$INPUT_CUST_VER" ]; then
+            args+=(--cust-ver "$INPUT_CUST_VER")
+          fi
+          if [ -n "$INPUT_PRELOAD_VER" ]; then
+            args+=(--preload-ver "$INPUT_PRELOAD_VER")
+          fi
+
+          python3 honor_fw_dl.py "${args[@]}"
+          cat summary.md >> "$GITHUB_STEP_SUMMARY"
+
+          if [ -n "$INPUT_PROBE_ID" ]; then
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "### Probe Results (v${INPUT_PROBE_ID})" >> "$GITHUB_STEP_SUMMARY"
+            echo '```text' >> "$GITHUB_STEP_SUMMARY"
+            python3 honor_fw_dl.py probe "$INPUT_PROBE_ID" --radius 15 --filter full --inspect-version | tee -a "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi

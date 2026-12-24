@@ -1,0 +1,33 @@
+{
+  "updatedAt": "2026-12-24T19:51:15Z",
+  "packages": [
+    {
+      "versionId": "965011",
+      "prefix": "MBH",
+      "model": "",
+      "names": {
+        "cn": [
+          "荣耀 Magic V5"
+        ],
+        "en": [
+          "HONOR Magic V5"
+        ],
+        "codename": ""
+      },
+      "role": "base",
+      "packageType": "full",
+      "versionMbn": "MBH-LGRP2-OVS 11.0.0.136",
+      "softwareVerMbn": "base_version:MBH-LGRP2-OVS 11.0.0.1",
+      "regionTag": "OVS",
+      "vendorCountry": "",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "forceCowCompress": true,
+      "fileName": "update_full_base.zip",
+      "size": 8051665411,
+      "sha256": "EF157A41C5D007BEF1C5203523CB63E2659B97621B4B94E9162007945C7AD7AB",
+      "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v965011/f1/full/update_full_base.zip",
+      "discoveredAt": "2026-12-24T19:51:15Z"
+    }
+  ]
+}

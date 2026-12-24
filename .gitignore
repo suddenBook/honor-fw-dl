@@ -1,0 +1,25 @@
+# Never commit device HnPKI certificates, serials, or signed auth files
+pki/
+device_certificate.txt
+key_attestation.txt
+device_id.txt
+*.sa
+*.pem
+*.key
+.env
+
+# Downloaded firmware, extracted images, and local scratch outputs
+downloads/
+extracted/
+out/
+*.zip
+*.img
+*.bin
+*.local.json
+data/mobile_models_cache.json
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.venv/
