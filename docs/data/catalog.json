@@ -1,10 +1,61 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T23:33:20Z",
+  "generatedAt": "2026-12-25T01:30:59Z",
   "stats": {
-    "bundleCount": 10
+    "bundleCount": 18
   },
   "bundles": [
+    {
+      "id": "FCP-N49|C430|FCP-N49 11.0.0.137(C430E3R2P1)",
+      "model": "FCP-N49",
+      "prefix": "FCP",
+      "names": {
+        "cn": [
+          "荣耀 Magic V3",
+          "荣耀 Magic V3 双卫星版"
+        ],
+        "en": [
+          "HONOR Magic V3"
+        ],
+        "codename": "FalconP"
+      },
+      "region": "C430",
+      "regionLabel": "Europe (C430)",
+      "vendorCountry": "opr/eea",
+      "version": "FCP-N49 11.0.0.137(C430E3R2P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-12-01",
+      "updatedAt": "2026-12-25T01:30:10Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "984473",
+          "versionNumber": "FCP-LGRP2-OVS 11.0.0.137",
+          "fileName": "update_full_base.zip",
+          "size": 8413000819,
+          "sha256": "0EC7A553ED83956F4F43CE44A716400AE080178B3D5538E0765BD4E6C829E308",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v984473/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "943013",
+          "versionNumber": "FCP-N49-CUST 11.0.0.3(C430)",
+          "fileName": "update_full_cust_FCP-N49_opr_eea.zip",
+          "size": 196146054,
+          "sha256": "EDB133F85DA5BAFDD6EEC28771779377D0AFF6D32E0DEFD722DCA34244F87F4E",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v943013/f1/full/update_full_cust_FCP-N49_opr_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "943014",
+          "versionNumber": "FCP-N49-PRELOAD 11.0.0.1(C430R2)",
+          "fileName": "update_full_preload_FCP-N49_opr_eea_R2.zip",
+          "size": 7027849,
+          "sha256": "26B3F6AC614AF8734D3D22E3C4AAA2C142DC956ED5B4F3CC8EF622797925F3AB",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v943014/f1/full/update_full_preload_FCP-N49_opr_eea_R2.zip"
+        }
+      ]
+    },
     {
       "id": "BRP-N21M|C430|BRP-N21M 11.0.0.127(C430E4R2P1)",
       "model": "BRP-N21M",
@@ -162,6 +213,56 @@
       ]
     },
     {
+      "id": "YLE-W09|C431|YLE-W09 11.0.0.118(C431E10R103P1)",
+      "model": "YLE-W09",
+      "prefix": "YLE",
+      "names": {
+        "cn": [
+          "荣耀 MagicPad 3 Pro 12.3 英寸 Wi-Fi 版"
+        ],
+        "en": [
+          "HONOR MagicPad4"
+        ],
+        "codename": "Yongle"
+      },
+      "region": "C431",
+      "regionLabel": "Europe (C431)",
+      "vendorCountry": "def/eea",
+      "version": "YLE-W09 11.0.0.118(C431E10R103P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T01:30:35Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "976581",
+          "versionNumber": "YLE-LGRP12-OVS 11.0.0.118",
+          "fileName": "update_full_base.zip",
+          "size": 6686838727,
+          "sha256": "97ABADCF054F3BFC40320C0E75E76D62DE2B21B9404F440CF32187745D2D3AAC",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v976581/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "914260",
+          "versionNumber": "YLE-W09-CUST 11.0.0.10(C431)",
+          "fileName": "update_full_cust_YLE-W09_def_eea.zip",
+          "size": 122796,
+          "sha256": "1AB1EF461382AB77CF16CA029D3400F7128FB56E7BA245389D830C03E8D3B990",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v914260/f1/full/update_full_cust_YLE-W09_def_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "914261",
+          "versionNumber": "YLE-W09-PRELOAD 11.0.0.1(C431R103)",
+          "fileName": "update_full_preload_YLE-W09_def_eea_R103.zip",
+          "size": 706023805,
+          "sha256": "0821A24E14CEAE6AE3D416A74D2D6F9CD5A5595E12D5FF4398C9EF9E61DA377D",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v914261/f1/full/update_full_preload_YLE-W09_def_eea_R103.zip"
+        }
+      ]
+    },
+    {
       "id": "ELN2-W09|C00|ELN2-W09 10.0.0.201(SP1C00E200R105P1)",
       "model": "ELN2-W09",
       "prefix": "ELN2",
@@ -207,6 +308,56 @@
           "size": 1211841495,
           "sha256": "9B118D02F723C48663C6582F8ACF8F13D0551B3B89C2A041DBBCF353CA7D0C7F",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v974941/f1/full/update_full_preload_ELN2-W09_all_cn_R105.zip"
+        }
+      ]
+    },
+    {
+      "id": "MLA-W00|C00|MLA-W00 11.0.0.125(C00E125R102P1)",
+      "model": "MLA-W00",
+      "prefix": "MLA",
+      "names": {
+        "cn": [
+          "荣耀 MagicPad 4 12.1 英寸 Wi-Fi 版"
+        ],
+        "en": [
+          "HONOR Pad 20 Pro Wi-Fi"
+        ],
+        "codename": ""
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "MLA-W00 11.0.0.125(C00E125R102P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T01:30:49Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "971433",
+          "versionNumber": "MLA-LGRP11-CHN 11.0.0.125",
+          "fileName": "update_full_base.zip",
+          "size": 9887679493,
+          "sha256": "90F7ED0C6E19998AAE29F88244DFC7057DC3A2A79561DC5677C01AF45D84FE3A",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v971433/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "971435",
+          "versionNumber": "MLA-W00-CUST 11.0.0.125(C00)",
+          "fileName": "update_full_cust_MLA-W00_all_cn.zip",
+          "size": 167919,
+          "sha256": "8F24647E4EC3E7AFB8E39E182D2D7EF00E0D14DB22EDB145E45747A0CFF8F754",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v971435/f1/full/update_full_cust_MLA-W00_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "971437",
+          "versionNumber": "MLA-W00-PRELOAD 11.0.0.1(C00R102)",
+          "fileName": "update_full_preload_MLA-W00_all_cn_R102.zip",
+          "size": 1119408184,
+          "sha256": "77B30CB74280679ABE0A09DAAB71E93334C16ED5591BFB5993CC40AE19D48629",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v971437/f1/full/update_full_preload_MLA-W00_all_cn_R102.zip"
         }
       ]
     },
@@ -257,6 +408,54 @@
           "size": 7314538,
           "sha256": "7C0355B21EFCF0122E5916C69D35414B3B998402369E4C77322C20986AB70672",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v921553/f1/full/update_full_preload_MBH-N49_def_eea_R2.zip"
+        }
+      ]
+    },
+    {
+      "id": "APH-AN00|C00|APH-AN00 11.0.0.125(C00E120R201P4)",
+      "model": "APH-AN00",
+      "prefix": "APH",
+      "names": {
+        "cn": [
+          "荣耀 Robot Phone"
+        ],
+        "en": [],
+        "codename": "Alpha"
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "APH-AN00 11.0.0.125(C00E120R201P4)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T01:30:59Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "964977",
+          "versionNumber": "APH-LGRP1-CHN 11.0.0.125",
+          "fileName": "update_full_base.zip",
+          "size": 9764470116,
+          "sha256": "2C94887ED5B8198D46471C264DD8C5235087CFB81A24618ADC8835EDFE3A2738",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v964977/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "964978",
+          "versionNumber": "APH-AN00-CUST 11.0.0.120(C00)",
+          "fileName": "update_full_cust_APH-AN00_all_cn.zip",
+          "size": 168589,
+          "sha256": "2C90F10FC48B9B26EA50EF0F4628D12AE7DD718344780837B72F32FF3C115A9E",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v964978/f1/full/update_full_cust_APH-AN00_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "931495",
+          "versionNumber": "APH-AN00-PRELOAD 11.0.0.4(C00R201)",
+          "fileName": "update_full_preload_APH-AN00_all_cn_R201.zip",
+          "size": 1872586896,
+          "sha256": "1D64A1BFD5B1FF9846883903F5AB64F41B6D548F2A65937AE2B41F8764CAF694",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v931495/f1/full/update_full_preload_APH-AN00_all_cn_R201.zip"
         }
       ]
     },
@@ -424,6 +623,56 @@
       ]
     },
     {
+      "id": "MLA-W00|C00|MLA-W00 11.0.0.117(SP8C00E117R101P1)",
+      "model": "MLA-W00",
+      "prefix": "MLA",
+      "names": {
+        "cn": [
+          "荣耀 MagicPad 4 12.1 英寸 Wi-Fi 版"
+        ],
+        "en": [
+          "HONOR Pad 20 Pro Wi-Fi"
+        ],
+        "codename": ""
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "MLA-W00 11.0.0.117(SP8C00E117R101P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-10-01",
+      "updatedAt": "2026-12-25T01:30:39Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "953071",
+          "versionNumber": "MLA-LGRP11-CHN 11.0.0.117(SP8)",
+          "fileName": "update_full_base.zip",
+          "size": 10000324923,
+          "sha256": "1029ECD02BCBC08BCE1DF63DA4BD08D171942F1810DB38367F6CCE4015B52D27",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v953071/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "953072",
+          "versionNumber": "MLA-W00-CUST 11.0.0.117(C00)",
+          "fileName": "update_full_cust_MLA-W00_all_cn.zip",
+          "size": 166474,
+          "sha256": "7E71817A7572901CF977805ED59FC9F6BD32C01AB85845E5F91DC634D83086BA",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v953072/f1/full/update_full_cust_MLA-W00_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "930155",
+          "versionNumber": "MLA-W00-PRELOAD 11.0.0.1(C00R101)",
+          "fileName": "update_full_preload_MLA-W00_all_cn_R101.zip",
+          "size": 1090637053,
+          "sha256": "1443D9528865579AFE78C84441AD87F00BB86CC40A86855A3654F85B5635B6AB",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v930155/f1/full/update_full_preload_MLA-W00_all_cn_R101.zip"
+        }
+      ]
+    },
+    {
       "id": "MTN-N21|C185|MTN-N21 11.0.0.131(C185E5R103P1)",
       "model": "MTN-N21",
       "prefix": "MTN",
@@ -528,6 +777,156 @@
           "size": 1102019601,
           "sha256": "4E7688A0950E7DDA72FCDD4BA8D19A9AE3EC204171B849D5BA837C9674E092AC",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v930762/f1/full/update_full_preload_MTN-N21_def_spcseas_R103.zip"
+        }
+      ]
+    },
+    {
+      "id": "FNE-N29|C185|FNE-N29 7.1.0.221(C185E221R2P1)",
+      "model": "FNE-N29",
+      "prefix": "FNE",
+      "names": {
+        "cn": [
+          "荣耀 70"
+        ],
+        "en": [
+          "HONOR 70"
+        ],
+        "codename": ""
+      },
+      "region": "C185",
+      "regionLabel": "Middle East / Africa (C185)",
+      "vendorCountry": "def/meafnaf",
+      "version": "FNE-N29 7.1.0.221(C185E221R2P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T01:30:13Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "921045",
+          "versionNumber": "FNE-LGRP2-OVS 7.1.0.221",
+          "fileName": "update_full_base.zip",
+          "size": 4677702018,
+          "sha256": "0B3B9F9CA9BADEDA81A7BA3B29CCEFD6B780CC2DD402A13846660B0E8E8DF9ED",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v921045/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "171686",
+          "versionNumber": "FNE-N29-CUST 7.1.0.221(C185)",
+          "fileName": "update_full_cust_FNE-N29_def_meafnaf.zip",
+          "size": 14486,
+          "sha256": "B721E749F12EFC4116F0A813EA797EB32682386D0FA9066401BF3A791743E7AF",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v171686/f1/full/update_full_cust_FNE-N29_def_meafnaf.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "151189",
+          "versionNumber": "FNE-N29-PRELOAD 7.1.0.1(C185R2)",
+          "fileName": "update_full_preload_FNE-N29_def_meafnaf_R2.zip",
+          "size": 457547160,
+          "sha256": "F6F1A118983E82FDED5F1973FC9B053A5193D96BE0EEFDACC229CEF8872E34DD",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v151189/f1/full/update_full_preload_FNE-N29_def_meafnaf_R2.zip"
+        }
+      ]
+    },
+    {
+      "id": "FNE-N29|C185|FNE-N29 8.0.0.292(C185E7R2P1)",
+      "model": "FNE-N29",
+      "prefix": "FNE",
+      "names": {
+        "cn": [
+          "荣耀 70"
+        ],
+        "en": [
+          "HONOR 70"
+        ],
+        "codename": ""
+      },
+      "region": "C185",
+      "regionLabel": "Middle East / Africa (C185)",
+      "vendorCountry": "def/meafnaf",
+      "version": "FNE-N29 8.0.0.292(C185E7R2P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T01:30:33Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "850483",
+          "versionNumber": "FNE-LGRP2-OVS 8.0.0.292",
+          "fileName": "update_full_base.zip",
+          "size": 5315048646,
+          "sha256": "12DAAB623182FA361F35512D1F07C140D3264A37F8F3686B6FDBF1923D96DBAB",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v850483/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "407428",
+          "versionNumber": "FNE-N29-CUST 8.0.0.7(C185)",
+          "fileName": "update_full_cust_FNE-N29_def_meafnaf.zip",
+          "size": 14532,
+          "sha256": "1C79FC2363691690860C669BDF9342F42F49796988598939FA13A2CE06FBEF07",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v407428/f1/full/update_full_cust_FNE-N29_def_meafnaf.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "336777",
+          "versionNumber": "FNE-N29-PRELOAD 8.0.0.1(C185R2)",
+          "fileName": "update_full_preload_FNE-N29_def_meafnaf_R2.zip",
+          "size": 538530326,
+          "sha256": "123026BF3F8ABC45390FDC01FB1E37DEA1C679A17C580D1FEA5B9A70D78CEB6F",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v336777/f1/full/update_full_preload_FNE-N29_def_meafnaf_R2.zip"
+        }
+      ]
+    },
+    {
+      "id": "FNE-N29|C185|FNE-N29 7.1.0.329(C185E221R2P2)",
+      "model": "FNE-N29",
+      "prefix": "FNE",
+      "names": {
+        "cn": [
+          "荣耀 70"
+        ],
+        "en": [
+          "HONOR 70"
+        ],
+        "codename": ""
+      },
+      "region": "C185",
+      "regionLabel": "Middle East / Africa (C185)",
+      "vendorCountry": "def/meafnaf",
+      "version": "FNE-N29 7.1.0.329(C185E221R2P2)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T01:30:30Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "331672",
+          "versionNumber": "FNE-LGRP2-OVS 7.1.0.329",
+          "fileName": "update_full_base.zip",
+          "size": 4918098260,
+          "sha256": "155FC27B8BC6006E9D92972C571FCE3C68F3D2847401DCCB30EF45E118C69E1B",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v331672/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "171686",
+          "versionNumber": "FNE-N29-CUST 7.1.0.221(C185)",
+          "fileName": "update_full_cust_FNE-N29_def_meafnaf.zip",
+          "size": 14486,
+          "sha256": "B721E749F12EFC4116F0A813EA797EB32682386D0FA9066401BF3A791743E7AF",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v171686/f1/full/update_full_cust_FNE-N29_def_meafnaf.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "261661",
+          "versionNumber": "FNE-N29-PRELOAD 7.1.0.2(C185R2)",
+          "fileName": "update_full_preload_FNE-N29_def_meafnaf_R2.zip",
+          "size": 449083561,
+          "sha256": "D885448164BA26CE5ABDCCE252C5F493EAEC692F56FBACF04B0C99D876C5FFA5",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v261661/f1/full/update_full_preload_FNE-N29_def_meafnaf_R2.zip"
         }
       ]
     }
