@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-25T13:05:33Z",
+  "generatedAt": "2026-12-25T15:07:05Z",
   "stats": {
-    "bundleCount": 115
+    "bundleCount": 136
   },
   "bundles": [
     {
@@ -471,6 +471,216 @@
       ]
     },
     {
+      "id": "BVL-N59|C892|BVL-N59 11.0.0.136(C892E3R2P1)",
+      "model": "BVL-N59",
+      "prefix": "BVL",
+      "names": {
+        "cn": [
+          "荣耀 Magic6",
+          "荣耀 Magic6 Pro",
+          "荣耀 Magic6 至臻版",
+          "荣耀 Magic6 RSR 保时捷设计"
+        ],
+        "en": [
+          "PORSCHE DESIGN HONOR Magic6 RSR",
+          "HONOR Magic6 Pro"
+        ],
+        "codename": "Bvlgari"
+      },
+      "region": "C892",
+      "regionLabel": "C892",
+      "vendorCountry": "porsche/eea",
+      "version": "BVL-N59 11.0.0.136(C892E3R2P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-12-01",
+      "updatedAt": "2026-12-25T15:05:49Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "981155",
+          "versionNumber": "BVL-LGRP2-OVS 11.0.0.136",
+          "fileName": "update_full_base.zip",
+          "size": 8250012421,
+          "sha256": "CABACA278E32236E4CE52D76A55C5C7CC446D0184A93D3F4196D3D118083DDBB",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v981155/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "942974",
+          "versionNumber": "BVL-N59-CUST 11.0.0.3(C892)",
+          "fileName": "update_full_cust_BVL-N59_porsche_eea.zip",
+          "size": 44324,
+          "sha256": "3D15FB80ACADFF79941924005F730BB7A444A7B78EF3326A635DD2BB2D66AA8F",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v942974/f1/full/update_full_cust_BVL-N59_porsche_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "942975",
+          "versionNumber": "BVL-N59-PRELOAD 11.0.0.1(C892R2)",
+          "fileName": "update_full_preload_BVL-N59_porsche_eea_R2.zip",
+          "size": 444274569,
+          "sha256": "AAE00D704AC07239E1477BC6F799682E0192D2F45D8C0059EA678D58EC20DD42",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v942975/f1/full/update_full_preload_BVL-N59_porsche_eea_R2.zip"
+        }
+      ]
+    },
+    {
+      "id": "BVL-N49|C431|BVL-N49 11.0.0.136(C431E3R2P1)",
+      "model": "BVL-N49",
+      "prefix": "BVL",
+      "names": {
+        "cn": [
+          "荣耀 Magic6",
+          "荣耀 Magic6 Pro",
+          "荣耀 Magic6 至臻版",
+          "荣耀 Magic6 RSR 保时捷设计"
+        ],
+        "en": [
+          "HONOR Magic6 Pro",
+          "PORSCHE DESIGN HONOR Magic6 RSR"
+        ],
+        "codename": "Bvlgari"
+      },
+      "region": "C431",
+      "regionLabel": "Europe (C431)",
+      "vendorCountry": "def/eea",
+      "version": "BVL-N49 11.0.0.136(C431E3R2P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-12-01",
+      "updatedAt": "2026-12-25T15:06:58Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "981155",
+          "versionNumber": "BVL-LGRP2-OVS 11.0.0.136",
+          "fileName": "update_full_base.zip",
+          "size": 8250012421,
+          "sha256": "CABACA278E32236E4CE52D76A55C5C7CC446D0184A93D3F4196D3D118083DDBB",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v981155/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "942966",
+          "versionNumber": "BVL-N49-CUST 11.0.0.3(C431)",
+          "fileName": "update_full_cust_BVL-N49_def_eea.zip",
+          "size": 14727,
+          "sha256": "B5F4CEA02810CBF5C9205F1D44BF1017C04F63403CA3926F2EC02F2756141BAD",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v942966/f1/full/update_full_cust_BVL-N49_def_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "942967",
+          "versionNumber": "BVL-N49-PRELOAD 11.0.0.1(C431R2)",
+          "fileName": "update_full_preload_BVL-N49_def_eea_R2.zip",
+          "size": 444274575,
+          "sha256": "DE24E145F65C71B2D977DB15B3107B86B8AA08FCE9DFF234A3F85ABE58137070",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v942967/f1/full/update_full_preload_BVL-N49_def_eea_R2.zip"
+        }
+      ]
+    },
+    {
+      "id": "BVL-N49|C430|BVL-N49 11.0.0.136(C430E2R2P1)",
+      "model": "BVL-N49",
+      "prefix": "BVL",
+      "names": {
+        "cn": [
+          "荣耀 Magic6",
+          "荣耀 Magic6 Pro",
+          "荣耀 Magic6 至臻版",
+          "荣耀 Magic6 RSR 保时捷设计"
+        ],
+        "en": [
+          "HONOR Magic6 Pro",
+          "PORSCHE DESIGN HONOR Magic6 RSR"
+        ],
+        "codename": "Bvlgari"
+      },
+      "region": "C430",
+      "regionLabel": "Europe (C430)",
+      "vendorCountry": "opr/eea",
+      "version": "BVL-N49 11.0.0.136(C430E2R2P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-12-01",
+      "updatedAt": "2026-12-25T15:05:38Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "981155",
+          "versionNumber": "BVL-LGRP2-OVS 11.0.0.136",
+          "fileName": "update_full_base.zip",
+          "size": 8250012421,
+          "sha256": "CABACA278E32236E4CE52D76A55C5C7CC446D0184A93D3F4196D3D118083DDBB",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v981155/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "942970",
+          "versionNumber": "BVL-N49-CUST 11.0.0.2(C430)",
+          "fileName": "update_full_cust_BVL-N49_opr_eea.zip",
+          "size": 196146146,
+          "sha256": "61C67C32A0978D4898C6DF7C193BF48F047F349CA73D6B619227206C12F63FC7",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v942970/f1/full/update_full_cust_BVL-N49_opr_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "942971",
+          "versionNumber": "BVL-N49-PRELOAD 11.0.0.1(C430R2)",
+          "fileName": "update_full_preload_BVL-N49_opr_eea_R2.zip",
+          "size": 7027812,
+          "sha256": "A994BD78D2687FAA44BBF598BBDC2E36113864503A9788F0B78F84301D2B8DF1",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v942971/f1/full/update_full_preload_BVL-N49_opr_eea_R2.zip"
+        }
+      ]
+    },
+    {
+      "id": "AGI-AN00|C00|AGI-AN00 10.0.0.200(SP1C00E200R103P2)",
+      "model": "AGI-AN00",
+      "prefix": "AGI",
+      "names": {
+        "cn": [
+          "荣耀 X60 GT"
+        ],
+        "en": [],
+        "codename": "MinaGTI"
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "AGI-AN00 10.0.0.200(SP1C00E200R103P2)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T15:05:59Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "980416",
+          "versionNumber": "AGI-LGRP1-CHN 10.0.0.200(SP1)",
+          "fileName": "update_full_base.zip",
+          "size": 8183103478,
+          "sha256": "3CBA7B99FB6CEAB69101FD26E331BEB7804C543DFB403DAE09D567A7C789F6BB",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v980416/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "968474",
+          "versionNumber": "AGI-AN00-CUST 10.0.0.200(C00)",
+          "fileName": "update_full_cust_AGI-AN00_all_cn.zip",
+          "size": 166525,
+          "sha256": "C7500482AC3830ADE608F750A9851CD07025D2DCB1EC5BCD5F5909FBCDF9DA63",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v968474/f1/full/update_full_cust_AGI-AN00_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "736376",
+          "versionNumber": "AGI-AN00-PRELOAD 10.0.0.2(C00R103)",
+          "fileName": "update_full_preload_AGI-AN00_all_cn_R103.zip",
+          "size": 1230582775,
+          "sha256": "796BD18D6DB5CB877850824AEA0E1AE2E0ED9810C68F11EC19AD5705279BCC54",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v736376/f1/full/update_full_preload_AGI-AN00_all_cn_R103.zip"
+        }
+      ]
+    },
+    {
       "id": "BSN-AN10|C00|BSN-AN10 11.0.0.125(SP31C00E16R103P1)",
       "model": "BSN-AN10",
       "prefix": "BSN",
@@ -677,6 +887,56 @@
           "size": 822331006,
           "sha256": "66CF94C460DC9EBDBDF6EF1D640A1F6379840EDCC061097A090B79F815A1C5C7",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v979078/f1/full/update_full_preload_YAG-W09_def_la_R202.zip"
+        }
+      ]
+    },
+    {
+      "id": "LGN-L42|C301|LGN-L42 9.0.0.234(C301E10R1P1)",
+      "model": "LGN-L42",
+      "prefix": "LGN",
+      "names": {
+        "cn": [],
+        "en": [
+          "HONOR 400 Smart",
+          "HONOR X7d",
+          "HONOR X7d 5G"
+        ],
+        "codename": ""
+      },
+      "region": "C301",
+      "regionLabel": "C301",
+      "vendorCountry": "channel/id",
+      "version": "LGN-L42 9.0.0.234(C301E10R1P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T15:06:20Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "977725",
+          "versionNumber": "LGN-LGRP10-OVS 9.0.0.234",
+          "fileName": "update_full_base.zip",
+          "size": 4962686313,
+          "sha256": "DBFF17A8E01B9891F0BCD4FD88A28D05DA762E4230AD5A9DECFC49CB58265345",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v977725/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "829057",
+          "versionNumber": "LGN-L42-CUST 9.0.0.10(C301)",
+          "fileName": "update_full_cust_LGN-L42_channel_id.zip",
+          "size": 29181390,
+          "sha256": "87657BE630E385CA2672998B5EFA76232B51C25C5F6423B435EC6ABC1F2C4ED1",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v829057/f1/full/update_full_cust_LGN-L42_channel_id.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "717879",
+          "versionNumber": "LGN-L42-PRELOAD 9.0.0.1(C301R1)",
+          "fileName": "update_full_preload_LGN-L42_channel_id_R1.zip",
+          "size": 898541384,
+          "sha256": "CF48290FE04F15993CC73EF09B13D6E198DD5D85909063B28080ECA25EC0C710",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v717879/f1/full/update_full_preload_LGN-L42_channel_id_R1.zip"
         }
       ]
     },
@@ -930,6 +1190,102 @@
       ]
     },
     {
+      "id": "CLE-AN00D|C00|CLE-AN00D 11.0.0.112(SP7C00E112R201P1)",
+      "model": "CLE-AN00D",
+      "prefix": "CLE",
+      "names": {
+        "cn": [
+          "荣耀 Magic V Flip2"
+        ],
+        "en": [],
+        "codename": ""
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "CLE-AN00D 11.0.0.112(SP7C00E112R201P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T15:05:21Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "971380",
+          "versionNumber": "CLE-LGRP1-CHN 11.0.0.112(SP7)",
+          "fileName": "update_full_base.zip",
+          "size": 10566154346,
+          "sha256": "A08965DC4EEBE7C9CF05969607DF791754905FFAD9044A1B3563F5F9CD7C8365",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v971380/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "957410",
+          "versionNumber": "CLE-AN00D-CUST 11.0.0.112(C00)",
+          "fileName": "update_full_cust_CLE-AN00D_all_cn.zip",
+          "size": 166897,
+          "sha256": "927F357648F3F250113175B1906C6A97C623D1B0CFF72DE3E7843BA01BBAB010",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v957410/f1/full/update_full_cust_CLE-AN00D_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "957411",
+          "versionNumber": "CLE-AN00D-PRELOAD 11.0.0.1(C00R201)",
+          "fileName": "update_full_preload_CLE-AN00D_all_cn_R201.zip",
+          "size": 1916249035,
+          "sha256": "BF38AE4A8F3504294FEAD28D30819229A154DEDA2A188297F81586F28ACAFE20",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v957411/f1/full/update_full_preload_CLE-AN00D_all_cn_R201.zip"
+        }
+      ]
+    },
+    {
+      "id": "CLE-AN00|C00|CLE-AN00 11.0.0.112(SP7C00E112R201P1)",
+      "model": "CLE-AN00",
+      "prefix": "CLE",
+      "names": {
+        "cn": [
+          "荣耀 Magic V Flip2"
+        ],
+        "en": [],
+        "codename": "Celine"
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "CLE-AN00 11.0.0.112(SP7C00E112R201P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T15:05:29Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "971380",
+          "versionNumber": "CLE-LGRP1-CHN 11.0.0.112(SP7)",
+          "fileName": "update_full_base.zip",
+          "size": 10566154346,
+          "sha256": "A08965DC4EEBE7C9CF05969607DF791754905FFAD9044A1B3563F5F9CD7C8365",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v971380/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "957397",
+          "versionNumber": "CLE-AN00-CUST 11.0.0.112(C00)",
+          "fileName": "update_full_cust_CLE-AN00_all_cn.zip",
+          "size": 166875,
+          "sha256": "1F8FEAEDD2FA7EBE6E50BE3FA84F92B0E173D352DE5562E23911444813A99E9C",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v957397/f1/full/update_full_cust_CLE-AN00_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "957398",
+          "versionNumber": "CLE-AN00-PRELOAD 11.0.0.1(C00R201)",
+          "fileName": "update_full_preload_CLE-AN00_all_cn_R201.zip",
+          "size": 1916249013,
+          "sha256": "BC641A006798AF73211569C4018EC9B7EEF0422E2BDCE709FD3FBA6659D647E6",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v957398/f1/full/update_full_preload_CLE-AN00_all_cn_R201.zip"
+        }
+      ]
+    },
+    {
       "id": "VKP-N39|C433|VKP-N39 11.0.0.135(C433E2R102P1)",
       "model": "VKP-N39",
       "prefix": "VKP",
@@ -974,6 +1330,57 @@
           "size": 6726430,
           "sha256": "CE2233C60144D759D6CA99FADBB250478A37E68A6BAB2C4AFEB9AA14D98DDD9F",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v970696/f1/full/update_full_preload_VKP-N39_opr_eu_R102.zip"
+        }
+      ]
+    },
+    {
+      "id": "CRT-L03|C605|CRT-L03 8.0.0.372(C605E10R100P2)",
+      "model": "CRT-L03",
+      "prefix": "CRT",
+      "names": {
+        "cn": [
+          "荣耀 X50i"
+        ],
+        "en": [
+          "HONOR 90 Lite",
+          "HONOR X8a"
+        ],
+        "codename": ""
+      },
+      "region": "C605",
+      "regionLabel": "Colombia / Latin America (C605)",
+      "vendorCountry": "def/la",
+      "version": "CRT-L03 8.0.0.372(C605E10R100P2)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T15:06:02Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "970584",
+          "versionNumber": "CRT-LGRP10-OVS 8.0.0.372",
+          "fileName": "update_full_base.zip",
+          "size": 3981562508,
+          "sha256": "74822C9CC5AA532E8B19124D8375F65DBF336909D957495293BC070A6A6005AD",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v970584/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "732825",
+          "versionNumber": "CRT-L03-CUST 8.0.0.10(C605)",
+          "fileName": "update_full_cust_CRT-L03_def_la.zip",
+          "size": 2231522,
+          "sha256": "9280E185522143E452C165FECF881C41DB85DC7016D17EEDF9EC9D8439BC13A1",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v732825/f1/full/update_full_cust_CRT-L03_def_la.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "732826",
+          "versionNumber": "CRT-L03-PRELOAD 8.0.0.2(C605R100)",
+          "fileName": "update_full_preload_CRT-L03_def_la_R100.zip",
+          "size": 70756,
+          "sha256": "DE42D72A7BF9CEF3DB32842D1E40180859590DD8DDC960A3BD7AE1EC476FBC15",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v732826/f1/full/update_full_preload_CRT-L03_def_la_R100.zip"
         }
       ]
     },
@@ -1167,6 +1574,54 @@
           "size": 2064303811,
           "sha256": "9E194367E623EDBA7069E3731AD15EAB32CEB918F2BAC6625FE92C9385752C07",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v909323/f1/full/update_full_preload_MEY-AN00_all_cn_R404.zip"
+        }
+      ]
+    },
+    {
+      "id": "DNN-AN00|C00|DNN-AN00 11.0.0.125(C00E125R103P1)",
+      "model": "DNN-AN00",
+      "prefix": "DNN",
+      "names": {
+        "cn": [
+          "荣耀 400"
+        ],
+        "en": [],
+        "codename": "Danny"
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "DNN-AN00 11.0.0.125(C00E125R103P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T15:05:13Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "969668",
+          "versionNumber": "DNN-LGRP1-CHN 11.0.0.125",
+          "fileName": "update_full_base.zip",
+          "size": 9002297556,
+          "sha256": "2761DDB193581E8DB0DD6408DE7C7BCA011E140ECAD5F0191890F64CD9186EA1",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v969668/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "969669",
+          "versionNumber": "DNN-AN00-CUST 11.0.0.125(C00)",
+          "fileName": "update_full_cust_DNN-AN00_all_cn.zip",
+          "size": 168409,
+          "sha256": "7EF6CDFB73CCFDD0F8B220F8DD147F912BFC52F23489E262AB54A5D0C952FC4A",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v969669/f1/full/update_full_cust_DNN-AN00_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "907563",
+          "versionNumber": "DNN-AN00-PRELOAD 11.0.0.1(C00R103)",
+          "fileName": "update_full_preload_DNN-AN00_all_cn_R103.zip",
+          "size": 1790555248,
+          "sha256": "E8CD45B224435D9DF68FC810AB19C2009E526CF1F3F47885BF4EA3F692C5AF5B",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v907563/f1/full/update_full_preload_DNN-AN00_all_cn_R103.zip"
         }
       ]
     },
@@ -2948,6 +3403,52 @@
       ]
     },
     {
+      "id": "ROD2-W09S|C431|ROD2-W09S 10.0.0.138(C431E3R3P1)",
+      "model": "ROD2-W09S",
+      "prefix": "ROD2",
+      "names": {
+        "cn": [],
+        "en": [],
+        "codename": ""
+      },
+      "region": "C431",
+      "regionLabel": "Europe (C431)",
+      "vendorCountry": "def/eea",
+      "version": "ROD2-W09S 10.0.0.138(C431E3R3P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T15:05:56Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "962723",
+          "versionNumber": "ROD2-LGRP6-OVS 10.0.0.138",
+          "fileName": "update_full_base.zip",
+          "size": 6456765132,
+          "sha256": "615B16E443F2BDA76FD670D619AAA708689FAF29A6687D50D8992E52B14355DA",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v962723/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "818968",
+          "versionNumber": "ROD2-W09S-CUST 10.0.0.3(C431)",
+          "fileName": "update_full_cust_ROD2-W09S_def_eea.zip",
+          "size": 14714,
+          "sha256": "36324175BC4B7513BC470BA9F0A7D4928360F02286C6157C56AACB39CFB92A9A",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v818968/f1/full/update_full_cust_ROD2-W09S_def_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "737002",
+          "versionNumber": "ROD2-W09S-PRELOAD 10.0.0.1(C431R3)",
+          "fileName": "update_full_preload_ROD2-W09S_def_eea_R3.zip",
+          "size": 372568400,
+          "sha256": "0FDD01ADD1A0A78C54AFD98DA1BFE32FF6685C565C742706FA3A1F09E0869601",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v737002/f1/full/update_full_preload_ROD2-W09S_def_eea_R3.zip"
+        }
+      ]
+    },
+    {
       "id": "ROD2-W09S|C185|ROD2-W09S 10.0.0.138(C185E2R4P1)",
       "model": "ROD2-W09S",
       "prefix": "ROD2",
@@ -3096,6 +3597,54 @@
           "size": 43359,
           "sha256": "C2459F68ED4E1CC9370EE024D920010FA2187A01D5558B83A13B1CE493C8335D",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v766417/f1/full/update_full_preload_NDL-L09_opr_eea_R1.zip"
+        }
+      ]
+    },
+    {
+      "id": "DNY-N09|C69|DNY-N09 10.0.0.217(C69E5R1P1)",
+      "model": "DNY-N09",
+      "prefix": "DNY",
+      "names": {
+        "cn": [],
+        "en": [
+          "HONOR 400"
+        ],
+        "codename": ""
+      },
+      "region": "C69",
+      "regionLabel": "C69",
+      "vendorCountry": "telcel/mx",
+      "version": "DNY-N09 10.0.0.217(C69E5R1P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T15:06:16Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "962387",
+          "versionNumber": "DNY-LGRP2-OVS 10.0.0.217",
+          "fileName": "update_full_base.zip",
+          "size": 6565926517,
+          "sha256": "5EFD59BA209D7207BE21F025539AFCA5B9A6CCFC5FEA9FFCF32670AE3E3ACCF9",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v962387/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "882241",
+          "versionNumber": "DNY-N09-CUST 10.0.0.5(C69)",
+          "fileName": "update_full_cust_DNY-N09_telcel_mx.zip",
+          "size": 700176214,
+          "sha256": "4CFBD837055C8C9258F9820BD378B67FA412A370C1E92AE48E41EFED978A8FA6",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v882241/f1/full/update_full_cust_DNY-N09_telcel_mx.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "720984",
+          "versionNumber": "DNY-N09-PRELOAD 10.0.0.1(C69R1)",
+          "fileName": "update_full_preload_DNY-N09_telcel_mx_R1.zip",
+          "size": 43341,
+          "sha256": "328C898DCCDBEC275740E79F13FBFFF090CFF5515C78137BDCBA608DD5DCD6DB",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v720984/f1/full/update_full_preload_DNY-N09_telcel_mx_R1.zip"
         }
       ]
     },
@@ -3310,6 +3859,149 @@
           "size": 1822566968,
           "sha256": "0BF90DD4A6DB4617AB58F1F429D44D07D3928739A0C154123830E074DC2704E1",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v929830/f1/full/update_full_preload_MTN-AN00X_all_cn_R104.zip"
+        }
+      ]
+    },
+    {
+      "id": "MAA-AN00|C00|MAA-AN00 11.0.0.112(SP3C00E112R3P1)",
+      "model": "MAA-AN00",
+      "prefix": "MAA",
+      "names": {
+        "cn": [
+          "荣耀 100",
+          "荣耀 100 Pro"
+        ],
+        "en": [],
+        "codename": "Mia"
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "MAA-AN00 11.0.0.112(SP3C00E112R3P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T15:06:30Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "960870",
+          "versionNumber": "MAA-LGRP1-CHN 11.0.0.112(SP3)",
+          "fileName": "update_full_base.zip",
+          "size": 8224972581,
+          "sha256": "E12EE77C37EE4667F9A7813C16D2A975E60632902276F178D48DB583CEB853CD",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v960870/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "954187",
+          "versionNumber": "MAA-AN00-CUST 11.0.0.112(C00)",
+          "fileName": "update_full_cust_MAA-AN00_all_cn.zip",
+          "size": 166707,
+          "sha256": "791DB696B5D8058FA3C12D66842B0A7C9518350E6E64270FCC3773D43460370D",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v954187/f1/full/update_full_cust_MAA-AN00_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "928492",
+          "versionNumber": "MAA-AN00-PRELOAD 11.0.0.1(C00R3)",
+          "fileName": "update_full_preload_MAA-AN00_all_cn_R3.zip",
+          "size": 1462941403,
+          "sha256": "C1C918BA1B93868DAF3F354EFA83E63EC06AFDF397533844E7C7C906EA34F2B3",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v928492/f1/full/update_full_preload_MAA-AN00_all_cn_R3.zip"
+        }
+      ]
+    },
+    {
+      "id": "MAG-AN00|C00|MAG-AN00 11.0.0.112(SP3C00E112R3P1)",
+      "model": "MAG-AN00",
+      "prefix": "MAG",
+      "names": {
+        "cn": [
+          "荣耀 90 GT"
+        ],
+        "en": [],
+        "codename": "MiaGT"
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "MAG-AN00 11.0.0.112(SP3C00E112R3P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T15:06:39Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "960556",
+          "versionNumber": "MAG-LGRP1-CHN 11.0.0.112(SP3)",
+          "fileName": "update_full_base.zip",
+          "size": 8381740663,
+          "sha256": "D22361BECA66ADED2C34060E9FC49AEA804E5C8FFF1DDA4E6BF0FA945EB208A3",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v960556/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "951935",
+          "versionNumber": "MAG-AN00-CUST 11.0.0.112(C00)",
+          "fileName": "update_full_cust_MAG-AN00_all_cn.zip",
+          "size": 166861,
+          "sha256": "449958A9F7152ED5C56A5A48FAAE29925B0B54407D344C12AEA5AE9D3E85B31B",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v951935/f1/full/update_full_cust_MAG-AN00_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "928175",
+          "versionNumber": "MAG-AN00-PRELOAD 11.0.0.1(C00R3)",
+          "fileName": "update_full_preload_MAG-AN00_all_cn_R3.zip",
+          "size": 1377988018,
+          "sha256": "DEEEA4E691A75DD6D51799C78ADD50A7F49AE36A7452094239B4C86BD914E520",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v928175/f1/full/update_full_preload_MAG-AN00_all_cn_R3.zip"
+        }
+      ]
+    },
+    {
+      "id": "MAP-AN10|C00|MAP-AN10 11.0.0.112(SP3C00E112R3P1)",
+      "model": "MAP-AN10",
+      "prefix": "MAP",
+      "names": {
+        "cn": [],
+        "en": [],
+        "codename": ""
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "MAP-AN10 11.0.0.112(SP3C00E112R3P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T15:06:48Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "960545",
+          "versionNumber": "MAP-LGRP1-CHN 11.0.0.112(SP3)",
+          "fileName": "update_full_base.zip",
+          "size": 8360977292,
+          "sha256": "43DCD043A9BDEE821F88E6A5F194761CCBF438B3F3E6217A22C10FE0A8A8BE2D",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v960545/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "951947",
+          "versionNumber": "MAP-AN10-CUST 11.0.0.112(C00)",
+          "fileName": "update_full_cust_MAP-AN10_all_cn.zip",
+          "size": 166743,
+          "sha256": "A782B136E59CC3606614D3F99BC27F1533B13C365B5378B482066525DD04AE49",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v951947/f1/full/update_full_cust_MAP-AN10_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "927286",
+          "versionNumber": "MAP-AN10-PRELOAD 11.0.0.1(C00R3)",
+          "fileName": "update_full_preload_MAP-AN10_all_cn_R3.zip",
+          "size": 1462941398,
+          "sha256": "593779CBD64052A4A439EBCFE051601256ECD6C75EA5BF9331DD208EE91B12A8",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v927286/f1/full/update_full_preload_MAP-AN10_all_cn_R3.zip"
         }
       ]
     },
@@ -3567,6 +4259,54 @@
           "size": 6726421,
           "sha256": "75C779C44673F71EABA99A48D3218D5C44F97D6E7160EB0615C78617AF8A17AF",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v954558/f1/full/update_full_preload_VKP-N39_opr_eea_R102.zip"
+        }
+      ]
+    },
+    {
+      "id": "ELN2-W29|C431|ELN2-W29 10.0.0.199(C431E2R2P2)",
+      "model": "ELN2-W29",
+      "prefix": "ELN2",
+      "names": {
+        "cn": [],
+        "en": [
+          "HONOR Pad X9a Wi-Fi"
+        ],
+        "codename": "Eileen2"
+      },
+      "region": "C431",
+      "regionLabel": "Europe (C431)",
+      "vendorCountry": "def/eea",
+      "version": "ELN2-W29 10.0.0.199(C431E2R2P2)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T15:07:05Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "957090",
+          "versionNumber": "ELN2-LGRP12-OVS 10.0.0.199",
+          "fileName": "update_full_base.zip",
+          "size": 4612636380,
+          "sha256": "504FC02E153F34F244BD3B4B88D39B9BDAD50E6F4451C0F530CF4B844931C286",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v957090/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "769178",
+          "versionNumber": "ELN2-W29-CUST 10.0.0.2(C431)",
+          "fileName": "update_full_cust_ELN2-W29_def_eea.zip",
+          "size": 151037,
+          "sha256": "786593597D61268193B7F3CA07C698359766CB538268F0F7B1DC37302A7EC4FC",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v769178/f1/full/update_full_cust_ELN2-W29_def_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "539961",
+          "versionNumber": "ELN2-W29-PRELOAD 9.0.0.2(C431R2)",
+          "fileName": "update_full_preload_ELN2-W29_def_eea_R2.zip",
+          "size": 365519716,
+          "sha256": "2ECC0B1777D568792C0D8B97E070B899F1F033D71CD222A83355A08821EB29BB",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v539961/f1/full/update_full_preload_ELN2-W29_def_eea_R2.zip"
         }
       ]
     },
@@ -4543,6 +5283,168 @@
           "size": 679983093,
           "sha256": "0CEB750087382D451D25B7CF7EE2C312D4B26726C6F9115BC4DA380521633447",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v858907/f1/full/update_full_preload_HEY4-W09_def_tr_R102.zip"
+        }
+      ]
+    },
+    {
+      "id": "BVL-N59|C892|BVL-N59 11.0.0.126(C892E3R2P1)",
+      "model": "BVL-N59",
+      "prefix": "BVL",
+      "names": {
+        "cn": [
+          "荣耀 Magic6",
+          "荣耀 Magic6 Pro",
+          "荣耀 Magic6 至臻版",
+          "荣耀 Magic6 RSR 保时捷设计"
+        ],
+        "en": [
+          "PORSCHE DESIGN HONOR Magic6 RSR",
+          "HONOR Magic6 Pro"
+        ],
+        "codename": "Bvlgari"
+      },
+      "region": "C892",
+      "regionLabel": "C892",
+      "vendorCountry": "porsche/eea",
+      "version": "BVL-N59 11.0.0.126(C892E3R2P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-10-01",
+      "updatedAt": "2026-12-25T15:05:41Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "942965",
+          "versionNumber": "BVL-LGRP2-OVS 11.0.0.126",
+          "fileName": "update_full_base.zip",
+          "size": 8251593664,
+          "sha256": "CF51658FBFFB451BBF226D8CE4FB0EB0053B974132184CBA97BF6FE07D8A73F3",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v942965/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "942974",
+          "versionNumber": "BVL-N59-CUST 11.0.0.3(C892)",
+          "fileName": "update_full_cust_BVL-N59_porsche_eea.zip",
+          "size": 44324,
+          "sha256": "3D15FB80ACADFF79941924005F730BB7A444A7B78EF3326A635DD2BB2D66AA8F",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v942974/f1/full/update_full_cust_BVL-N59_porsche_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "942975",
+          "versionNumber": "BVL-N59-PRELOAD 11.0.0.1(C892R2)",
+          "fileName": "update_full_preload_BVL-N59_porsche_eea_R2.zip",
+          "size": 444274569,
+          "sha256": "AAE00D704AC07239E1477BC6F799682E0192D2F45D8C0059EA678D58EC20DD42",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v942975/f1/full/update_full_preload_BVL-N59_porsche_eea_R2.zip"
+        }
+      ]
+    },
+    {
+      "id": "BVL-N49|C430|BVL-N49 11.0.0.126(C430E2R2P1)",
+      "model": "BVL-N49",
+      "prefix": "BVL",
+      "names": {
+        "cn": [
+          "荣耀 Magic6",
+          "荣耀 Magic6 Pro",
+          "荣耀 Magic6 至臻版",
+          "荣耀 Magic6 RSR 保时捷设计"
+        ],
+        "en": [
+          "HONOR Magic6 Pro",
+          "PORSCHE DESIGN HONOR Magic6 RSR"
+        ],
+        "codename": "Bvlgari"
+      },
+      "region": "C430",
+      "regionLabel": "Europe (C430)",
+      "vendorCountry": "opr/eea",
+      "version": "BVL-N49 11.0.0.126(C430E2R2P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-10-01",
+      "updatedAt": "2026-12-25T15:05:32Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "942965",
+          "versionNumber": "BVL-LGRP2-OVS 11.0.0.126",
+          "fileName": "update_full_base.zip",
+          "size": 8251593664,
+          "sha256": "CF51658FBFFB451BBF226D8CE4FB0EB0053B974132184CBA97BF6FE07D8A73F3",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v942965/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "942970",
+          "versionNumber": "BVL-N49-CUST 11.0.0.2(C430)",
+          "fileName": "update_full_cust_BVL-N49_opr_eea.zip",
+          "size": 196146146,
+          "sha256": "61C67C32A0978D4898C6DF7C193BF48F047F349CA73D6B619227206C12F63FC7",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v942970/f1/full/update_full_cust_BVL-N49_opr_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "942971",
+          "versionNumber": "BVL-N49-PRELOAD 11.0.0.1(C430R2)",
+          "fileName": "update_full_preload_BVL-N49_opr_eea_R2.zip",
+          "size": 7027812,
+          "sha256": "A994BD78D2687FAA44BBF598BBDC2E36113864503A9788F0B78F84301D2B8DF1",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v942971/f1/full/update_full_preload_BVL-N49_opr_eea_R2.zip"
+        }
+      ]
+    },
+    {
+      "id": "BVL-N49|C431|BVL-N49 11.0.0.126(C431E3R2P1)",
+      "model": "BVL-N49",
+      "prefix": "BVL",
+      "names": {
+        "cn": [
+          "荣耀 Magic6",
+          "荣耀 Magic6 Pro",
+          "荣耀 Magic6 至臻版",
+          "荣耀 Magic6 RSR 保时捷设计"
+        ],
+        "en": [
+          "HONOR Magic6 Pro",
+          "PORSCHE DESIGN HONOR Magic6 RSR"
+        ],
+        "codename": "Bvlgari"
+      },
+      "region": "C431",
+      "regionLabel": "Europe (C431)",
+      "vendorCountry": "def/eea",
+      "version": "BVL-N49 11.0.0.126(C431E3R2P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-10-01",
+      "updatedAt": "2026-12-25T15:06:51Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "942965",
+          "versionNumber": "BVL-LGRP2-OVS 11.0.0.126",
+          "fileName": "update_full_base.zip",
+          "size": 8251593664,
+          "sha256": "CF51658FBFFB451BBF226D8CE4FB0EB0053B974132184CBA97BF6FE07D8A73F3",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v942965/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "942966",
+          "versionNumber": "BVL-N49-CUST 11.0.0.3(C431)",
+          "fileName": "update_full_cust_BVL-N49_def_eea.zip",
+          "size": 14727,
+          "sha256": "B5F4CEA02810CBF5C9205F1D44BF1017C04F63403CA3926F2EC02F2756141BAD",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v942966/f1/full/update_full_cust_BVL-N49_def_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "942967",
+          "versionNumber": "BVL-N49-PRELOAD 11.0.0.1(C431R2)",
+          "fileName": "update_full_preload_BVL-N49_def_eea_R2.zip",
+          "size": 444274575,
+          "sha256": "DE24E145F65C71B2D977DB15B3107B86B8AA08FCE9DFF234A3F85ABE58137070",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v942967/f1/full/update_full_preload_BVL-N49_def_eea_R2.zip"
         }
       ]
     },
@@ -5703,6 +6605,152 @@
           "size": 16284467,
           "sha256": "3FC02A2C09D8F8EBAF374C83294C2EF76A6209A11B27278DD4F4A7E0D1DDC35A",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v160587/f1/full/update_full_preload_NTH-N29_def_eea_R2.zip"
+        }
+      ]
+    },
+    {
+      "id": "TNA-AN00Q|C00|TNA-AN00Q 6.1.0.160(SP2C00E160R7P3)",
+      "model": "TNA-AN00Q",
+      "prefix": "TNA",
+      "names": {
+        "cn": [
+          "荣耀 60 Pro 5G 全网通版",
+          "荣耀 60 Pro 5G 移动版"
+        ],
+        "en": [],
+        "codename": ""
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "TNA-AN00Q 6.1.0.160(SP2C00E160R7P3)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T15:06:06Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "730447",
+          "versionNumber": "TNA-LGRP1-CHN 6.1.0.160(SP2)",
+          "fileName": "update_full_base.zip",
+          "size": 4929177957,
+          "sha256": "FBAE5F06E6503A7CCFD08544BD0B18A3A55DA0CA05239963900B98CF58953D94",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v730447/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "730461",
+          "versionNumber": "TNA-AN00Q-CUST 6.1.0.160(C00)",
+          "fileName": "update_full_cust_TNA-AN00Q_all_cn.zip",
+          "size": 290945,
+          "sha256": "7E58B4784CE963BF9648F6D21EEAED3804D47279F39A6CC4FEA229F52CE57CE0",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v730461/f1/full/update_full_cust_TNA-AN00Q_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "730464",
+          "versionNumber": "TNA-AN00Q-PRELOAD 6.1.0.3(C00R7)",
+          "fileName": "update_full_preload_TNA-AN00Q_all_cn_R7.zip",
+          "size": 1368363799,
+          "sha256": "CACAB7763DDD133A484871D1564199C315E6769532A4833D6BBEB53C9A452B92",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v730464/f1/full/update_full_preload_TNA-AN00Q_all_cn_R7.zip"
+        }
+      ]
+    },
+    {
+      "id": "TNA-AN00|C00|TNA-AN00 6.1.0.160(SP2C00E160R4P3)",
+      "model": "TNA-AN00",
+      "prefix": "TNA",
+      "names": {
+        "cn": [
+          "荣耀 60 Pro 5G 全网通版",
+          "荣耀 60 Pro 5G 移动版"
+        ],
+        "en": [],
+        "codename": "Tina"
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "TNA-AN00 6.1.0.160(SP2C00E160R4P3)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T15:06:09Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "730447",
+          "versionNumber": "TNA-LGRP1-CHN 6.1.0.160(SP2)",
+          "fileName": "update_full_base.zip",
+          "size": 4929177957,
+          "sha256": "FBAE5F06E6503A7CCFD08544BD0B18A3A55DA0CA05239963900B98CF58953D94",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v730447/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "730448",
+          "versionNumber": "TNA-AN00-CUST 6.1.0.160(C00)",
+          "fileName": "update_full_cust_TNA-AN00_all_cn.zip",
+          "size": 290912,
+          "sha256": "6F0071F0EE4F0B3A5FD54DB21D40711D392326C9C413F3A19F2AD13C3BFAC50A",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v730448/f1/full/update_full_cust_TNA-AN00_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "730454",
+          "versionNumber": "TNA-AN00-PRELOAD 6.1.0.3(C00R4)",
+          "fileName": "update_full_preload_TNA-AN00_all_cn_R4.zip",
+          "size": 1309055604,
+          "sha256": "B9220344F65A403654FB73D6DDD83D64B1A3D26A59CCAFF2BACDEA2D4EA9B8BB",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v730454/f1/full/update_full_preload_TNA-AN00_all_cn_R4.zip"
+        }
+      ]
+    },
+    {
+      "id": "LSA-AN00|C00|LSA-AN00 6.1.0.160(SP2C00E160R4P3)",
+      "model": "LSA-AN00",
+      "prefix": "LSA",
+      "names": {
+        "cn": [
+          "荣耀 60 5G"
+        ],
+        "en": [],
+        "codename": "Lisa"
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "LSA-AN00 6.1.0.160(SP2C00E160R4P3)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T15:06:12Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "730322",
+          "versionNumber": "LSA-LGRP1-CHN 6.1.0.160(SP2)",
+          "fileName": "update_full_base.zip",
+          "size": 4937555857,
+          "sha256": "D668DC29F3A8D58410BA2D48DFA0EA0B8D1A32DA74A8C3163DCEAE2C1659C254",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v730322/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "730323",
+          "versionNumber": "LSA-AN00-CUST 6.1.0.160(C00)",
+          "fileName": "update_full_cust_LSA-AN00_all_cn.zip",
+          "size": 291847,
+          "sha256": "13D9A4AC1FFC2F054C3062B791EE068A425618F2DFE17BED915AD23086EEBD6D",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v730323/f1/full/update_full_cust_LSA-AN00_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "730328",
+          "versionNumber": "LSA-AN00-PRELOAD 6.1.0.3(C00R4)",
+          "fileName": "update_full_preload_LSA-AN00_all_cn_R4.zip",
+          "size": 1309055604,
+          "sha256": "56F9DE2BE9CE1552AF1632A7B91BA49C9CD9AAC670355D28D436B997C9B6D045",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v730328/f1/full/update_full_preload_LSA-AN00_all_cn_R4.zip"
         }
       ]
     },
