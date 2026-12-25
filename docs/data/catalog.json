@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-25T17:12:34Z",
+  "generatedAt": "2026-12-25T19:12:48Z",
   "stats": {
-    "bundleCount": 173
+    "bundleCount": 189
   },
   "bundles": [
     {
@@ -687,6 +687,56 @@
       ]
     },
     {
+      "id": "LRA-AN00|C00|LRA-AN00 10.0.0.200(SP1C00E179R102P12)",
+      "model": "LRA-AN00",
+      "prefix": "LRA",
+      "names": {
+        "cn": [
+          "荣耀 Magic V Flip",
+          "荣耀 20 青春版 全网通版",
+          "荣耀 20 青春版 移动 4G+ 版"
+        ],
+        "en": [],
+        "codename": "Lyra"
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "LRA-AN00 10.0.0.200(SP1C00E179R102P12)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T19:12:37Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "980545",
+          "versionNumber": "LRA-LGRP1-CHN 10.0.0.200(SP1)",
+          "fileName": "update_full_base.zip",
+          "size": 9425815554,
+          "sha256": "5F5762D2688076174FFBEBB8A87D8E8AAF28F8D79036BD74211B210AAC89DECF",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v980545/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "968209",
+          "versionNumber": "LRA-AN00-CUST 10.0.0.179(C00)",
+          "fileName": "update_full_cust_LRA-AN00_all_cn.zip",
+          "size": 166389,
+          "sha256": "A446438C8FE878A68318A1FD5CF8CE76329F5B5EB0A2D01DEEF9DA6BE3EEF966",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v968209/f1/full/update_full_cust_LRA-AN00_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "672312",
+          "versionNumber": "LRA-AN00-PRELOAD 9.0.0.12(C00R102)",
+          "fileName": "update_full_preload_LRA-AN00_all_cn_R102.zip",
+          "size": 1589560468,
+          "sha256": "4EA227C863D939535ECBF9D61AB48FC55D5115A282AAFDE8D98DCEE622D188CA",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v672312/f1/full/update_full_preload_LRA-AN00_all_cn_R102.zip"
+        }
+      ]
+    },
+    {
       "id": "AGI-AN00|C00|AGI-AN00 10.0.0.200(SP1C00E200R103P2)",
       "model": "AGI-AN00",
       "prefix": "AGI",
@@ -992,6 +1042,56 @@
           "size": 822331006,
           "sha256": "66CF94C460DC9EBDBDF6EF1D640A1F6379840EDCC061097A090B79F815A1C5C7",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v979078/f1/full/update_full_preload_YAG-W09_def_la_R202.zip"
+        }
+      ]
+    },
+    {
+      "id": "LGN-L42|C605|LGN-L42 9.0.0.234(C605E10R3P1)",
+      "model": "LGN-L42",
+      "prefix": "LGN",
+      "names": {
+        "cn": [],
+        "en": [
+          "HONOR 400 Smart",
+          "HONOR X7d",
+          "HONOR X7d 5G"
+        ],
+        "codename": ""
+      },
+      "region": "C605",
+      "regionLabel": "Colombia / Latin America (C605)",
+      "vendorCountry": "def/la",
+      "version": "LGN-L42 9.0.0.234(C605E10R3P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T19:12:40Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "977725",
+          "versionNumber": "LGN-LGRP10-OVS 9.0.0.234",
+          "fileName": "update_full_base.zip",
+          "size": 4962686313,
+          "sha256": "DBFF17A8E01B9891F0BCD4FD88A28D05DA762E4230AD5A9DECFC49CB58265345",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v977725/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "826285",
+          "versionNumber": "LGN-L42-CUST 9.0.0.10(C605)",
+          "fileName": "update_full_cust_LGN-L42_def_la.zip",
+          "size": 2251931,
+          "sha256": "8FFCAB89341130166778B6F0A7E0FAD7B2C66A3BA7A72068D73735C97E1BF3C1",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v826285/f1/full/update_full_cust_LGN-L42_def_la.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "649003",
+          "versionNumber": "LGN-L42-PRELOAD 9.0.0.1(C605R3)",
+          "fileName": "update_full_preload_LGN-L42_def_la_R3.zip",
+          "size": 978466740,
+          "sha256": "DB97AAA8B5D161FA31123077445CF80D61AD9A80D66F094FD670DC7748EBC176",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v649003/f1/full/update_full_preload_LGN-L42_def_la_R3.zip"
         }
       ]
     },
@@ -1736,6 +1836,56 @@
       ]
     },
     {
+      "id": "DNP-AN00|C00|DNP-AN00 11.0.0.125(C00E125R103P1)",
+      "model": "DNP-AN00",
+      "prefix": "DNP",
+      "names": {
+        "cn": [
+          "荣耀 400 Pro"
+        ],
+        "en": [
+          "HONOR 400 Pro"
+        ],
+        "codename": "DannyP"
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "DNP-AN00 11.0.0.125(C00E125R103P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T19:11:18Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "969679",
+          "versionNumber": "DNP-LGRP1-CHN 11.0.0.125",
+          "fileName": "update_full_base.zip",
+          "size": 9687233375,
+          "sha256": "55CE6A9090AC4CE0DFFADB798E112984FC56D8CB1F3EC754D06CBB4C4CEF881D",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v969679/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "969680",
+          "versionNumber": "DNP-AN00-CUST 11.0.0.125(C00)",
+          "fileName": "update_full_cust_DNP-AN00_all_cn.zip",
+          "size": 168411,
+          "sha256": "718E3EF99EB65FC144D21E199E7F8031E2AA27DD1D391869A1196DAC0A802117",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v969680/f1/full/update_full_cust_DNP-AN00_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "907579",
+          "versionNumber": "DNP-AN00-PRELOAD 11.0.0.1(C00R103)",
+          "fileName": "update_full_preload_DNP-AN00_all_cn_R103.zip",
+          "size": 1742355902,
+          "sha256": "12B74E32CEAA3382744A8349E91F15AADD5C29B4D4E0AADECE56225030D8B54B",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v907579/f1/full/update_full_preload_DNP-AN00_all_cn_R103.zip"
+        }
+      ]
+    },
+    {
       "id": "DNN-AN00|C00|DNN-AN00 11.0.0.125(C00E125R103P1)",
       "model": "DNN-AN00",
       "prefix": "DNN",
@@ -2298,6 +2448,61 @@
           "size": 316537108,
           "sha256": "B81F91E014C268188065C1A42BC458343B5789C74168F4038BEF8EB77168576E",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v745607/f1/full/update_full_preload_NLA-N33_def_la_R602.zip"
+        }
+      ]
+    },
+    {
+      "id": "PTP-N49|C605|PTP-N49 11.0.0.140(C605E3R200P1)",
+      "model": "PTP-N49",
+      "prefix": "PTP",
+      "names": {
+        "cn": [
+          "荣耀 Magic7",
+          "荣耀 Magic7 Pro",
+          "荣耀 Magic7 Pro 卫星通信版",
+          "荣耀 Magic7 RSR 保时捷设计"
+        ],
+        "en": [
+          "HONOR Magic7 Pro",
+          "HONOR Magic7",
+          "PORSCHE DESIGN HONOR Magic7 RSR"
+        ],
+        "codename": "Patek"
+      },
+      "region": "C605",
+      "regionLabel": "Colombia / Latin America (C605)",
+      "vendorCountry": "def/la",
+      "version": "PTP-N49 11.0.0.140(C605E3R200P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T19:12:48Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "966340",
+          "versionNumber": "PTP-LGRP2-OVS 11.0.0.140",
+          "fileName": "update_full_base.zip",
+          "size": 8154088672,
+          "sha256": "64B83AE01C8B605788BACDDB5BF64A4A8C6A4DF5EA4781525B644BB6ACEE99D3",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v966340/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "922187",
+          "versionNumber": "PTP-N49-CUST 11.0.0.3(C605)",
+          "fileName": "update_full_cust_.zip",
+          "size": 3556505,
+          "sha256": "1D07F0A605070E502EA367B61F7B06BFB03B31ED2E3AB24F58BD9E7DD5664E04",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v922187/f1/full/update_full_cust_.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "922646",
+          "versionNumber": "PTP-N49-PRELOAD 11.0.0.1(C605R200)",
+          "fileName": "update_full_preload_PTP-N49_def_la_R200.zip",
+          "size": 324362799,
+          "sha256": "C4886D5A46A27FDF9820773A46794E9DB7E61594648A956DF732ADE8A3BE1103",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v922646/f1/full/update_full_preload_PTP-N49_def_la_R200.zip"
         }
       ]
     },
@@ -3146,6 +3351,56 @@
       ]
     },
     {
+      "id": "MBH-AN10|C00|MBH-AN10 11.0.0.125(C00E125R301P2)",
+      "model": "MBH-AN10",
+      "prefix": "MBH",
+      "names": {
+        "cn": [
+          "荣耀 Magic V5"
+        ],
+        "en": [
+          "HONOR Magic V5"
+        ],
+        "codename": "Maybach"
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "MBH-AN10 11.0.0.125(C00E125R301P2)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T19:11:59Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "964849",
+          "versionNumber": "MBH-LGRP1-CHN 11.0.0.125",
+          "fileName": "update_full_base.zip",
+          "size": 9977538223,
+          "sha256": "03B937D05D7D1C87D9E290A29C5399BA710EE427BBDCB766DF71D8CBDCEDD570",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v964849/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "964850",
+          "versionNumber": "MBH-AN10-CUST 11.0.0.125(C00)",
+          "fileName": "update_full_cust_MBH-AN10_all_cn.zip",
+          "size": 168405,
+          "sha256": "41524846993450FF78266B566A123E0873F3AC021C8A2AF39304645223F85671",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v964850/f1/full/update_full_cust_MBH-AN10_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "880264",
+          "versionNumber": "MBH-AN10-PRELOAD 11.0.0.2(C00R301)",
+          "fileName": "update_full_preload_MBH-AN10_all_cn_R301.zip",
+          "size": 1868339889,
+          "sha256": "5D2AB7F2077C32554A9F8E7219824B26544358CE3B9BA1191CB4F4DB75559EB7",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v880264/f1/full/update_full_preload_MBH-AN10_all_cn_R301.zip"
+        }
+      ]
+    },
+    {
       "id": "PTP-AN70|C00|PTP-AN70 11.0.0.125(C00E125R102P1)",
       "model": "PTP-AN70",
       "prefix": "PTP",
@@ -3197,6 +3452,116 @@
           "size": 1584119883,
           "sha256": "463C75883DB63BDF109E194C2F06B9AC05E7FC8ED391C77DFDF2D6A4C80FBA47",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v876306/f1/full/update_full_preload_PTP-AN70_all_cn_R102.zip"
+        }
+      ]
+    },
+    {
+      "id": "PTP-AN60|C00|PTP-AN60 11.0.0.125(C00E125R205P1)",
+      "model": "PTP-AN60",
+      "prefix": "PTP",
+      "names": {
+        "cn": [
+          "荣耀 Magic7 (16GB+1TB)",
+          "荣耀 Magic7",
+          "荣耀 Magic7 Pro",
+          "荣耀 Magic7 Pro 卫星通信版"
+        ],
+        "en": [
+          "HONOR Magic7",
+          "HONOR Magic7 Pro",
+          "PORSCHE DESIGN HONOR Magic7 RSR"
+        ],
+        "codename": "Philippe"
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "PTP-AN60 11.0.0.125(C00E125R205P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T19:12:08Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "964744",
+          "versionNumber": "PTP-LGRP1-CHN 11.0.0.125",
+          "fileName": "update_full_base.zip",
+          "size": 10005628934,
+          "sha256": "F864A3F62F5BDC893168130BEE2D581F72F61E5D97857C78E5A689521FD88D3F",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v964744/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "964769",
+          "versionNumber": "PTP-AN60-CUST 11.0.0.125(C00)",
+          "fileName": "update_full_cust_PTP-AN60_all_cn.zip",
+          "size": 168351,
+          "sha256": "9FB9624DC426F86BE6BB480754555B7943BD2D8C73BE16D59C17AF6923D96897",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v964769/f1/full/update_full_cust_PTP-AN60_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "876299",
+          "versionNumber": "PTP-AN60-PRELOAD 11.0.0.1(C00R205)",
+          "fileName": "update_full_preload_PTP-AN60_all_cn_R205.zip",
+          "size": 1781876607,
+          "sha256": "2082358C451FA68B94F9591D0246AF3C5EF159FA899B460D0ACD575CF846BB28",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v876299/f1/full/update_full_preload_PTP-AN60_all_cn_R205.zip"
+        }
+      ]
+    },
+    {
+      "id": "PTP-AN20|C00|PTP-AN20 11.0.0.125(C00E125R204P1)",
+      "model": "PTP-AN20",
+      "prefix": "PTP",
+      "names": {
+        "cn": [
+          "荣耀 Magic7 RSR 保时捷设计",
+          "荣耀 Magic7",
+          "荣耀 Magic7 Pro",
+          "荣耀 Magic7 Pro 卫星通信版"
+        ],
+        "en": [
+          "HONOR Magic7",
+          "HONOR Magic7 Pro",
+          "PORSCHE DESIGN HONOR Magic7 RSR"
+        ],
+        "codename": "Patek"
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "PTP-AN20 11.0.0.125(C00E125R204P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T19:12:16Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "964744",
+          "versionNumber": "PTP-LGRP1-CHN 11.0.0.125",
+          "fileName": "update_full_base.zip",
+          "size": 10005628934,
+          "sha256": "F864A3F62F5BDC893168130BEE2D581F72F61E5D97857C78E5A689521FD88D3F",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v964744/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "964763",
+          "versionNumber": "PTP-AN20-CUST 11.0.0.125(C00)",
+          "fileName": "update_full_cust_PTP-AN20_all_cn.zip",
+          "size": 168436,
+          "sha256": "3B854871B2D65077BEBD0516E6A8650C9A355D55B3216E7EDF67E4440A3C1825",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v964763/f1/full/update_full_cust_PTP-AN20_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "876290",
+          "versionNumber": "PTP-AN20-PRELOAD 11.0.0.1(C00R204)",
+          "fileName": "update_full_preload_PTP-AN20_all_cn_R204.zip",
+          "size": 1725957909,
+          "sha256": "6F4CDEF88732B755340E02065AC534800A1A61770147B50ACB62A99230D517C6",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v876290/f1/full/update_full_preload_PTP-AN20_all_cn_R204.zip"
         }
       ]
     },
@@ -3606,6 +3971,56 @@
           "size": 1049473975,
           "sha256": "7BFF17EAFDC40DD09641B128FEC660BCD002747C3DECBAC404BF2F3ED4065B32",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v879081/f1/full/update_full_preload_LAB-L52_def_meafnaf_R301.zip"
+        }
+      ]
+    },
+    {
+      "id": "DNP-N39|C605|DNP-N39 11.0.0.137(C605E4R201P1)",
+      "model": "DNP-N39",
+      "prefix": "DNP",
+      "names": {
+        "cn": [
+          "荣耀 400 Pro"
+        ],
+        "en": [
+          "HONOR 400 Pro"
+        ],
+        "codename": ""
+      },
+      "region": "C605",
+      "regionLabel": "Colombia / Latin America (C605)",
+      "vendorCountry": "def/la",
+      "version": "DNP-N39 11.0.0.137(C605E4R201P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T19:12:25Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "963344",
+          "versionNumber": "DNP-LGRP2-OVS 11.0.0.137",
+          "fileName": "update_full_base.zip",
+          "size": 7824182468,
+          "sha256": "096A2E60331B490F0651896EDFE438818111DCA5999D73A9365E4A47E3716466",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v963344/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "919576",
+          "versionNumber": "DNP-N39-CUST 11.0.0.4(C605)",
+          "fileName": "update_full_cust_.zip",
+          "size": 3594389,
+          "sha256": "BD5CB8522538F567A57B54996DBA0C11E3602FD36772F87756BDD6351A84396D",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v919576/f1/full/update_full_cust_.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "919577",
+          "versionNumber": "DNP-N39-PRELOAD 11.0.0.1(C605R201)",
+          "fileName": "update_full_preload_DNP-N39_def_la_R201.zip",
+          "size": 324362789,
+          "sha256": "1758278D60E36518A2149AE0D5A8C0AF98B86AD5417AB8F699FCC108F53A0A7E",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v919577/f1/full/update_full_preload_DNP-N39_def_la_R201.zip"
         }
       ]
     },
@@ -6341,6 +6756,56 @@
       ]
     },
     {
+      "id": "MBH-AN10|C00|MBH-AN10 11.0.0.117(SP5C00E117R301P2)",
+      "model": "MBH-AN10",
+      "prefix": "MBH",
+      "names": {
+        "cn": [
+          "荣耀 Magic V5"
+        ],
+        "en": [
+          "HONOR Magic V5"
+        ],
+        "codename": "Maybach"
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "MBH-AN10 11.0.0.117(SP5C00E117R301P2)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-10-01",
+      "updatedAt": "2026-12-25T19:11:51Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "944227",
+          "versionNumber": "MBH-LGRP1-CHN 11.0.0.117(SP5)",
+          "fileName": "update_full_base.zip",
+          "size": 9968593070,
+          "sha256": "F5EAD1B0B0F640CE719FCADB417FB67DF64098FB9E719A87667AAB5C6700F5E7",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v944227/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "940088",
+          "versionNumber": "MBH-AN10-CUST 11.0.0.117(C00)",
+          "fileName": "update_full_cust_MBH-AN10_all_cn.zip",
+          "size": 166933,
+          "sha256": "2ECA602DFBFEB33DC0BF992E613BF9D84B4BA556C2ACA58B566347FFC3DF1503",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v940088/f1/full/update_full_cust_MBH-AN10_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "880264",
+          "versionNumber": "MBH-AN10-PRELOAD 11.0.0.2(C00R301)",
+          "fileName": "update_full_preload_MBH-AN10_all_cn_R301.zip",
+          "size": 1868339889,
+          "sha256": "5D2AB7F2077C32554A9F8E7219824B26544358CE3B9BA1191CB4F4DB75559EB7",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v880264/f1/full/update_full_preload_MBH-AN10_all_cn_R301.zip"
+        }
+      ]
+    },
+    {
       "id": "HEY4-W09|C431|HEY4-W09 10.0.0.258(C431E8R202P2)",
       "model": "HEY4-W09",
       "prefix": "HEY4",
@@ -6746,6 +7211,200 @@
           "size": 2128408506,
           "sha256": "377C38730A7EDF111F61D0A4C40B6509F3D8A9A88B0689B01C964AAEBAE466D3",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v865169/f1/full/update_full_preload_PNM-AN10_all_cn_R303.zip"
+        }
+      ]
+    },
+    {
+      "id": "CGA-W00|C00|CGA-W00 11.0.0.110(SP22C00E36R104P1)",
+      "model": "CGA-W00",
+      "prefix": "CGA",
+      "names": {
+        "cn": [
+          "荣耀平板 MagicPad 3 13.3 英寸 Wi-Fi 版"
+        ],
+        "en": [
+          "HONOR MagicPad3"
+        ],
+        "codename": "Changan"
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "CGA-W00 11.0.0.110(SP22C00E36R104P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-09-01",
+      "updatedAt": "2026-12-25T19:11:49Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "941997",
+          "versionNumber": "CGA-LGRP5-CHN 11.0.0.110(SP22)",
+          "fileName": "update_full_base.zip",
+          "size": 8207465220,
+          "sha256": "1B59BE910E085394230BF0B7C37377B993EF6DDB8AEAE308B2DD9CB88DBD4385",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v941997/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "924932",
+          "versionNumber": "CGA-W00-CUST 11.0.0.36(C00)",
+          "fileName": "update_full_cust_CGA-W00_all_cn.zip",
+          "size": 166433,
+          "sha256": "8DFF772E8CE2379ABE06EA6780F6060B6EF429845A85F2E6F459FEEDF0767FAF",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v924932/f1/full/update_full_cust_CGA-W00_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "904383",
+          "versionNumber": "CGA-W00-PRELOAD 11.0.0.1(C00R104)",
+          "fileName": "update_full_preload_CGA-W00_all_cn_R104.zip",
+          "size": 875145269,
+          "sha256": "1C763B6E23B83A33E84C8D2052B57559939A34BDF4D4B401352CE85D2B062CBC",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v904383/f1/full/update_full_preload_CGA-W00_all_cn_R104.zip"
+        }
+      ]
+    },
+    {
+      "id": "CGL-W60|C00|CGL-W60 11.0.0.110(SP22C00E36R103P1)",
+      "model": "CGL-W60",
+      "prefix": "CGL",
+      "names": {
+        "cn": [
+          "荣耀 MagicPad 3 12.5 英寸 Wi-Fi 版"
+        ],
+        "en": [],
+        "codename": ""
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "CGL-W60 11.0.0.110(SP22C00E36R103P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-09-01",
+      "updatedAt": "2026-12-25T19:11:26Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "941814",
+          "versionNumber": "CGL-LGRP11-CHN 11.0.0.110(SP22)",
+          "fileName": "update_full_base.zip",
+          "size": 8333541749,
+          "sha256": "C09163D45A0240EB8C26B4065E16F8980568F0A81D4636B5F4C63081A2BDD858",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v941814/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "925748",
+          "versionNumber": "CGL-W60-CUST 11.0.0.36(C00)",
+          "fileName": "update_full_cust_CGL-W60_all_cn.zip",
+          "size": 166459,
+          "sha256": "BCF8B607D87F23B714DCC42B128676B833C533F35A82A270C75C9DCD80BD9F1D",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v925748/f1/full/update_full_cust_CGL-W60_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "904493",
+          "versionNumber": "CGL-W60-PRELOAD 11.0.0.1(C00R103)",
+          "fileName": "update_full_preload_CGL-W60_all_cn_R103.zip",
+          "size": 875145329,
+          "sha256": "5921060346D4B72D5DAF105C8E63EF6B856E69CA0CD3361AD05A24DB589133D6",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v904493/f1/full/update_full_preload_CGL-W60_all_cn_R103.zip"
+        }
+      ]
+    },
+    {
+      "id": "CGL-W10|C00|CGL-W10 11.0.0.110(SP22C00E36R102P1)",
+      "model": "CGL-W10",
+      "prefix": "CGL",
+      "names": {
+        "cn": [
+          "荣耀 MagicPad 3 12.5 英寸 Wi-Fi 版"
+        ],
+        "en": [],
+        "codename": ""
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "CGL-W10 11.0.0.110(SP22C00E36R102P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-09-01",
+      "updatedAt": "2026-12-25T19:11:34Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "941814",
+          "versionNumber": "CGL-LGRP11-CHN 11.0.0.110(SP22)",
+          "fileName": "update_full_base.zip",
+          "size": 8333541749,
+          "sha256": "C09163D45A0240EB8C26B4065E16F8980568F0A81D4636B5F4C63081A2BDD858",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v941814/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "925743",
+          "versionNumber": "CGL-W10-CUST 11.0.0.36(C00)",
+          "fileName": "update_full_cust_CGL-W10_all_cn.zip",
+          "size": 166444,
+          "sha256": "0DA320CB4C8F7B6E31C2E6F41A6BE597F8A3DE387830ECC8BCB0C4014453E585",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v925743/f1/full/update_full_cust_CGL-W10_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "904488",
+          "versionNumber": "CGL-W10-PRELOAD 11.0.0.1(C00R102)",
+          "fileName": "update_full_preload_CGL-W10_all_cn_R102.zip",
+          "size": 875145334,
+          "sha256": "E14D9CE01E389B1998A171F84F5B4045FB614E6F4D5EE1B28579D4B945DFAB6D",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v904488/f1/full/update_full_preload_CGL-W10_all_cn_R102.zip"
+        }
+      ]
+    },
+    {
+      "id": "CGL-W00|C00|CGL-W00 11.0.0.110(SP22C00E36R102P1)",
+      "model": "CGL-W00",
+      "prefix": "CGL",
+      "names": {
+        "cn": [
+          "荣耀 MagicPad 3 12.5 英寸 Wi-Fi 版"
+        ],
+        "en": [],
+        "codename": "Changle"
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "CGL-W00 11.0.0.110(SP22C00E36R102P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-09-01",
+      "updatedAt": "2026-12-25T19:11:42Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "941814",
+          "versionNumber": "CGL-LGRP11-CHN 11.0.0.110(SP22)",
+          "fileName": "update_full_base.zip",
+          "size": 8333541749,
+          "sha256": "C09163D45A0240EB8C26B4065E16F8980568F0A81D4636B5F4C63081A2BDD858",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v941814/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "925731",
+          "versionNumber": "CGL-W00-CUST 11.0.0.36(C00)",
+          "fileName": "update_full_cust_CGL-W00_all_cn.zip",
+          "size": 166462,
+          "sha256": "7FD74C7EA4AF76A6BF41BFE1E97444DCAD5EC8C00D6FADF569AC698FC17A2AA3",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v925731/f1/full/update_full_cust_CGL-W00_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "904474",
+          "versionNumber": "CGL-W00-PRELOAD 11.0.0.1(C00R102)",
+          "fileName": "update_full_preload_CGL-W00_all_cn_R102.zip",
+          "size": 875145240,
+          "sha256": "349955BCBD021478969CC9F36933AEE85D5463ECCE94792FD73EE640C510CB57",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v904474/f1/full/update_full_preload_CGL-W00_all_cn_R102.zip"
         }
       ]
     },
@@ -7416,6 +8075,56 @@
       ]
     },
     {
+      "id": "LRA-AN00D|C00|LRA-AN00D 10.0.0.177(C00E175R102P12)",
+      "model": "LRA-AN00D",
+      "prefix": "LRA",
+      "names": {
+        "cn": [
+          "荣耀 Magic V Flip",
+          "荣耀 20 青春版 全网通版",
+          "荣耀 20 青春版 移动 4G+ 版"
+        ],
+        "en": [],
+        "codename": ""
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "LRA-AN00D 10.0.0.177(C00E175R102P12)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T19:12:34Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "921497",
+          "versionNumber": "LRA-LGRP1-CHN 10.0.0.177",
+          "fileName": "update_full_base.zip",
+          "size": 9366749576,
+          "sha256": "E5B807A6B0CF6F788ADC92903675C7E56885C8603AD3F29869146D670539AFA6",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v921497/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "875287",
+          "versionNumber": "LRA-AN00D-CUST 10.0.0.175(C00)",
+          "fileName": "update_full_cust_LRA-AN00D_all_cn.zip",
+          "size": 166380,
+          "sha256": "AEFD61C2EB4060B887D6EA72242176324B133FF9148BD164AD5BE28CB3120EEF",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v875287/f1/full/update_full_cust_LRA-AN00D_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "672317",
+          "versionNumber": "LRA-AN00D-PRELOAD 9.0.0.12(C00R102)",
+          "fileName": "update_full_preload_LRA-AN00D_all_cn_R102.zip",
+          "size": 1589560614,
+          "sha256": "C0D1199B9ECCABD0CC5991DBBE22A42CA17FF15A3FBDC9D5DF9C5B5FDE5006DC",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v672317/f1/full/update_full_preload_LRA-AN00D_all_cn_R102.zip"
+        }
+      ]
+    },
+    {
       "id": "FCP-N49|C636|FCP-N49 11.0.0.123(C636E3R2P1)",
       "model": "FCP-N49",
       "prefix": "FCP",
@@ -7513,6 +8222,56 @@
           "size": 457547160,
           "sha256": "F6F1A118983E82FDED5F1973FC9B053A5193D96BE0EEFDACC229CEF8872E34DD",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v151189/f1/full/update_full_preload_FNE-N29_def_meafnaf_R2.zip"
+        }
+      ]
+    },
+    {
+      "id": "DNP-N39|C605|DNP-N39 11.0.0.123(C605E4R201P1)",
+      "model": "DNP-N39",
+      "prefix": "DNP",
+      "names": {
+        "cn": [
+          "荣耀 400 Pro"
+        ],
+        "en": [
+          "HONOR 400 Pro"
+        ],
+        "codename": ""
+      },
+      "region": "C605",
+      "regionLabel": "Colombia / Latin America (C605)",
+      "vendorCountry": "def/la",
+      "version": "DNP-N39 11.0.0.123(C605E4R201P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-09-01",
+      "updatedAt": "2026-12-25T19:12:18Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "919575",
+          "versionNumber": "DNP-LGRP2-OVS 11.0.0.123",
+          "fileName": "update_full_base.zip",
+          "size": 7820939376,
+          "sha256": "4F75D49C5B675B47B88A54383BF40CFABB62D5788F9932DAEB4D0B97D940B051",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v919575/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "919576",
+          "versionNumber": "DNP-N39-CUST 11.0.0.4(C605)",
+          "fileName": "update_full_cust_.zip",
+          "size": 3594389,
+          "sha256": "BD5CB8522538F567A57B54996DBA0C11E3602FD36772F87756BDD6351A84396D",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v919576/f1/full/update_full_cust_.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "919577",
+          "versionNumber": "DNP-N39-PRELOAD 11.0.0.1(C605R201)",
+          "fileName": "update_full_preload_DNP-N39_def_la_R201.zip",
+          "size": 324362789,
+          "sha256": "1758278D60E36518A2149AE0D5A8C0AF98B86AD5417AB8F699FCC108F53A0A7E",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v919577/f1/full/update_full_preload_DNP-N39_def_la_R201.zip"
         }
       ]
     },
@@ -8431,6 +9190,56 @@
           "size": 1350634788,
           "sha256": "A125F2021D455DBD82D18FA04165DE8893EE65B97976FC425BDCF5C61B6BA979",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v795478/f1/full/update_full_preload_SDY-AN00_all_cn_R5.zip"
+        }
+      ]
+    },
+    {
+      "id": "LRA-AN00D|C00|LRA-AN00D 10.0.0.150(SP1C00E150R102P12)",
+      "model": "LRA-AN00D",
+      "prefix": "LRA",
+      "names": {
+        "cn": [
+          "荣耀 Magic V Flip",
+          "荣耀 20 青春版 全网通版",
+          "荣耀 20 青春版 移动 4G+ 版"
+        ],
+        "en": [],
+        "codename": ""
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "LRA-AN00D 10.0.0.150(SP1C00E150R102P12)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T19:12:27Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "787899",
+          "versionNumber": "LRA-LGRP1-CHN 10.0.0.150(SP1)",
+          "fileName": "update_full_base.zip",
+          "size": 9260422032,
+          "sha256": "4602CBCF9E8C40FEB208F9961785ADA31907B46C343ED409C531D2AF4854D3D6",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v787899/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "787904",
+          "versionNumber": "LRA-AN00D-CUST 10.0.0.150(C00)",
+          "fileName": "update_full_cust_LRA-AN00D_all_cn.zip",
+          "size": 166242,
+          "sha256": "67683AFCBE6F175D5B01EC0D08C3FB033E85318B96D64584902A43570F83605A",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v787904/f1/full/update_full_cust_LRA-AN00D_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "672317",
+          "versionNumber": "LRA-AN00D-PRELOAD 9.0.0.12(C00R102)",
+          "fileName": "update_full_preload_LRA-AN00D_all_cn_R102.zip",
+          "size": 1589560614,
+          "sha256": "C0D1199B9ECCABD0CC5991DBBE22A42CA17FF15A3FBDC9D5DF9C5B5FDE5006DC",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v672317/f1/full/update_full_preload_LRA-AN00D_all_cn_R102.zip"
         }
       ]
     },
