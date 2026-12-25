@@ -1,10 +1,58 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-25T06:59:24Z",
+  "generatedAt": "2026-12-25T08:59:38Z",
   "stats": {
-    "bundleCount": 69
+    "bundleCount": 76
   },
   "bundles": [
+    {
+      "id": "PNM-N49|C430|PNM-N49 11.0.0.134(C430E6R102P1)",
+      "model": "PNM-N49",
+      "prefix": "PNM",
+      "names": {
+        "cn": [
+          "荣耀 Magic V6"
+        ],
+        "en": [],
+        "codename": ""
+      },
+      "region": "C430",
+      "regionLabel": "Europe (C430)",
+      "vendorCountry": "opr/eea",
+      "version": "PNM-N49 11.0.0.134(C430E6R102P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-12-01",
+      "updatedAt": "2026-12-25T08:59:38Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "985067",
+          "versionNumber": "PNM-LGRP2-OVS 11.0.0.134",
+          "fileName": "update_full_base.zip",
+          "size": 7690610298,
+          "sha256": "C71FB0FF327C34468EDB5A00EB0CCCCF8B7380E037645F30B3F709567A3EDA53",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v985067/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "922872",
+          "versionNumber": "PNM-N49-CUST 11.0.0.6(C430)",
+          "fileName": "update_full_cust_PNM-N49_opr_eea.zip",
+          "size": 209327248,
+          "sha256": "D22AC2745450842431589BD5953298BE71145043C78BFBBEF5621D6C518B27F3",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v922872/f1/full/update_full_cust_PNM-N49_opr_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "922873",
+          "versionNumber": "PNM-N49-PRELOAD 11.0.0.1(C430R102)",
+          "fileName": "update_full_preload_PNM-N49_opr_eea_R102.zip",
+          "size": 6726434,
+          "sha256": "69C92BF18C2904AAA12A1EBD3FABE23E388ECABB158AD79663EEB949927C2F7C",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v922873/f1/full/update_full_preload_PNM-N49_opr_eea_R102.zip"
+        }
+      ]
+    },
     {
       "id": "FCP-N49|C430|FCP-N49 11.0.0.137(C430E3R2P1)",
       "model": "FCP-N49",
@@ -264,6 +312,61 @@
       ]
     },
     {
+      "id": "NLA-L32|C186|NLA-L32 9.0.0.359(C186E13R201P1)",
+      "model": "NLA-L32",
+      "prefix": "NLA",
+      "names": {
+        "cn": [
+          "荣耀 Play10A 5G / 荣耀 Play11C 5G",
+          "荣耀畅玩 60A 5G / 荣耀畅玩 80 5G / 荣耀畅玩 80m 5G",
+          "荣耀畅玩 70C"
+        ],
+        "en": [
+          "HONOR 500 Smart",
+          "HONOR X5c",
+          "HONOR X5c Plus",
+          "HONOR X6d 5G"
+        ],
+        "codename": ""
+      },
+      "region": "C186",
+      "regionLabel": "C186",
+      "vendorCountry": "opr/meafnaf",
+      "version": "NLA-L32 9.0.0.359(C186E13R201P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T08:59:18Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "979816",
+          "versionNumber": "NLA-LGRP20-OVS 9.0.0.359",
+          "fileName": "update_full_base.zip",
+          "size": 3884344541,
+          "sha256": "F005755895ED1F7831F3090302E61A9A1679F73D77050F54C25ACAECFEDD67D4",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v979816/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "830243",
+          "versionNumber": "NLA-L32-CUST 9.0.0.13(C186)",
+          "fileName": "update_full_cust_NLA-L32_opr_meafnaf.zip",
+          "size": 184546679,
+          "sha256": "9991F8C4D641C41753D565B64942EBFA27B744CF807C2501268A75D94D092E48",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v830243/f1/full/update_full_cust_NLA-L32_opr_meafnaf.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "830251",
+          "versionNumber": "NLA-L32-PRELOAD 9.0.0.1(C186R201)",
+          "fileName": "update_full_preload_NLA-L32_opr_meafnaf_R201.zip",
+          "size": 852309262,
+          "sha256": "315698B88CA392E8994A4CAE3F0FE9B9C253DFC99F008738258F8B2D2C2B4A9C",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v830251/f1/full/update_full_preload_NLA-L32_opr_meafnaf_R201.zip"
+        }
+      ]
+    },
+    {
       "id": "YAG-W19|C605|YAG-W19 10.0.0.159(C605E1R202P1)",
       "model": "YAG-W19",
       "prefix": "YAG",
@@ -513,6 +616,54 @@
           "size": 1119408184,
           "sha256": "77B30CB74280679ABE0A09DAAB71E93334C16ED5591BFB5993CC40AE19D48629",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v971437/f1/full/update_full_preload_MLA-W00_all_cn_R102.zip"
+        }
+      ]
+    },
+    {
+      "id": "VKP-N39|C433|VKP-N39 11.0.0.135(C433E2R102P1)",
+      "model": "VKP-N39",
+      "prefix": "VKP",
+      "names": {
+        "cn": [],
+        "en": [
+          "HONOR 600 Pro"
+        ],
+        "codename": ""
+      },
+      "region": "C433",
+      "regionLabel": "Global (C433)",
+      "vendorCountry": "opr/eu",
+      "version": "VKP-N39 11.0.0.135(C433E2R102P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T08:58:55Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "957153",
+          "versionNumber": "VKP-LGRP2-OVS 11.0.0.135",
+          "fileName": "update_full_base.zip",
+          "size": 7391587330,
+          "sha256": "38067F1B1A1829E5FD3F3B453624019CA279C75B3AD8DD8C7B08EEDBA6E19ADA",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v957153/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "970695",
+          "versionNumber": "VKP-N39-CUST 11.0.0.2(C433)",
+          "fileName": "update_full_cust_VKP-N39_opr_eu.zip",
+          "size": 203413476,
+          "sha256": "69C6909F60B5059E189CF2241053C113B748C6DFE93B7A697ECC70E38E6E5B63",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v970695/f1/full/update_full_cust_VKP-N39_opr_eu.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "970696",
+          "versionNumber": "VKP-N39-PRELOAD 11.0.0.1(C433R102)",
+          "fileName": "update_full_preload_VKP-N39_opr_eu_R102.zip",
+          "size": 6726430,
+          "sha256": "CE2233C60144D759D6CA99FADBB250478A37E68A6BAB2C4AFEB9AA14D98DDD9F",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v970696/f1/full/update_full_preload_VKP-N39_opr_eu_R102.zip"
         }
       ]
     },
@@ -2096,6 +2247,102 @@
       ]
     },
     {
+      "id": "VKP-N39|C431|VKP-N39 11.0.0.135(C431E7R203P1)",
+      "model": "VKP-N39",
+      "prefix": "VKP",
+      "names": {
+        "cn": [],
+        "en": [
+          "HONOR 600 Pro"
+        ],
+        "codename": ""
+      },
+      "region": "C431",
+      "regionLabel": "Europe (C431)",
+      "vendorCountry": "def/eea",
+      "version": "VKP-N39 11.0.0.135(C431E7R203P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T08:59:05Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "957153",
+          "versionNumber": "VKP-LGRP2-OVS 11.0.0.135",
+          "fileName": "update_full_base.zip",
+          "size": 7391587330,
+          "sha256": "38067F1B1A1829E5FD3F3B453624019CA279C75B3AD8DD8C7B08EEDBA6E19ADA",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v957153/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "951493",
+          "versionNumber": "VKP-N39-CUST 11.0.0.7(C431)",
+          "fileName": "update_full_cust_VKP-N39_def_eea.zip",
+          "size": 5829923,
+          "sha256": "69D69BDE72800AB45CD500A4A2230768F214F9B45A5919E718A45BB4D309C01F",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v951493/f1/full/update_full_cust_VKP-N39_def_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "951495",
+          "versionNumber": "VKP-N39-PRELOAD 11.0.0.1(C431R203)",
+          "fileName": "update_full_preload_VKP-N39_def_eea_R203.zip",
+          "size": 932768597,
+          "sha256": "91DC63862524625C1D7D7E180B58E10A822C8151EE6E35297741D81269C5EE73",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v951495/f1/full/update_full_preload_VKP-N39_def_eea_R203.zip"
+        }
+      ]
+    },
+    {
+      "id": "VKP-N39|C430|VKP-N39 11.0.0.135(C430E3R102P1)",
+      "model": "VKP-N39",
+      "prefix": "VKP",
+      "names": {
+        "cn": [],
+        "en": [
+          "HONOR 600 Pro"
+        ],
+        "codename": ""
+      },
+      "region": "C430",
+      "regionLabel": "Europe (C430)",
+      "vendorCountry": "opr/eea",
+      "version": "VKP-N39 11.0.0.135(C430E3R102P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T08:59:15Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "957153",
+          "versionNumber": "VKP-LGRP2-OVS 11.0.0.135",
+          "fileName": "update_full_base.zip",
+          "size": 7391587330,
+          "sha256": "38067F1B1A1829E5FD3F3B453624019CA279C75B3AD8DD8C7B08EEDBA6E19ADA",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v957153/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "954557",
+          "versionNumber": "VKP-N39-CUST 11.0.0.3(C430)",
+          "fileName": "update_full_cust_VKP-N39_opr_eea.zip",
+          "size": 209386150,
+          "sha256": "F920D549810283C8574AF86CE4C7147854DBDEDC263F2E440A0EBC87D2FFFDA7",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v954557/f1/full/update_full_cust_VKP-N39_opr_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "954558",
+          "versionNumber": "VKP-N39-PRELOAD 11.0.0.1(C430R102)",
+          "fileName": "update_full_preload_VKP-N39_opr_eea_R102.zip",
+          "size": 6726421,
+          "sha256": "75C779C44673F71EABA99A48D3218D5C44F97D6E7160EB0615C78617AF8A17AF",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v954558/f1/full/update_full_preload_VKP-N39_opr_eea_R102.zip"
+        }
+      ]
+    },
+    {
       "id": "MLA-W00|C00|MLA-W00 11.0.0.117(SP8C00E117R101P1)",
       "model": "MLA-W00",
       "prefix": "MLA",
@@ -2298,6 +2545,61 @@
           "size": 1116490630,
           "sha256": "C82E17B7F555B354BC16E25AC4D6DE4DD77CA1E1C9483B67D28E0D47817A556D",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v953002/f1/full/update_full_preload_YAG-W10_all_cn_R104.zip"
+        }
+      ]
+    },
+    {
+      "id": "NLA-AN10X|C00|NLA-AN10X 9.0.0.236(SP1C00E108R102P1)",
+      "model": "NLA-AN10X",
+      "prefix": "NLA",
+      "names": {
+        "cn": [
+          "荣耀 Play10A 5G / 荣耀 Play11C 5G",
+          "荣耀畅玩 60A 5G / 荣耀畅玩 80 5G / 荣耀畅玩 80m 5G",
+          "荣耀畅玩 70C"
+        ],
+        "en": [
+          "HONOR 500 Smart",
+          "HONOR X5c",
+          "HONOR X5c Plus",
+          "HONOR X6d 5G"
+        ],
+        "codename": ""
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "NLA-AN10X 9.0.0.236(SP1C00E108R102P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T08:59:27Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "951109",
+          "versionNumber": "NLA-LGRP17-CHN 9.0.0.236(SP1)",
+          "fileName": "update_full_base.zip",
+          "size": 4557619262,
+          "sha256": "47B9ED7CBF6EE9881A8102ADE189224D0C1EC26DF6B7EACACD4B42A507BE875B",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v951109/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "905484",
+          "versionNumber": "NLA-AN10X-CUST 9.0.0.108(C00)",
+          "fileName": "update_full_cust_NLA-AN10X_all_cn.zip",
+          "size": 161681,
+          "sha256": "09440841320C9923CD79DFF759A0C46BE0FBCAE0018E5052031A70947F491DBC",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v905484/f1/full/update_full_cust_NLA-AN10X_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "822759",
+          "versionNumber": "NLA-AN10X-PRELOAD 9.0.0.1(C00R102)",
+          "fileName": "update_full_preload_NLA-AN10X_all_cn_R102.zip",
+          "size": 1888072827,
+          "sha256": "C374592CFA3BED4ABC27F7DCF83EC895BE7BCF13C2700560390329E028F6B6AA",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v822759/f1/full/update_full_preload_NLA-AN10X_all_cn_R102.zip"
         }
       ]
     },
@@ -2911,6 +3213,54 @@
           "size": 1482152072,
           "sha256": "BD406ABDFCBEDE09DD9F970B9C9649AB3341F9E8E26B3F55F5ABC004F5D090A8",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v879391/f1/full/update_full_preload_BSN-AN10_all_cn_R101.zip"
+        }
+      ]
+    },
+    {
+      "id": "PNM-N49|C430|PNM-N49 11.0.0.123(C430E6R102P1)",
+      "model": "PNM-N49",
+      "prefix": "PNM",
+      "names": {
+        "cn": [
+          "荣耀 Magic V6"
+        ],
+        "en": [],
+        "codename": ""
+      },
+      "region": "C430",
+      "regionLabel": "Europe (C430)",
+      "vendorCountry": "opr/eea",
+      "version": "PNM-N49 11.0.0.123(C430E6R102P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-09-01",
+      "updatedAt": "2026-12-25T08:59:30Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "922871",
+          "versionNumber": "PNM-LGRP2-OVS 11.0.0.123",
+          "fileName": "update_full_base.zip",
+          "size": 7689351795,
+          "sha256": "ED93804E3B6D4A474CB08C5E35BB955B956B2F8EBC7D0A2F49C01F22669D3F3E",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v922871/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "922872",
+          "versionNumber": "PNM-N49-CUST 11.0.0.6(C430)",
+          "fileName": "update_full_cust_PNM-N49_opr_eea.zip",
+          "size": 209327248,
+          "sha256": "D22AC2745450842431589BD5953298BE71145043C78BFBBEF5621D6C518B27F3",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v922872/f1/full/update_full_cust_PNM-N49_opr_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "922873",
+          "versionNumber": "PNM-N49-PRELOAD 11.0.0.1(C430R102)",
+          "fileName": "update_full_preload_PNM-N49_opr_eea_R102.zip",
+          "size": 6726434,
+          "sha256": "69C92BF18C2904AAA12A1EBD3FABE23E388ECABB158AD79663EEB949927C2F7C",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v922873/f1/full/update_full_preload_PNM-N49_opr_eea_R102.zip"
         }
       ]
     },
