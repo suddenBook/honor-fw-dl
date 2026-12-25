@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-25T11:00:26Z",
+  "generatedAt": "2026-12-25T13:05:33Z",
   "stats": {
-    "bundleCount": 96
+    "bundleCount": 115
   },
   "bundles": [
     {
@@ -50,6 +50,59 @@
           "size": 6726434,
           "sha256": "69C92BF18C2904AAA12A1EBD3FABE23E388ECABB158AD79663EEB949927C2F7C",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v922873/f1/full/update_full_preload_PNM-N49_opr_eea_R102.zip"
+        }
+      ]
+    },
+    {
+      "id": "PGT-N19|C69|PGT-N19 10.0.0.168(C69E6R1P1)",
+      "model": "PGT-N19",
+      "prefix": "PGT",
+      "names": {
+        "cn": [
+          "荣耀 Magic5",
+          "荣耀 Magic5 Pro",
+          "荣耀 Magic5 至臻版"
+        ],
+        "en": [
+          "HONOR Magic5 Pro",
+          "HONOR Magic5"
+        ],
+        "codename": "Piaget"
+      },
+      "region": "C69",
+      "regionLabel": "C69",
+      "vendorCountry": "telcel/mx",
+      "version": "PGT-N19 10.0.0.168(C69E6R1P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T13:05:02Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "984899",
+          "versionNumber": "PGT-LGRP2-OVS 10.0.0.168",
+          "fileName": "update_full_base.zip",
+          "size": 7188910392,
+          "sha256": "39C95EB5313A642829518CD1744DE86D8AC16B117B0CAA4DE29BEF08CF0E1095",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v984899/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "860129",
+          "versionNumber": "PGT-N19-CUST 10.0.0.6(C69)",
+          "fileName": "update_full_cust_PGT-N19_telcel_mx.zip",
+          "size": 731233738,
+          "sha256": "A38845BA7536795BC963B2FA6B647152965144C32A03F7B8DE0586F0E21F3C75",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v860129/f1/full/update_full_cust_PGT-N19_telcel_mx.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "761754",
+          "versionNumber": "PGT-N19-PRELOAD 10.0.0.1(C69R1)",
+          "fileName": "update_full_preload_PGT-N19_telcel_mx_R1.zip",
+          "size": 43340,
+          "sha256": "2E9583552D27C145F255735D07B64402CEC6148BC4004D2979DB827271484CBE",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v761754/f1/full/update_full_preload_PGT-N19_telcel_mx_R1.zip"
         }
       ]
     },
@@ -206,6 +259,58 @@
           "size": 7027849,
           "sha256": "26B3F6AC614AF8734D3D22E3C4AAA2C142DC956ED5B4F3CC8EF622797925F3AB",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v943014/f1/full/update_full_preload_FCP-N49_opr_eea_R2.zip"
+        }
+      ]
+    },
+    {
+      "id": "NIC-L42|C185|NIC-L42 9.0.0.526(C185E4R103P2)",
+      "model": "NIC-L42",
+      "prefix": "NIC",
+      "names": {
+        "cn": [
+          "荣耀 Play10C 5G",
+          "荣耀畅玩 60 5G / 荣耀畅玩 60m 5G"
+        ],
+        "en": [
+          "HONOR X6c",
+          "HONOR Play9C"
+        ],
+        "codename": ""
+      },
+      "region": "C185",
+      "regionLabel": "Middle East / Africa (C185)",
+      "vendorCountry": "def/meafnaf",
+      "version": "NIC-L42 9.0.0.526(C185E4R103P2)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T13:05:27Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "983608",
+          "versionNumber": "NIC-LGRP10-OVS 9.0.0.526",
+          "fileName": "update_full_base.zip",
+          "size": 4540518284,
+          "sha256": "6303322FEDE967FD8579FFB0CDB60B9323F0E7C9C5A26FA855026C70B8455EA3",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v983608/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "835887",
+          "versionNumber": "NIC-L42-CUST 9.0.0.4(C185)",
+          "fileName": "update_full_cust_NIC-L42_def_meafnaf.zip",
+          "size": 2251999,
+          "sha256": "0CA7E52351182E653C0DA475D740FBB8F38A89F46815E18B6CAE7F12D1BE6DF0",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v835887/f1/full/update_full_cust_NIC-L42_def_meafnaf.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "760576",
+          "versionNumber": "NIC-L42-PRELOAD 9.0.0.2(C185R103)",
+          "fileName": "update_full_preload_NIC-L42_def_meafnaf_R103.zip",
+          "size": 1069234158,
+          "sha256": "8796E94730367DB46604062B948CFA080B2985D3F62EC63C6969F2C49CE974F5",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v760576/f1/full/update_full_preload_NIC-L42_def_meafnaf_R103.zip"
         }
       ]
     },
@@ -572,6 +677,106 @@
           "size": 822331006,
           "sha256": "66CF94C460DC9EBDBDF6EF1D640A1F6379840EDCC061097A090B79F815A1C5C7",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v979078/f1/full/update_full_preload_YAG-W09_def_la_R202.zip"
+        }
+      ]
+    },
+    {
+      "id": "YLE-W09|C94|YLE-W09 11.0.0.118(C94E11R103P1)",
+      "model": "YLE-W09",
+      "prefix": "YLE",
+      "names": {
+        "cn": [
+          "荣耀 MagicPad 3 Pro 12.3 英寸 Wi-Fi 版"
+        ],
+        "en": [
+          "HONOR MagicPad4"
+        ],
+        "codename": "Yongle"
+      },
+      "region": "C94",
+      "regionLabel": "C94",
+      "vendorCountry": "def/tr",
+      "version": "YLE-W09 11.0.0.118(C94E11R103P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T13:04:29Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "976581",
+          "versionNumber": "YLE-LGRP12-OVS 11.0.0.118",
+          "fileName": "update_full_base.zip",
+          "size": 6686838727,
+          "sha256": "97ABADCF054F3BFC40320C0E75E76D62DE2B21B9404F440CF32187745D2D3AAC",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v976581/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "927625",
+          "versionNumber": "YLE-W09-CUST 11.0.0.11(C94)",
+          "fileName": "update_full_cust_.zip",
+          "size": 15611,
+          "sha256": "A2452826E5E763BA0290F4CC8C4D14ED77938F20E52E98B2048F4D0B351BE22A",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v927625/f1/full/update_full_cust_.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "930718",
+          "versionNumber": "YLE-W09-PRELOAD 11.0.0.1(C94R103)",
+          "fileName": "update_full_preload_YLE-W09_def_tr_R103.zip",
+          "size": 680190068,
+          "sha256": "3EBC1148D46BB3480A433FA9999AC5EC642B1863778A9356D741C3E1ACF69A07",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v930718/f1/full/update_full_preload_YLE-W09_def_tr_R103.zip"
+        }
+      ]
+    },
+    {
+      "id": "YLE-W09|C636|YLE-W09 11.0.0.118(C636E11R103P1)",
+      "model": "YLE-W09",
+      "prefix": "YLE",
+      "names": {
+        "cn": [
+          "荣耀 MagicPad 3 Pro 12.3 英寸 Wi-Fi 版"
+        ],
+        "en": [
+          "HONOR MagicPad4"
+        ],
+        "codename": "Yongle"
+      },
+      "region": "C636",
+      "regionLabel": "Asia (Pacific) (C636)",
+      "vendorCountry": "def/spcseas",
+      "version": "YLE-W09 11.0.0.118(C636E11R103P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T13:04:20Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "976581",
+          "versionNumber": "YLE-LGRP12-OVS 11.0.0.118",
+          "fileName": "update_full_base.zip",
+          "size": 6686838727,
+          "sha256": "97ABADCF054F3BFC40320C0E75E76D62DE2B21B9404F440CF32187745D2D3AAC",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v976581/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "927625",
+          "versionNumber": "YLE-W09-CUST 11.0.0.11(C636)",
+          "fileName": "update_full_cust_.zip",
+          "size": 15611,
+          "sha256": "A2452826E5E763BA0290F4CC8C4D14ED77938F20E52E98B2048F4D0B351BE22A",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v927625/f1/full/update_full_cust_.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "923160",
+          "versionNumber": "YLE-W09-PRELOAD 11.0.0.1(C636R103)",
+          "fileName": "update_full_preload_YLE-W09_def_spcseas_R103.zip",
+          "size": 678462182,
+          "sha256": "F1887FE8464D55257C3666526891CF28A6425E00CF67BCEA99F5BD7D0FA0629B",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v923160/f1/full/update_full_preload_YLE-W09_def_spcseas_R103.zip"
         }
       ]
     },
@@ -1017,6 +1222,56 @@
       ]
     },
     {
+      "id": "ELP-N09|C69|ELP-N09 11.0.0.131(C69E9R1P2)",
+      "model": "ELP-N09",
+      "prefix": "ELP",
+      "names": {
+        "cn": [
+          "荣耀 200 Pro"
+        ],
+        "en": [
+          "HONOR 200 Pro"
+        ],
+        "codename": ""
+      },
+      "region": "C69",
+      "regionLabel": "C69",
+      "vendorCountry": "telcel/mx",
+      "version": "ELP-N09 11.0.0.131(C69E9R1P2)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-25T13:04:44Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "968839",
+          "versionNumber": "ELP-LGRP2-OVS 11.0.0.131",
+          "fileName": "update_full_base.zip",
+          "size": 7512842215,
+          "sha256": "0324101D99653C1E5676565FF6826333B394A892D3FB154C47C9A86D6BD03FC8",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v968839/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "968840",
+          "versionNumber": "ELP-N09-CUST 11.0.0.9(C69)",
+          "fileName": "update_full_cust_ELP-N09_telcel_mx.zip",
+          "size": 766306554,
+          "sha256": "EAACBC0AAB378AF59E1C145E147BD2596E4E8B04163B357B773A77391DE55156",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v968840/f1/full/update_full_cust_ELP-N09_telcel_mx.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "968841",
+          "versionNumber": "ELP-N09-PRELOAD 11.0.0.2(C69R1)",
+          "fileName": "update_full_preload_ELP-N09_telcel_mx_R1.zip",
+          "size": 30507,
+          "sha256": "AAE8367B6EB1510BC570E01A8299073C9605CA8D9B4280CE632759D6B06704B0",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v968841/f1/full/update_full_preload_ELP-N09_telcel_mx_R1.zip"
+        }
+      ]
+    },
+    {
       "id": "LLY-N31|C433|LLY-N31 10.0.0.181(C433E8R1P2)",
       "model": "LLY-N31",
       "prefix": "LLY",
@@ -1278,6 +1533,61 @@
       ]
     },
     {
+      "id": "NLA-N33|C605|NLA-N33 10.0.0.200(C605E8R602P2)",
+      "model": "NLA-N33",
+      "prefix": "NLA",
+      "names": {
+        "cn": [
+          "荣耀 Play10A 5G / 荣耀 Play11C 5G",
+          "荣耀畅玩 60A 5G / 荣耀畅玩 80 5G / 荣耀畅玩 80m 5G",
+          "荣耀畅玩 70C"
+        ],
+        "en": [
+          "HONOR 500 Smart",
+          "HONOR X5c",
+          "HONOR X5c Plus",
+          "HONOR X6d 5G"
+        ],
+        "codename": ""
+      },
+      "region": "C605",
+      "regionLabel": "Colombia / Latin America (C605)",
+      "vendorCountry": "def/la",
+      "version": "NLA-N33 10.0.0.200(C605E8R602P2)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T13:05:33Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "966590",
+          "versionNumber": "NLA-LGRP18-OVS 10.0.0.200",
+          "fileName": "update_full_base.zip",
+          "size": 4357881236,
+          "sha256": "E55F862F7316399F2F965CE9E50DC53D344BBD2B5C1252E05FBBC0C6424115BD",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v966590/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "901603",
+          "versionNumber": "NLA-N33-CUST 10.0.0.8(C605)",
+          "fileName": "update_full_cust_NLA-N33_def_la.zip",
+          "size": 2310709,
+          "sha256": "897024F430BCED32A19DAC8716B3AD90EBAD3C58876A9C3061650F70864C7429",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v901603/f1/full/update_full_cust_NLA-N33_def_la.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "745607",
+          "versionNumber": "NLA-N33-PRELOAD 10.0.0.2(C605R602)",
+          "fileName": "update_full_preload_NLA-N33_def_la_R602.zip",
+          "size": 316537108,
+          "sha256": "B81F91E014C268188065C1A42BC458343B5789C74168F4038BEF8EB77168576E",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v745607/f1/full/update_full_preload_NLA-N33_def_la_R602.zip"
+        }
+      ]
+    },
+    {
       "id": "AAK-AN00|C00|AAK-AN00 11.0.0.125(SP1C00E125R603P4)",
       "model": "AAK-AN00",
       "prefix": "AAK",
@@ -1422,6 +1732,54 @@
       ]
     },
     {
+      "id": "HEY3-N09|C430|HEY3-N09 10.0.0.137(C430E6R1P1)",
+      "model": "HEY3-N09",
+      "prefix": "HEY3",
+      "names": {
+        "cn": [],
+        "en": [
+          "HONOR Pad 10 5G"
+        ],
+        "codename": "Hendry3"
+      },
+      "region": "C430",
+      "regionLabel": "Europe (C430)",
+      "vendorCountry": "opr/eea",
+      "version": "HEY3-N09 10.0.0.137(C430E6R1P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T13:04:37Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "965132",
+          "versionNumber": "HEY3-LGRP8-OVS 10.0.0.137",
+          "fileName": "update_full_base.zip",
+          "size": 5587376965,
+          "sha256": "1F97EAA3F7B7E645353B22FEAFB8F52FB52B300F9A8F64CF2400AEFEB08645D9",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v965132/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "842027",
+          "versionNumber": "HEY3-N09-CUST 10.0.0.6(C430)",
+          "fileName": "update_full_cust_HEY3-N09_opr_eea.zip",
+          "size": 172091501,
+          "sha256": "A66393FA36CD218BA60A02573D3F942B2642709CA0DC6FF03B8EA53068A2F343",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v842027/f1/full/update_full_cust_HEY3-N09_opr_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "773650",
+          "versionNumber": "HEY3-N09-PRELOAD 10.0.0.1(C430R1)",
+          "fileName": "update_full_preload_HEY3-N09_opr_eea_R1.zip",
+          "size": 43354,
+          "sha256": "FB82798D55072F230FC89682EC9AD2D4589B05F4A918FAC9E221F473DCD648BE",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v773650/f1/full/update_full_preload_HEY3-N09_opr_eea_R1.zip"
+        }
+      ]
+    },
+    {
       "id": "LNA-L33|C605|LNA-L33 10.0.0.193(C605E8R602P3)",
       "model": "LNA-L33",
       "prefix": "LNA",
@@ -1525,6 +1883,110 @@
       ]
     },
     {
+      "id": "BRP-N21|C605|BRP-N21 10.0.0.175(C605E6R202P1)",
+      "model": "BRP-N21",
+      "prefix": "BRP",
+      "names": {
+        "cn": [
+          "荣耀 X60 Pro",
+          "荣耀 X60 Pro 卫星版"
+        ],
+        "en": [
+          "HONOR Magic7 Lite",
+          "HONOR X9c"
+        ],
+        "codename": ""
+      },
+      "region": "C605",
+      "regionLabel": "Colombia / Latin America (C605)",
+      "vendorCountry": "def/la",
+      "version": "BRP-N21 10.0.0.175(C605E6R202P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T13:05:04Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "964984",
+          "versionNumber": "BRP-LGRP2-OVS 10.0.0.175",
+          "fileName": "update_full_base.zip",
+          "size": 5900220477,
+          "sha256": "9C677A38E3D42931471C271ED3F1CD85CF02B7D57457634DA8FB920761821CD0",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v964984/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "841941",
+          "versionNumber": "BRP-N21-CUST 10.0.0.6(C605)",
+          "fileName": "update_full_cust_BRP-N21_def_la.zip",
+          "size": 2271912,
+          "sha256": "B89AFD7493324BBB47E3D584F08AD9A916E420B91B83B1E348E6085FCD16AF06",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v841941/f1/full/update_full_cust_BRP-N21_def_la.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "761132",
+          "versionNumber": "BRP-N21-PRELOAD 10.0.0.1(C605R202)",
+          "fileName": "update_full_preload_BRP-N21_def_la_R202.zip",
+          "size": 316537261,
+          "sha256": "7DE56882C1D619243160EAFE49FC5CE77D8DCDDADD626C2A1EA72C8AE97366CA",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v761132/f1/full/update_full_preload_BRP-N21_def_la_R202.zip"
+        }
+      ]
+    },
+    {
+      "id": "BRP-N21|C301|BRP-N21 10.0.0.175(C301E6R3P1)",
+      "model": "BRP-N21",
+      "prefix": "BRP",
+      "names": {
+        "cn": [
+          "荣耀 X60 Pro",
+          "荣耀 X60 Pro 卫星版"
+        ],
+        "en": [
+          "HONOR Magic7 Lite",
+          "HONOR X9c"
+        ],
+        "codename": ""
+      },
+      "region": "C301",
+      "regionLabel": "C301",
+      "vendorCountry": "channel/id",
+      "version": "BRP-N21 10.0.0.175(C301E6R3P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T13:05:07Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "964984",
+          "versionNumber": "BRP-LGRP2-OVS 10.0.0.175",
+          "fileName": "update_full_base.zip",
+          "size": 5900220477,
+          "sha256": "9C677A38E3D42931471C271ED3F1CD85CF02B7D57457634DA8FB920761821CD0",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v964984/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "841910",
+          "versionNumber": "BRP-N21-CUST 10.0.0.6(C301)",
+          "fileName": "update_full_cust_BRP-N21_channel_id.zip",
+          "size": 33085794,
+          "sha256": "4C6C231EBFCCF2DA0C77A643B2EA33436D5EF21CA363D7FDF038F30D0C1FB608",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v841910/f1/full/update_full_cust_BRP-N21_channel_id.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "761104",
+          "versionNumber": "BRP-N21-PRELOAD 10.0.0.1(C301R3)",
+          "fileName": "update_full_preload_BRP-N21_channel_id_R3.zip",
+          "size": 751489101,
+          "sha256": "3051032883D18D22941122F2D21DDDA7710B1680D88C037F8AF131C384ED62E4",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v761104/f1/full/update_full_preload_BRP-N21_channel_id_R3.zip"
+        }
+      ]
+    },
+    {
       "id": "BRP-N03|C605|BRP-N03 10.0.0.175(C605E6R100P1)",
       "model": "BRP-N03",
       "prefix": "BRP",
@@ -1573,6 +2035,58 @@
           "size": 70841,
           "sha256": "600014FBABD08DF966F31D190DD3CE387AE24F59D7631CEBF5E2B54D577596D8",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v783597/f1/full/update_full_preload_BRP-N03_def_la_R100.zip"
+        }
+      ]
+    },
+    {
+      "id": "BRP-N21|C636|BRP-N21 10.0.0.175(C636E6R4P1)",
+      "model": "BRP-N21",
+      "prefix": "BRP",
+      "names": {
+        "cn": [
+          "荣耀 X60 Pro",
+          "荣耀 X60 Pro 卫星版"
+        ],
+        "en": [
+          "HONOR Magic7 Lite",
+          "HONOR X9c"
+        ],
+        "codename": ""
+      },
+      "region": "C636",
+      "regionLabel": "Asia (Pacific) (C636)",
+      "vendorCountry": "def/spcseas",
+      "version": "BRP-N21 10.0.0.175(C636E6R4P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T13:05:30Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "964980",
+          "versionNumber": "BRP-LGRP2-OVS 10.0.0.175",
+          "fileName": "update_full_base.zip",
+          "size": 5900220477,
+          "sha256": "9C677A38E3D42931471C271ED3F1CD85CF02B7D57457634DA8FB920761821CD0",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v964980/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "841894",
+          "versionNumber": "BRP-N21-CUST 10.0.0.6(C636)",
+          "fileName": "update_full_cust_BRP-N21_def_spcseas.zip",
+          "size": 2271871,
+          "sha256": "509A5939A693008A33A49632D4707F34EF776342C14530F40571CFB8FE0D81B4",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v841894/f1/full/update_full_cust_BRP-N21_def_spcseas.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "755214",
+          "versionNumber": "BRP-N21-PRELOAD 10.0.0.1(C636R4)",
+          "fileName": "update_full_preload_BRP-N21_def_spcseas_R4.zip",
+          "size": 624244512,
+          "sha256": "AF7B12F77CE318CDA045A950EADF2E5DC47118235216C2F967FE676C09F2E90B",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v755214/f1/full/update_full_preload_BRP-N21_def_spcseas_R4.zip"
         }
       ]
     },
@@ -2133,6 +2647,56 @@
       ]
     },
     {
+      "id": "ELI-N39|C212|ELI-N39 10.0.0.176(C212E8R2P1)",
+      "model": "ELI-N39",
+      "prefix": "ELI",
+      "names": {
+        "cn": [
+          "荣耀 200"
+        ],
+        "en": [
+          "HONOR 200"
+        ],
+        "codename": ""
+      },
+      "region": "C212",
+      "regionLabel": "C212",
+      "vendorCountry": "iusacell/mx",
+      "version": "ELI-N39 10.0.0.176(C212E8R2P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T13:04:56Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "963666",
+          "versionNumber": "ELI-LGRP2-OVS 10.0.0.176",
+          "fileName": "update_full_base.zip",
+          "size": 6582567536,
+          "sha256": "0102D9AF40AD1E42E5F87FFEC0DE172A14BCB258CB29694432CE4B71BD7068E7",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v963666/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "864288",
+          "versionNumber": "ELI-N39-CUST 10.0.0.8(C212)",
+          "fileName": "update_full_cust_ELI-N39_iusacell_mx.zip",
+          "size": 637164256,
+          "sha256": "97B484B608DBEDDA80680F4A0D5F430944DF3ECEE86E23B0402A5B2A2EA7C703",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v864288/f1/full/update_full_cust_ELI-N39_iusacell_mx.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "764406",
+          "versionNumber": "ELI-N39-PRELOAD 10.0.0.1(C212R2)",
+          "fileName": "update_full_preload_ELI-N39_iusacell_mx_R2.zip",
+          "size": 259547722,
+          "sha256": "B41D113CACB0CBF507F0406C739D9A01830317DBBE976EF1A4E75EEAA7FE762F",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v764406/f1/full/update_full_preload_ELI-N39_iusacell_mx_R2.zip"
+        }
+      ]
+    },
+    {
       "id": "LAB-L52|C185|LAB-L52 10.0.0.332(C185E9R301P1)",
       "model": "LAB-L52",
       "prefix": "LAB",
@@ -2288,6 +2852,250 @@
           "size": 1158936544,
           "sha256": "21AD90D5FBD4442EBD36F89AE88BFC7B81480AEDB9596315BBC6517021D0728C",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v963037/f1/full/update_full_preload_MTN-N21M_def_eea_R103.zip"
+        }
+      ]
+    },
+    {
+      "id": "ROD2-W09S|C94|ROD2-W09S 10.0.0.138(C94E2R3P1)",
+      "model": "ROD2-W09S",
+      "prefix": "ROD2",
+      "names": {
+        "cn": [],
+        "en": [],
+        "codename": ""
+      },
+      "region": "C94",
+      "regionLabel": "C94",
+      "vendorCountry": "def/tr",
+      "version": "ROD2-W09S 10.0.0.138(C94E2R3P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T13:05:14Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "962723",
+          "versionNumber": "ROD2-LGRP6-OVS 10.0.0.138",
+          "fileName": "update_full_base.zip",
+          "size": 6456765132,
+          "sha256": "615B16E443F2BDA76FD670D619AAA708689FAF29A6687D50D8992E52B14355DA",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v962723/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "819178",
+          "versionNumber": "ROD2-W09S-CUST 10.0.0.2(C94)",
+          "fileName": "update_full_cust_ROD2-W09S_def_tr.zip",
+          "size": 14705,
+          "sha256": "6F85D90205464B408D9CD501449DB49C8A1A724259884DF7677DB41A9F938F96",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v819178/f1/full/update_full_cust_ROD2-W09S_def_tr.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "760696",
+          "versionNumber": "ROD2-W09S-PRELOAD 10.0.0.1(C94R3)",
+          "fileName": "update_full_preload_ROD2-W09S_def_tr_R3.zip",
+          "size": 372568350,
+          "sha256": "CBA9179EF33F66A9F9CF953155897A2D2BC3A0C358B9441A4DA04B06F85C4749",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v760696/f1/full/update_full_preload_ROD2-W09S_def_tr_R3.zip"
+        }
+      ]
+    },
+    {
+      "id": "ROD2-W09S|C636|ROD2-W09S 10.0.0.138(C636E2R3P1)",
+      "model": "ROD2-W09S",
+      "prefix": "ROD2",
+      "names": {
+        "cn": [],
+        "en": [],
+        "codename": ""
+      },
+      "region": "C636",
+      "regionLabel": "Asia (Pacific) (C636)",
+      "vendorCountry": "def/spcseas",
+      "version": "ROD2-W09S 10.0.0.138(C636E2R3P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T13:05:19Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "962723",
+          "versionNumber": "ROD2-LGRP6-OVS 10.0.0.138",
+          "fileName": "update_full_base.zip",
+          "size": 6456765132,
+          "sha256": "615B16E443F2BDA76FD670D619AAA708689FAF29A6687D50D8992E52B14355DA",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v962723/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "819176",
+          "versionNumber": "ROD2-W09S-CUST 10.0.0.2(C636)",
+          "fileName": "update_full_cust_ROD2-W09S_def_spcseas.zip",
+          "size": 14654,
+          "sha256": "697D03FDADD083C07C154AE4A02F901D54E9E0F34BDD43B4DD240689F43A243D",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v819176/f1/full/update_full_cust_ROD2-W09S_def_spcseas.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "760692",
+          "versionNumber": "ROD2-W09S-PRELOAD 10.0.0.1(C636R3)",
+          "fileName": "update_full_preload_ROD2-W09S_def_spcseas_R3.zip",
+          "size": 371053100,
+          "sha256": "D5EEC09A158BD64C542A1F55CA8267C4AB0E935B0D494007FC9775CB2955B759",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v760692/f1/full/update_full_preload_ROD2-W09S_def_spcseas_R3.zip"
+        }
+      ]
+    },
+    {
+      "id": "ROD2-W09S|C185|ROD2-W09S 10.0.0.138(C185E2R4P1)",
+      "model": "ROD2-W09S",
+      "prefix": "ROD2",
+      "names": {
+        "cn": [],
+        "en": [],
+        "codename": ""
+      },
+      "region": "C185",
+      "regionLabel": "Middle East / Africa (C185)",
+      "vendorCountry": "def/meafnaf",
+      "version": "ROD2-W09S 10.0.0.138(C185E2R4P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T13:05:25Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "962723",
+          "versionNumber": "ROD2-LGRP6-OVS 10.0.0.138",
+          "fileName": "update_full_base.zip",
+          "size": 6456765132,
+          "sha256": "615B16E443F2BDA76FD670D619AAA708689FAF29A6687D50D8992E52B14355DA",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v962723/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "820291",
+          "versionNumber": "ROD2-W09S-CUST 10.0.0.2(C185)",
+          "fileName": "update_full_cust_ROD2-W09S_def_meafnaf.zip",
+          "size": 14646,
+          "sha256": "0995294E121D0B2FF113A851578D088FEE5197DF4A6C337C7B3CCE2D44317D8A",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v820291/f1/full/update_full_cust_ROD2-W09S_def_meafnaf.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "760688",
+          "versionNumber": "ROD2-W09S-PRELOAD 10.0.0.1(C185R4)",
+          "fileName": "update_full_preload_ROD2-W09S_def_meafnaf_R4.zip",
+          "size": 404568271,
+          "sha256": "FA4040FDC7CE0D84E75F5223AC1CA4AEFFBB53A07BC05008C52132CAAB32D91C",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v760688/f1/full/update_full_preload_ROD2-W09S_def_meafnaf_R4.zip"
+        }
+      ]
+    },
+    {
+      "id": "NDL-L09|C636|NDL-L09 10.0.0.169(C636E2R2P1)",
+      "model": "NDL-L09",
+      "prefix": "NDL",
+      "names": {
+        "cn": [
+          "荣耀平板 X9 11 英寸 Wi-Fi 版",
+          "荣耀平板 X9 11 英寸 LTE 版",
+          "荣耀平板 Z5a 11 英寸 Wi-Fi 版"
+        ],
+        "en": [
+          "HONOR Pad X8a LTE",
+          "HONOR Pad X8a Wi-Fi"
+        ],
+        "codename": "Nadal"
+      },
+      "region": "C636",
+      "regionLabel": "Asia (Pacific) (C636)",
+      "vendorCountry": "def/spcseas",
+      "version": "NDL-L09 10.0.0.169(C636E2R2P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T13:04:34Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "962712",
+          "versionNumber": "NDL-LGRP10-OVS 10.0.0.169",
+          "fileName": "update_full_base.zip",
+          "size": 4515945482,
+          "sha256": "0976A27B46ADDA1B5AECCB95DE8AF59897A215787183AF13A21622B338B6C46E",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v962712/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "833981",
+          "versionNumber": "NDL-L09-CUST 10.0.0.2(C636)",
+          "fileName": "update_full_cust_NDL-L09_def_spcseas.zip",
+          "size": 2271826,
+          "sha256": "B5444F642371CA0983F363FC00A5F7A9FB4C86D3287E63CBED0B058DE3430475",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v833981/f1/full/update_full_cust_NDL-L09_def_spcseas.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "777486",
+          "versionNumber": "NDL-L09-PRELOAD 10.0.0.1(C636R2)",
+          "fileName": "update_full_preload_NDL-L09_def_spcseas_R2.zip",
+          "size": 371053167,
+          "sha256": "2674D4454FBC7C78C514FAC6AF84502F5AE574F9A35DFAC6A9A4EC1CA90BFF35",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v777486/f1/full/update_full_preload_NDL-L09_def_spcseas_R2.zip"
+        }
+      ]
+    },
+    {
+      "id": "NDL-L09|C430|NDL-L09 10.0.0.169(C430E3R1P1)",
+      "model": "NDL-L09",
+      "prefix": "NDL",
+      "names": {
+        "cn": [
+          "荣耀平板 X9 11 英寸 Wi-Fi 版",
+          "荣耀平板 X9 11 英寸 LTE 版",
+          "荣耀平板 Z5a 11 英寸 Wi-Fi 版"
+        ],
+        "en": [
+          "HONOR Pad X8a LTE",
+          "HONOR Pad X8a Wi-Fi"
+        ],
+        "codename": "Nadal"
+      },
+      "region": "C430",
+      "regionLabel": "Europe (C430)",
+      "vendorCountry": "opr/eea",
+      "version": "NDL-L09 10.0.0.169(C430E3R1P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T13:04:50Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "962712",
+          "versionNumber": "NDL-LGRP10-OVS 10.0.0.169",
+          "fileName": "update_full_base.zip",
+          "size": 4515945482,
+          "sha256": "0976A27B46ADDA1B5AECCB95DE8AF59897A215787183AF13A21622B338B6C46E",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v962712/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "818986",
+          "versionNumber": "NDL-L09-CUST 10.0.0.3(C430)",
+          "fileName": "update_full_cust_NDL-L09_opr_eea.zip",
+          "size": 171421705,
+          "sha256": "9D5401C5C3F8DBF09033D0A12FE78CAE2A993CB5FCAE8ECFC094AC36FB0E8A21",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v818986/f1/full/update_full_cust_NDL-L09_opr_eea.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "766417",
+          "versionNumber": "NDL-L09-PRELOAD 10.0.0.1(C430R1)",
+          "fileName": "update_full_preload_NDL-L09_opr_eea_R1.zip",
+          "size": 43359,
+          "sha256": "C2459F68ED4E1CC9370EE024D920010FA2187A01D5558B83A13B1CE493C8335D",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v766417/f1/full/update_full_preload_NDL-L09_opr_eea_R1.zip"
         }
       ]
     },
@@ -3886,6 +4694,106 @@
       ]
     },
     {
+      "id": "YLE-W09|C94|YLE-W09 11.0.0.108(C94E11R103P1)",
+      "model": "YLE-W09",
+      "prefix": "YLE",
+      "names": {
+        "cn": [
+          "荣耀 MagicPad 3 Pro 12.3 英寸 Wi-Fi 版"
+        ],
+        "en": [
+          "HONOR MagicPad4"
+        ],
+        "codename": "Yongle"
+      },
+      "region": "C94",
+      "regionLabel": "C94",
+      "vendorCountry": "def/tr",
+      "version": "YLE-W09 11.0.0.108(C94E11R103P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-09-01",
+      "updatedAt": "2026-12-25T13:04:22Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "927624",
+          "versionNumber": "YLE-LGRP12-OVS 11.0.0.108",
+          "fileName": "update_full_base.zip",
+          "size": 6635606772,
+          "sha256": "11A783D086C2A3969DCA6F8B1C54C1E775B58BF6E5B55D6838B2F5B9C56E9BBE",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v927624/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "927625",
+          "versionNumber": "YLE-W09-CUST 11.0.0.11(C94)",
+          "fileName": "update_full_cust_.zip",
+          "size": 15611,
+          "sha256": "A2452826E5E763BA0290F4CC8C4D14ED77938F20E52E98B2048F4D0B351BE22A",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v927625/f1/full/update_full_cust_.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "930718",
+          "versionNumber": "YLE-W09-PRELOAD 11.0.0.1(C94R103)",
+          "fileName": "update_full_preload_YLE-W09_def_tr_R103.zip",
+          "size": 680190068,
+          "sha256": "3EBC1148D46BB3480A433FA9999AC5EC642B1863778A9356D741C3E1ACF69A07",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v930718/f1/full/update_full_preload_YLE-W09_def_tr_R103.zip"
+        }
+      ]
+    },
+    {
+      "id": "YLE-W09|C636|YLE-W09 11.0.0.108(C636E11R103P1)",
+      "model": "YLE-W09",
+      "prefix": "YLE",
+      "names": {
+        "cn": [
+          "荣耀 MagicPad 3 Pro 12.3 英寸 Wi-Fi 版"
+        ],
+        "en": [
+          "HONOR MagicPad4"
+        ],
+        "codename": "Yongle"
+      },
+      "region": "C636",
+      "regionLabel": "Asia (Pacific) (C636)",
+      "vendorCountry": "def/spcseas",
+      "version": "YLE-W09 11.0.0.108(C636E11R103P1)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-09-01",
+      "updatedAt": "2026-12-25T13:04:14Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "927624",
+          "versionNumber": "YLE-LGRP12-OVS 11.0.0.108",
+          "fileName": "update_full_base.zip",
+          "size": 6635606772,
+          "sha256": "11A783D086C2A3969DCA6F8B1C54C1E775B58BF6E5B55D6838B2F5B9C56E9BBE",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v927624/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "927625",
+          "versionNumber": "YLE-W09-CUST 11.0.0.11(C636)",
+          "fileName": "update_full_cust_.zip",
+          "size": 15611,
+          "sha256": "A2452826E5E763BA0290F4CC8C4D14ED77938F20E52E98B2048F4D0B351BE22A",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v927625/f1/full/update_full_cust_.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "923160",
+          "versionNumber": "YLE-W09-PRELOAD 11.0.0.1(C636R103)",
+          "fileName": "update_full_preload_YLE-W09_def_spcseas_R103.zip",
+          "size": 678462182,
+          "sha256": "F1887FE8464D55257C3666526891CF28A6425E00CF67BCEA99F5BD7D0FA0629B",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v923160/f1/full/update_full_preload_YLE-W09_def_spcseas_R103.zip"
+        }
+      ]
+    },
+    {
       "id": "BSN-AN10|C00|BSN-AN10 10.0.0.152(SP50C00E150R101P3)",
       "model": "BSN-AN10",
       "prefix": "BSN",
@@ -4134,6 +5042,56 @@
           "size": 1140271299,
           "sha256": "FE845936758C34A7987EBB88F5F00CC7FEB105E8A3A7FFEBD18D9175E5B50265",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v166715/f1/full/update_full_preload_ANY-AN00_all_cn_R4.zip"
+        }
+      ]
+    },
+    {
+      "id": "YLE-W09|C185|YLE-W09 10.0.0.169(C185E1R801P2)",
+      "model": "YLE-W09",
+      "prefix": "YLE",
+      "names": {
+        "cn": [
+          "荣耀 MagicPad 3 Pro 12.3 英寸 Wi-Fi 版"
+        ],
+        "en": [
+          "HONOR MagicPad4"
+        ],
+        "codename": "Yongle"
+      },
+      "region": "C185",
+      "regionLabel": "Middle East / Africa (C185)",
+      "vendorCountry": "def/meafnaf",
+      "version": "YLE-W09 10.0.0.169(C185E1R801P2)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-25T13:04:11Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "898955",
+          "versionNumber": "YLE-LGRP12-OVS 10.0.0.169",
+          "fileName": "update_full_base.zip",
+          "size": 6199818653,
+          "sha256": "DB4024EA2CC75E7F8DAEFB3FE0D3D0DBCEA6ABCA238515D1C9EDDC8DB351D952",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v898955/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "763817",
+          "versionNumber": "YLE-W09-CUST 10.0.0.1(C185)",
+          "fileName": "update_full_cust_YLE-W09_def_meafnaf.zip",
+          "size": 14634,
+          "sha256": "743C572B272D0E73D59A689F085C358F845D32A86CB1558D55FB651E7F21AA79",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v763817/f1/full/update_full_cust_YLE-W09_def_meafnaf.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "860063",
+          "versionNumber": "YLE-W09-PRELOAD 10.0.0.2(C185R801)",
+          "fileName": "update_full_preload_YLE-W09_def_meafnaf_R801.zip",
+          "size": 740909268,
+          "sha256": "A0CA70034FBE43F1CCC8CFB6A53B3256645F6F193E0591C6043F926347981C14",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v860063/f1/full/update_full_preload_YLE-W09_def_meafnaf_R801.zip"
         }
       ]
     },
