@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-25T23:16:44Z",
+  "generatedAt": "2026-12-26T01:14:25Z",
   "stats": {
-    "bundleCount": 228
+    "bundleCount": 234
   },
   "bundles": [
     {
@@ -471,6 +471,56 @@
       ]
     },
     {
+      "id": "BRC-N21|C185|BRC-N21 9.0.0.192(C185E59R3P1)",
+      "model": "BRC-N21",
+      "prefix": "BRC",
+      "names": {
+        "cn": [
+          "荣耀 X60"
+        ],
+        "en": [
+          "HONOR X9c Smart"
+        ],
+        "codename": ""
+      },
+      "region": "C185",
+      "regionLabel": "Middle East / Africa (C185)",
+      "vendorCountry": "def/meafnaf",
+      "version": "BRC-N21 9.0.0.192(C185E59R3P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-26T01:14:24Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "983463",
+          "versionNumber": "BRC-LGRP2-OVS 9.0.0.192",
+          "fileName": "update_full_base.zip",
+          "size": 5336120482,
+          "sha256": "054D19C1FE17D8229DB635922D6EFF6B18FF43DF2BE4C075C6AE506CB30117B9",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v983463/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "824433",
+          "versionNumber": "BRC-N21-CUST 9.0.0.59(C185)",
+          "fileName": "update_full_cust_BRC-N21_def_meafnaf.zip",
+          "size": 2251945,
+          "sha256": "3B9DEE285193E2737FE08F1B8C38D8E0A437AE3CE57B6D1C1AF5F58B01C40CA2",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v824433/f1/full/update_full_cust_BRC-N21_def_meafnaf.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "551595",
+          "versionNumber": "BRC-N21-PRELOAD 9.0.0.1(C185R3)",
+          "fileName": "update_full_preload_BRC-N21_def_meafnaf_R3.zip",
+          "size": 877926414,
+          "sha256": "53524190AE0EB91527489215ED4EF0983DB07FDF66DC0D527ECC2E151538605D",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v551595/f1/full/update_full_preload_BRC-N21_def_meafnaf_R3.zip"
+        }
+      ]
+    },
+    {
       "id": "LLY-L03|C605|LLY-L03 8.0.0.376(C605E212R100P2)",
       "model": "LLY-L03",
       "prefix": "LLY",
@@ -727,6 +777,56 @@
           "size": 756731663,
           "sha256": "F29814D5DEF02C6AE072B6F696C6D25EA912D372EEA9FA3F3E4A3FED0081C584",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v593191/f1/full/update_full_preload_ALT-L42_def_meafnaf_R4.zip"
+        }
+      ]
+    },
+    {
+      "id": "REA-N09|C69|REA-N09 9.0.0.216(C69E11R1P1)",
+      "model": "REA-N09",
+      "prefix": "REA",
+      "names": {
+        "cn": [
+          "荣耀 90"
+        ],
+        "en": [
+          "HONOR 90"
+        ],
+        "codename": ""
+      },
+      "region": "C69",
+      "regionLabel": "C69",
+      "vendorCountry": "telcel/mx",
+      "version": "REA-N09 9.0.0.216(C69E11R1P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-26T01:14:16Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "982288",
+          "versionNumber": "REA-LGRP2-OVS 9.0.0.216",
+          "fileName": "update_full_base.zip",
+          "size": 5752505989,
+          "sha256": "A2E0DAD515D1608322DF3DCC1DFFA28F9A94D50B22ACE520813DDD8403406264",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v982288/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "642005",
+          "versionNumber": "REA-N09-CUST 9.0.0.11(C69)",
+          "fileName": "update_full_cust_REA-N09_telcel_mx.zip",
+          "size": 715737635,
+          "sha256": "D319759E4F486A4DEB16EBD440459F9376F12F619716A3A1BE3B2D15216BC13D",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v642005/f1/full/update_full_cust_REA-N09_telcel_mx.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "581437",
+          "versionNumber": "REA-N09-PRELOAD 9.0.0.1(C69R1)",
+          "fileName": "update_full_preload_REA-N09_telcel_mx_R1.zip",
+          "size": 43330,
+          "sha256": "A2E064534C52784937FA90214AEEA10C99B7A3A24368A1B80D37D86FED3C813E",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v581437/f1/full/update_full_preload_REA-N09_telcel_mx_R1.zip"
         }
       ]
     },
@@ -5016,6 +5116,52 @@
       ]
     },
     {
+      "id": "HEY3-W09|C605|HEY3-W09 10.0.0.136(C605E2R104P1)",
+      "model": "HEY3-W09",
+      "prefix": "HEY3",
+      "names": {
+        "cn": [],
+        "en": [],
+        "codename": ""
+      },
+      "region": "C605",
+      "regionLabel": "Colombia / Latin America (C605)",
+      "vendorCountry": "def/la",
+      "version": "HEY3-W09 10.0.0.136(C605E2R104P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-26T01:14:14Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "962747",
+          "versionNumber": "HEY3-LGRP12-OVS 10.0.0.136",
+          "fileName": "update_full_base.zip",
+          "size": 5529327223,
+          "sha256": "F60C8FA429266F9DDA7BD8E6ED8D097C7DBA2B7AC481330DA6B4A583C674CA49",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v962747/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "769402",
+          "versionNumber": "HEY3-W09-CUST 10.0.0.2(C605)",
+          "fileName": "update_full_cust_HEY3-W09_def_la.zip",
+          "size": 14638,
+          "sha256": "B0D68EA6717E79D8080D90BB15E8EB51354EC9237E916BAC3BA772CDFACB29AB",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v769402/f1/full/update_full_cust_HEY3-W09_def_la.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "752754",
+          "versionNumber": "HEY3-W09-PRELOAD 9.0.0.1(C605R104)",
+          "fileName": "update_full_preload_HEY3-W09_def_la_R104.zip",
+          "size": 703832005,
+          "sha256": "DD87B10EE0D642F1C4C5D72B001E61110479B86AC640C2179EE6163D3D2E846F",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v752754/f1/full/update_full_preload_HEY3-W09_def_la_R104.zip"
+        }
+      ]
+    },
+    {
       "id": "ROD2-W09S|C94|ROD2-W09S 10.0.0.138(C94E2R3P1)",
       "model": "ROD2-W09S",
       "prefix": "ROD2",
@@ -6922,6 +7068,55 @@
       ]
     },
     {
+      "id": "LYN-AN90|C00|LYN-AN90 9.0.0.604(C00E113R102P3)",
+      "model": "LYN-AN90",
+      "prefix": "LYN",
+      "names": {
+        "cn": [
+          "荣耀 X60i",
+          "荣耀 Play9T Pro 5G"
+        ],
+        "en": [],
+        "codename": ""
+      },
+      "region": "C00",
+      "regionLabel": "China (C00)",
+      "vendorCountry": "all/cn",
+      "version": "LYN-AN90 9.0.0.604(C00E113R102P3)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-26T01:14:18Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "955122",
+          "versionNumber": "LYN-LGRP7-CHN 9.0.0.604",
+          "fileName": "update_full_base.zip",
+          "size": 5341810025,
+          "sha256": "D78E440BD15CCC9A6833C97331DB0F7E204DBDEBFE579E9E770607BAF4166FBE",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v955122/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "905306",
+          "versionNumber": "LYN-AN90-CUST 9.0.0.113(C00)",
+          "fileName": "update_full_cust_LYN-AN90_all_cn.zip",
+          "size": 161936,
+          "sha256": "4E07D90B2E4183948F71F70185C88455D11C31D1507BBB45216F241ED05D9F85",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v905306/f1/full/update_full_cust_LYN-AN90_all_cn.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "580643",
+          "versionNumber": "LYN-AN90-PRELOAD 9.0.0.3(C00R102)",
+          "fileName": "update_full_preload_LYN-AN90_all_cn_R102.zip",
+          "size": 1338105655,
+          "sha256": "58032C1C0B704A0A65AF07952207B62D3434C654F4A6CA3A44E8C692DBD058A3",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v580643/f1/full/update_full_preload_LYN-AN90_all_cn_R102.zip"
+        }
+      ]
+    },
+    {
       "id": "MLA-W00|C00|MLA-W00 11.0.0.117(SP8C00E117R101P1)",
       "model": "MLA-W00",
       "prefix": "MLA",
@@ -8504,6 +8699,57 @@
           "size": 875145269,
           "sha256": "1C763B6E23B83A33E84C8D2052B57559939A34BDF4D4B401352CE85D2B062CBC",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v904383/f1/full/update_full_preload_CGA-W00_all_cn_R104.zip"
+        }
+      ]
+    },
+    {
+      "id": "ALI-N21|C185|ALI-N21 9.0.0.230(C185E14R3P1)",
+      "model": "ALI-N21",
+      "prefix": "ALI",
+      "names": {
+        "cn": [
+          "荣耀 X50"
+        ],
+        "en": [
+          "HONOR Magic6 Lite 5G",
+          "HONOR X9b 5G"
+        ],
+        "codename": ""
+      },
+      "region": "C185",
+      "regionLabel": "Middle East / Africa (C185)",
+      "vendorCountry": "def/meafnaf",
+      "version": "ALI-N21 9.0.0.230(C185E14R3P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-26T01:14:21Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "941956",
+          "versionNumber": "ALI-LGRP2-OVS 9.0.0.230",
+          "fileName": "update_full_base.zip",
+          "size": 5564465240,
+          "sha256": "49A6E99CB89BEF38265DF7DE1988AB50A12F29BD752CB8413D2A03574A913A14",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v941956/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "824295",
+          "versionNumber": "ALI-N21-CUST 9.0.0.14(C185)",
+          "fileName": "update_full_cust_ALI-N21_def_meafnaf.zip",
+          "size": 2252194,
+          "sha256": "64CC431DEE5AE9C3FA90D79B49D263059F3F5055EF3E63848D8281249AA1F509",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v824295/f1/full/update_full_cust_ALI-N21_def_meafnaf.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "557298",
+          "versionNumber": "ALI-N21-PRELOAD 9.0.0.1(C185R3)",
+          "fileName": "update_full_preload_ALI-N21_def_meafnaf_R3.zip",
+          "size": 429514324,
+          "sha256": "7BA1B33E5CD3540ABA13E7C30B413D515FF47CF8DD86693E1EE12A11FB688DFE",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v557298/f1/full/update_full_preload_ALI-N21_def_meafnaf_R3.zip"
         }
       ]
     },
@@ -10902,6 +11148,52 @@
           "size": 1589560614,
           "sha256": "C0D1199B9ECCABD0CC5991DBBE22A42CA17FF15A3FBDC9D5DF9C5B5FDE5006DC",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v672317/f1/full/update_full_preload_LRA-AN00D_all_cn_R102.zip"
+        }
+      ]
+    },
+    {
+      "id": "HEY3-W09|C605|HEY3-W09 10.0.0.121(C605E2R104P1)",
+      "model": "HEY3-W09",
+      "prefix": "HEY3",
+      "names": {
+        "cn": [],
+        "en": [],
+        "codename": ""
+      },
+      "region": "C605",
+      "regionLabel": "Colombia / Latin America (C605)",
+      "vendorCountry": "def/la",
+      "version": "HEY3-W09 10.0.0.121(C605E2R104P1)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-26T01:14:07Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "764497",
+          "versionNumber": "HEY3-LGRP12-OVS 10.0.0.121",
+          "fileName": "update_full_base.zip",
+          "size": 5414082109,
+          "sha256": "A86A2447B000C65327C5DCDD022D46F8A41ECF71076FFF478A2A266D01E8EBC6",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v764497/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "769402",
+          "versionNumber": "HEY3-W09-CUST 10.0.0.2(C605)",
+          "fileName": "update_full_cust_HEY3-W09_def_la.zip",
+          "size": 14638,
+          "sha256": "B0D68EA6717E79D8080D90BB15E8EB51354EC9237E916BAC3BA772CDFACB29AB",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v769402/f1/full/update_full_cust_HEY3-W09_def_la.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "752754",
+          "versionNumber": "HEY3-W09-PRELOAD 9.0.0.1(C605R104)",
+          "fileName": "update_full_preload_HEY3-W09_def_la_R104.zip",
+          "size": 703832005,
+          "sha256": "DD87B10EE0D642F1C4C5D72B001E61110479B86AC640C2179EE6163D3D2E846F",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v752754/f1/full/update_full_preload_HEY3-W09_def_la_R104.zip"
         }
       ]
     },

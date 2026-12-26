@@ -2607,5 +2607,71 @@
     "source": "auto_promoted",
     "promotedAt": "2026-12-25T23:14:55Z",
     "lastCheckedAt": "2026-12-25T23:16:44Z"
+  },
+  {
+    "model": "HEY3-W09",
+    "cust": "C605",
+    "vendorCountry": "def/la",
+    "base": "HEY3-LGRP12-OVS 10.0.0.121",
+    "custVer": "HEY3-W09-CUST 10.0.0.2(C605)",
+    "preloadVer": "HEY3-W09-PRELOAD 9.0.0.1(C605R104)",
+    "patch": "patch00",
+    "boardId": "",
+    "source": "auto_promoted",
+    "promotedAt": "2026-12-26T01:12:20Z",
+    "latestKnown": "HEY3-LGRP12-OVS 10.0.0.136",
+    "lastCheckedAt": "2026-12-26T01:14:14Z"
+  },
+  {
+    "model": "REA-N09",
+    "cust": "C69",
+    "vendorCountry": "telcel/mx",
+    "base": "REA-LGRP2-OVS 9.0.0.216",
+    "custVer": "REA-N09-CUST 9.0.0.11(C69)",
+    "preloadVer": "REA-N09-PRELOAD 9.0.0.1(C69R1)",
+    "patch": "patch00",
+    "boardId": "",
+    "source": "auto_promoted",
+    "promotedAt": "2026-12-26T01:12:58Z",
+    "lastCheckedAt": "2026-12-26T01:14:17Z"
+  },
+  {
+    "model": "LYN-AN90",
+    "cust": "C00",
+    "vendorCountry": "all/cn",
+    "base": "LYN-LGRP7-CHN 9.0.0.604",
+    "custVer": "LYN-AN90-CUST 9.0.0.113(C00)",
+    "preloadVer": "LYN-AN90-PRELOAD 9.0.0.3(C00R102)",
+    "patch": "patch00",
+    "boardId": "",
+    "source": "auto_promoted",
+    "promotedAt": "2026-12-26T01:13:01Z",
+    "lastCheckedAt": "2026-12-26T01:14:19Z"
+  },
+  {
+    "model": "ALI-N21",
+    "cust": "C185",
+    "vendorCountry": "def/meafnaf",
+    "base": "ALI-LGRP2-OVS 9.0.0.230",
+    "custVer": "ALI-N21-CUST 9.0.0.14(C185)",
+    "preloadVer": "ALI-N21-PRELOAD 9.0.0.1(C185R3)",
+    "patch": "patch00",
+    "boardId": "",
+    "source": "auto_promoted",
+    "promotedAt": "2026-12-26T01:13:52Z",
+    "lastCheckedAt": "2026-12-26T01:14:22Z"
+  },
+  {
+    "model": "BRC-N21",
+    "cust": "C185",
+    "vendorCountry": "def/meafnaf",
+    "base": "BRC-LGRP2-OVS 9.0.0.192",
+    "custVer": "BRC-N21-CUST 9.0.0.59(C185)",
+    "preloadVer": "BRC-N21-PRELOAD 9.0.0.1(C185R3)",
+    "patch": "patch00",
+    "boardId": "",
+    "source": "auto_promoted",
+    "promotedAt": "2026-12-26T01:14:03Z",
+    "lastCheckedAt": "2026-12-26T01:14:25Z"
   }
 ]
