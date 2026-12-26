@@ -1,10 +1,65 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-26T04:56:52Z",
+  "generatedAt": "2026-12-26T17:01:34Z",
   "stats": {
-    "bundleCount": 250
+    "bundleCount": 257
   },
   "bundles": [
+    {
+      "id": "PTP-N19|C69|PTP-N19 11.0.0.129(C69E5R1P2)",
+      "model": "PTP-N19",
+      "prefix": "PTP",
+      "names": {
+        "cn": [
+          "荣耀 Magic7",
+          "荣耀 Magic7 Pro",
+          "荣耀 Magic7 Pro 卫星通信版",
+          "荣耀 Magic7 RSR 保时捷设计"
+        ],
+        "en": [
+          "HONOR Magic7",
+          "HONOR Magic7 Pro",
+          "PORSCHE DESIGN HONOR Magic7 RSR"
+        ],
+        "codename": ""
+      },
+      "region": "C69",
+      "regionLabel": "C69",
+      "vendorCountry": "telcel/mx",
+      "version": "PTP-N19 11.0.0.129(C69E5R1P2)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-26T17:01:23Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "985452",
+          "versionNumber": "PTP-LGRP2-OVS 11.0.0.129",
+          "fileName": "update_full_base.zip",
+          "size": 8154087659,
+          "sha256": "2880113EEF78206202C761B85FAD93E4F57DB881003D1FE398C0AB0C6622855A",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v985452/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "985453",
+          "versionNumber": "PTP-N19-CUST 11.0.0.5(C69)",
+          "fileName": "update_full_cust_PTP-N19_telcel_mx.zip",
+          "size": 747389430,
+          "sha256": "BAF35DB0869B061CFC487D40C66DEE4CDBE750D14CD49F34D7F7071CA5B69A8B",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v985453/f1/full/update_full_cust_PTP-N19_telcel_mx.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "985454",
+          "versionNumber": "PTP-N19-PRELOAD 11.0.0.2(C69R1)",
+          "fileName": "update_full_preload_PTP-N19_telcel_mx_R1.zip",
+          "size": 30517,
+          "sha256": "E3B21924CA4B6878FC45F5438999BBAC5F013F536164F991E9E934C97C92579F",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v985454/f1/full/update_full_preload_PTP-N19_telcel_mx_R1.zip"
+        }
+      ]
+    },
     {
       "id": "PNM-N49|C430|PNM-N49 11.0.0.134(C430E6R102P1)",
       "model": "PNM-N49",
@@ -2968,6 +3023,60 @@
       ]
     },
     {
+      "id": "BVL-N19|C69|BVL-N19 11.0.0.128(C69E3R1P2)",
+      "model": "BVL-N19",
+      "prefix": "BVL",
+      "names": {
+        "cn": [
+          "荣耀 Magic6",
+          "荣耀 Magic6 Pro",
+          "荣耀 Magic6 至臻版",
+          "荣耀 Magic6 RSR 保时捷设计"
+        ],
+        "en": [
+          "HONOR Magic6 Pro",
+          "PORSCHE DESIGN HONOR Magic6 RSR"
+        ],
+        "codename": ""
+      },
+      "region": "C69",
+      "regionLabel": "C69",
+      "vendorCountry": "telcel/mx",
+      "version": "BVL-N19 11.0.0.128(C69E3R1P2)",
+      "sdkVersion": "37",
+      "securityPatch": "2026-11-01",
+      "updatedAt": "2026-12-26T17:01:11Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "968817",
+          "versionNumber": "BVL-LGRP2-OVS 11.0.0.128",
+          "fileName": "update_full_base.zip",
+          "size": 8250086613,
+          "sha256": "33BFB7B39068AE1B6F7A1D1FD36B8E5EB88B6AB74FF562CC2AF30BC267A58E1F",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v968817/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "968818",
+          "versionNumber": "BVL-N19-CUST 11.0.0.3(C69)",
+          "fileName": "update_full_cust_BVL-N19_telcel_mx.zip",
+          "size": 747095454,
+          "sha256": "958EC85129DE505A5FA85F087AFF31B27CF35830AE944F5FC9C7391D7D68F4F5",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v968818/f1/full/update_full_cust_BVL-N19_telcel_mx.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "968819",
+          "versionNumber": "BVL-N19-PRELOAD 11.0.0.2(C69R1)",
+          "fileName": "update_full_preload_BVL-N19_telcel_mx_R1.zip",
+          "size": 30518,
+          "sha256": "089D55CB9C6D5C3AE62408AB2106243F2C4B59CE4B46D3152AB910BA5CC65036",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v968819/f1/full/update_full_preload_BVL-N19_telcel_mx_R1.zip"
+        }
+      ]
+    },
+    {
       "id": "LLY-N31|C433|LLY-N31 10.0.0.181(C433E8R1P2)",
       "model": "LLY-N31",
       "prefix": "LLY",
@@ -5162,6 +5271,59 @@
       ]
     },
     {
+      "id": "ROL-W09|C94|ROL-W09 10.0.0.130(C94E2R2P2)",
+      "model": "ROL-W09",
+      "prefix": "ROL",
+      "names": {
+        "cn": [
+          "荣耀平板 10 Pro 11.5 英寸 Wi-Fi 版",
+          "荣耀平板 10 Pro 柔光版 11.5 英寸 Wi-Fi 版",
+          "荣耀平板 V9 11.5 英寸 Wi-Fi 版",
+          "荣耀平板 V9 柔光版 11.5 英寸 Wi-Fi 版"
+        ],
+        "en": [
+          "HONOR Pad V9"
+        ],
+        "codename": ""
+      },
+      "region": "C94",
+      "regionLabel": "C94",
+      "vendorCountry": "def/tr",
+      "version": "ROL-W09 10.0.0.130(C94E2R2P2)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-26T17:01:29Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "962730",
+          "versionNumber": "ROL-LGRP6-OVS 10.0.0.130",
+          "fileName": "update_full_base.zip",
+          "size": 5362428139,
+          "sha256": "9A52E8385D4907A01CC4742C93CACB20546CE6D73EC793B8C7242B3A956D4DB2",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v962730/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "777327",
+          "versionNumber": "ROL-W09-CUST 10.0.0.2(C94)",
+          "fileName": "update_full_cust_ROL-W09_def_tr.zip",
+          "size": 14701,
+          "sha256": "220F16C5CDCFB578BAAAA9B459A0B5F41BE8EAB25E2F75E022502DE4C2C8CAB3",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v777327/f1/full/update_full_cust_ROL-W09_def_tr.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "512072",
+          "versionNumber": "ROL-W09-PRELOAD 9.0.0.2(C94R2)",
+          "fileName": "update_full_preload_ROL-W09_def_tr_R2.zip",
+          "size": 365469302,
+          "sha256": "9055CDC3C0273C0F4653719700707482C5DDC94D89D23927D588B915E4231A1F",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v512072/f1/full/update_full_preload_ROL-W09_def_tr_R2.zip"
+        }
+      ]
+    },
+    {
       "id": "ROL-W09|C636|ROL-W09 10.0.0.130(C636E2R2P2)",
       "model": "ROL-W09",
       "prefix": "ROL",
@@ -5264,6 +5426,59 @@
           "size": 365469340,
           "sha256": "D70B717B3425CA356DBB85A946BDE4D3B50253F99CE93D0D923A818590F99B34",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v515072/f1/full/update_full_preload_ROL-W09_def_eea_R2.zip"
+        }
+      ]
+    },
+    {
+      "id": "ROL-W09|C185|ROL-W09 10.0.0.130(C185E3R2P2)",
+      "model": "ROL-W09",
+      "prefix": "ROL",
+      "names": {
+        "cn": [
+          "荣耀平板 10 Pro 11.5 英寸 Wi-Fi 版",
+          "荣耀平板 10 Pro 柔光版 11.5 英寸 Wi-Fi 版",
+          "荣耀平板 V9 11.5 英寸 Wi-Fi 版",
+          "荣耀平板 V9 柔光版 11.5 英寸 Wi-Fi 版"
+        ],
+        "en": [
+          "HONOR Pad V9"
+        ],
+        "codename": ""
+      },
+      "region": "C185",
+      "regionLabel": "Middle East / Africa (C185)",
+      "vendorCountry": "def/meafnaf",
+      "version": "ROL-W09 10.0.0.130(C185E3R2P2)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-26T17:01:34Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "962730",
+          "versionNumber": "ROL-LGRP6-OVS 10.0.0.130",
+          "fileName": "update_full_base.zip",
+          "size": 5362428139,
+          "sha256": "9A52E8385D4907A01CC4742C93CACB20546CE6D73EC793B8C7242B3A956D4DB2",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v962730/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "834510",
+          "versionNumber": "ROL-W09-CUST 10.0.0.3(C185)",
+          "fileName": "update_full_cust_ROL-W09_def_meafnaf.zip",
+          "size": 14639,
+          "sha256": "59AC7491BB6A7E4D26C8F58F575709D95397B91E7D9791B62B7367B82D7C657B",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v834510/f1/full/update_full_cust_ROL-W09_def_meafnaf.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "506841",
+          "versionNumber": "ROL-W09-PRELOAD 9.0.0.2(C185R2)",
+          "fileName": "update_full_preload_ROL-W09_def_meafnaf_R2.zip",
+          "size": 389091874,
+          "sha256": "798789F05F4B342B341275427DA30951F9ECC9CBAB016D3118E28771212541E1",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v506841/f1/full/update_full_preload_ROL-W09_def_meafnaf_R2.zip"
         }
       ]
     },
@@ -11045,6 +11260,58 @@
       ]
     },
     {
+      "id": "LGE-N49|C636|LGE-N49 9.0.0.172(C636E7R2P2)",
+      "model": "LGE-N49",
+      "prefix": "LGE",
+      "names": {
+        "cn": [
+          "荣耀 Magic4",
+          "荣耀 Magic4 Pro",
+          "荣耀 Magic4 至臻版"
+        ],
+        "en": [
+          "HONOR Magic4 Pro"
+        ],
+        "codename": ""
+      },
+      "region": "C636",
+      "regionLabel": "Asia (Pacific) (C636)",
+      "vendorCountry": "def/spcseas",
+      "version": "LGE-N49 9.0.0.172(C636E7R2P2)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-26T17:01:12Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "886395",
+          "versionNumber": "LGE-LGRP2-OVS 9.0.0.172",
+          "fileName": "update_full_base.zip",
+          "size": 6463511244,
+          "sha256": "C8E2228D6C18930896E8DB619851255EAB57AE88E704FF0C1568114663ED6703",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v886395/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "820605",
+          "versionNumber": "LGE-N49-CUST 9.0.0.7(C636)",
+          "fileName": "update_full_cust_LGE-N49_def_spcseas.zip",
+          "size": 2252000,
+          "sha256": "241FB77791BDB2E72927BC58765C80827312161998B4875B94548C683F0540EF",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v820605/f1/full/update_full_cust_LGE-N49_def_spcseas.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "513720",
+          "versionNumber": "LGE-N49-PRELOAD 9.0.0.2(C636R2)",
+          "fileName": "update_full_preload_LGE-N49_def_spcseas_R2.zip",
+          "size": 422815013,
+          "sha256": "B4911E23276FF3560A12F4FD587428492D8F690EE3A6C9D8B9ACF0687A477EF3",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v513720/f1/full/update_full_preload_LGE-N49_def_spcseas_R2.zip"
+        }
+      ]
+    },
+    {
       "id": "LGE-N49|C605|LGE-N49 9.0.0.172(C605E7R2P2)",
       "model": "LGE-N49",
       "prefix": "LGE",
@@ -11859,6 +12126,60 @@
       ]
     },
     {
+      "id": "BVL-N19|C69|BVL-N19 10.0.0.141(C69E4R1P2)",
+      "model": "BVL-N19",
+      "prefix": "BVL",
+      "names": {
+        "cn": [
+          "荣耀 Magic6",
+          "荣耀 Magic6 Pro",
+          "荣耀 Magic6 至臻版",
+          "荣耀 Magic6 RSR 保时捷设计"
+        ],
+        "en": [
+          "HONOR Magic6 Pro",
+          "PORSCHE DESIGN HONOR Magic6 RSR"
+        ],
+        "codename": ""
+      },
+      "region": "C69",
+      "regionLabel": "C69",
+      "vendorCountry": "telcel/mx",
+      "version": "BVL-N19 10.0.0.141(C69E4R1P2)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-26T17:01:03Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "771366",
+          "versionNumber": "BVL-LGRP2-OVS 10.0.0.141",
+          "fileName": "update_full_base.zip",
+          "size": 7674869302,
+          "sha256": "470E1ECA56C33545118BEA0B221DECDFD4433679E1A90C3D5DDE4BD78AF6B03E",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v771366/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "761399",
+          "versionNumber": "BVL-N19-CUST 10.0.0.4(C69)",
+          "fileName": "update_full_cust_BVL-N19_telcel_mx.zip",
+          "size": 710828389,
+          "sha256": "9069C5F6A85EC8BB5AA079D2B136F4F643599B30A14A93DAAF7FC688A9A80B47",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v761399/f1/full/update_full_cust_BVL-N19_telcel_mx.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "761400",
+          "versionNumber": "BVL-N19-PRELOAD 10.0.0.2(C69R1)",
+          "fileName": "update_full_preload_BVL-N19_telcel_mx_R1.zip",
+          "size": 43356,
+          "sha256": "EC6F4CCA561E9EE3135F03264C00E7D1140ABA7C6530C3C082619621C28220A6",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v761400/f1/full/update_full_preload_BVL-N19_telcel_mx_R1.zip"
+        }
+      ]
+    },
+    {
       "id": "HEY3-W09|C605|HEY3-W09 10.0.0.121(C605E2R104P1)",
       "model": "HEY3-W09",
       "prefix": "HEY3",
@@ -11951,6 +12272,61 @@
           "size": 43350,
           "sha256": "4C70B9278D50C30BABE884FFBCC2D723718E1F3FCDED4AD8D70142BC1D9CDCF7",
           "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v767945/f1/full/update_full_preload_ELI-N09_telcel_mx_R1.zip"
+        }
+      ]
+    },
+    {
+      "id": "PTP-N19|C69|PTP-N19 10.0.0.130(C69E10R1P2)",
+      "model": "PTP-N19",
+      "prefix": "PTP",
+      "names": {
+        "cn": [
+          "荣耀 Magic7",
+          "荣耀 Magic7 Pro",
+          "荣耀 Magic7 Pro 卫星通信版",
+          "荣耀 Magic7 RSR 保时捷设计"
+        ],
+        "en": [
+          "HONOR Magic7",
+          "HONOR Magic7 Pro",
+          "PORSCHE DESIGN HONOR Magic7 RSR"
+        ],
+        "codename": ""
+      },
+      "region": "C69",
+      "regionLabel": "C69",
+      "vendorCountry": "telcel/mx",
+      "version": "PTP-N19 10.0.0.130(C69E10R1P2)",
+      "sdkVersion": "",
+      "securityPatch": "",
+      "updatedAt": "2026-12-26T17:01:15Z",
+      "packages": [
+        {
+          "role": "base",
+          "versionId": "735935",
+          "versionNumber": "PTP-LGRP2-OVS 10.0.0.130",
+          "fileName": "update_full_base.zip",
+          "size": 7603458658,
+          "sha256": "FEE4D1E774D52311FF0742AB20C261DD30C990AE9F6642A03756763F55616796",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v735935/f1/full/update_full_base.zip"
+        },
+        {
+          "role": "cust",
+          "versionId": "726570",
+          "versionNumber": "PTP-N19-CUST 10.0.0.10(C69)",
+          "fileName": "update_full_cust_PTP-N19_telcel_mx.zip",
+          "size": 727244268,
+          "sha256": "FD30E70B3079C4C8C73242617597BE3259DD289D2D64360B8EAF1CCFE7BD2476",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v726570/f1/full/update_full_cust_PTP-N19_telcel_mx.zip"
+        },
+        {
+          "role": "preload",
+          "versionId": "726572",
+          "versionNumber": "PTP-N19-PRELOAD 10.0.0.2(C69R1)",
+          "fileName": "update_full_preload_PTP-N19_telcel_mx_R1.zip",
+          "size": 43347,
+          "sha256": "16F2F1E13284C5D550A864889269B3C9A07B2A469E5A924D745E25FD1A3D6285",
+          "url": "http://update.hihonorcdn.com/TDS/data/bl/files/v726572/f1/full/update_full_preload_PTP-N19_telcel_mx_R1.zip"
         }
       ]
     },
