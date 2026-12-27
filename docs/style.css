@@ -129,6 +129,7 @@ footer {
 /* A hint helps with the pick, and goes once that is made */
 fieldset p {
   margin-block-start: 0.75rem;
+  text-wrap: pretty;
 }
 
 fieldset:has(:checked) p {
@@ -279,14 +280,18 @@ footer {
     --width: 16.5rem;
   }
 
-  /* Wide enough for the hint, and for a second code where there is one */
+  /* Room for the hint while the pick is open, and afterwards just for the codes */
   #number,
   #variant {
-    --width: 7rem;
+    --width: 12.75rem;
     flex-shrink: 0;
   }
 
-  #number:has(small) {
+  #number:has(:checked) {
+    --width: 7rem;
+  }
+
+  #number:has(small):has(:checked) {
     --width: 9.75rem;
   }
 
