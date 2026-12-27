@@ -1,0 +1,13 @@
+[project]
+name = "honorfw"
+version = "1.0.0"
+description = "Find, download and unpack official HONOR phone firmware"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[project.scripts]
+honorfw = "honorfw.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
