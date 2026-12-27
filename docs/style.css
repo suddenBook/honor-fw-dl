@@ -11,7 +11,8 @@
   --quiet: light-dark(#6b6b6b, #999);
   --line: light-dark(#e3e3e3, #2b2b2b);
   --link: light-dark(#0a55e8, #82adff);
-  --edge: clamp(1.5rem, 5vw, 12rem);
+  --edge: clamp(1.5rem, 4vw, 10rem);
+  --gap: clamp(1rem, 1.6vw, 1.75rem);
 }
 
 * {
@@ -68,7 +69,7 @@ legend,
   white-space: nowrap;
 }
 
-/* The three lists. What is picked stays, the rest recedes. */
+/* The lists. What is picked stays, the rest recedes. */
 main {
   flex: 1;
   margin-block-start: clamp(2rem, 6.5vh, 4.5rem);
@@ -104,6 +105,11 @@ label small {
   font-weight: 400;
 }
 
+label small,
+#number label {
+  white-space: nowrap;
+}
+
 fieldset:has(:checked, label:hover) label:not(:hover, :has(:checked)) {
   color: var(--quiet);
 }
@@ -113,20 +119,19 @@ label:has(:checked) {
 }
 
 /* Small print */
-#hint,
+fieldset p,
 #notice,
 footer {
   color: var(--quiet);
   font-size: 0.875rem;
 }
 
-#hint {
+/* A hint helps with the pick, and goes once that is made */
+fieldset p {
   margin-block-start: 0.75rem;
-  max-inline-size: 16rem;
 }
 
-/* Only useful while a region has to be picked */
-body:not([data-depth="2"]) #hint {
+fieldset:has(:checked) p {
   display: none;
 }
 
@@ -142,7 +147,7 @@ body:not([data-depth="2"]) #hint {
 }
 
 /* Opening view: nothing but the series names */
-[data-depth="0"] label {
+main:not(:has(:checked)) label {
   inline-size: fit-content;
   padding-block: 0.05em;
   font-size: clamp(1.75rem, 5.6vh, 3.75rem);
@@ -155,7 +160,7 @@ body:not([data-depth="2"]) #hint {
 #version {
   margin-block: 0.06em 0.42em;
   margin-inline-start: -0.04em;
-  font-size: clamp(2.75rem, 4.4vw, 3.75rem);
+  font-size: clamp(2.5rem, 4vw, 3.75rem);
   font-weight: 300;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -189,9 +194,11 @@ dt {
   position: relative;
   display: flex;
   align-items: baseline;
+  justify-content: space-between;
   gap: 1rem;
   padding-block: 0.85rem;
   border-block-end: 1px solid var(--line);
+  color: var(--quiet);
 }
 
 #files a {
@@ -210,56 +217,6 @@ dt {
   content: "";
   position: absolute;
   inset: 0;
-}
-
-#files .size {
-  margin-inline-start: auto;
-  color: var(--quiet);
-}
-
-/* Small menus, only present when there is a choice */
-.menu {
-  position: relative;
-  display: inline-block;
-}
-
-.menu select {
-  margin: -0.75rem -0.5rem;
-  padding: 0.75rem 1.6rem 0.75rem 0.5rem;
-  border: 0;
-  appearance: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-  field-sizing: content;
-  cursor: pointer;
-}
-
-.menu option {
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.menu::after,
-label:has(:checked):not(:only-of-type)::after {
-  content: "";
-  inline-size: 0.42rem;
-  block-size: 0.42rem;
-  border: solid var(--quiet);
-  border-width: 0 1.5px 1.5px 0;
-  rotate: 45deg;
-  pointer-events: none;
-}
-
-.menu::after {
-  position: absolute;
-  inset-block-start: 0.42em;
-  inset-inline-end: 0.3rem;
-}
-
-#files .menu {
-  z-index: 1;
-  color: var(--quiet);
 }
 
 #actions {
@@ -287,25 +244,61 @@ footer {
   margin-block-start: clamp(1.5rem, 5vh, 3.5rem);
 }
 
-/* Wide: four columns side by side; long model lists scroll past the rest */
-@media (width >= 68rem) {
-  body:not([data-depth="0"]) main {
-    display: grid;
-    grid-template-columns:
-      minmax(7rem, 8.5rem) minmax(11rem, 17rem) minmax(14rem, 19rem) minmax(20rem, 32rem);
-    column-gap: clamp(1.75rem, 3.4vw, 3.5rem);
-    align-items: start;
+/* Wide: columns side by side with a line between them. Long lists scroll past the rest. When space
+   gets short, the match gives way first, then the names wrap. */
+@media (width >= 76rem) {
+  main:has(:checked) {
+    display: flex;
   }
 
-  #series,
-  #region,
+  fieldset,
   #result {
+    flex: 0 1 calc(var(--width) + 2 * var(--gap));
+    padding-inline: var(--gap);
+    border-inline-start: 1px solid var(--line);
+  }
+
+  fieldset > div,
+  #result > div {
     position: sticky;
     inset-block-start: 2rem;
   }
 
-  label::after {
-    display: none;
+  #series {
+    --width: 6rem;
+    flex-shrink: 0;
+    padding-inline-start: 0;
+    border: 0;
+  }
+
+  #model {
+    --width: 13rem;
+  }
+
+  #region {
+    --width: 16.5rem;
+  }
+
+  /* Wide enough for the hint, and for a second code where there is one */
+  #number,
+  #variant {
+    --width: 7rem;
+    flex-shrink: 0;
+  }
+
+  #number:has(small) {
+    --width: 9.75rem;
+  }
+
+  #variant:has(:checked) {
+    --width: 2.75rem;
+  }
+
+  #result {
+    --width: 30rem;
+    flex-shrink: 9;
+    min-inline-size: calc(18rem + var(--gap));
+    padding-inline-end: 0;
   }
 
   h2 {
@@ -314,14 +307,18 @@ footer {
 }
 
 /* Narrow: lists stack, and a finished list folds down to its pick */
-@media (width < 68rem) {
-  body:not([data-depth="0"]) main {
+@media (width < 76rem) {
+  main:has(:checked) {
     inline-size: 100%;
     max-inline-size: 36rem;
   }
 
+  main:has(:checked) fieldset {
+    border-block-end: 1px solid var(--line);
+  }
+
   label {
-    padding-block: 0.6rem;
+    padding-block: 0.75rem;
     font-size: 1.25rem;
   }
 
@@ -329,14 +326,25 @@ footer {
     display: none;
   }
 
-  label:has(:checked) small {
+  /* An arrow on what can be opened again */
+  label:has(:checked):not(:only-of-type)::after {
+    content: "";
+    align-self: center;
+    flex: none;
+    inline-size: 0.42rem;
+    block-size: 0.42rem;
+    border: solid var(--quiet);
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
+    translate: 0 -0.15rem;
+  }
+
+  label small {
     margin-inline-start: auto;
   }
 
-  label:has(:checked)::after {
-    align-self: center;
-    flex: none;
-    translate: 0 -0.15rem;
+  fieldset p {
+    padding-block-end: 0.75rem;
   }
 
   h2 {

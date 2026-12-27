@@ -12,20 +12,25 @@
   <link rel="stylesheet" href="style.css">
   <script src="app.js" type="module"></script>
 </head>
-<body data-depth="0">
+<body>
   <h1><a href="./" id="home">HONOR firmware</a></h1>
   <main>
-    <fieldset id="series"><legend>Series</legend></fieldset>
-    <fieldset id="model" hidden><legend>Model</legend></fieldset>
-    <fieldset id="region" aria-describedby="hint" hidden>
-      <legend>Region</legend>
-      <p id="hint">Your code is in the build number, under Settings, About phone.</p>
-    </fieldset>
-    <section id="result" aria-labelledby="name" hidden>
+    <fieldset id="series"><legend>Series</legend><div></div></fieldset>
+    <fieldset id="model" hidden><legend>Model</legend><div></div></fieldset>
+    <fieldset id="region" hidden><legend>Region</legend><div>
+      <p>Your code is in the build number, under Settings, About phone.</p>
+    </div></fieldset>
+    <fieldset id="number" hidden><legend>Model number</legend><div>
+      <p>Your model is under Settings, About phone.<span id="twins"> Your build number starts with the small code.</span></p>
+    </div></fieldset>
+    <fieldset id="variant" hidden><legend>Preload</legend><div>
+      <p>Your preload is in the build number, as in <span id="example"></span>.</p>
+    </div></fieldset>
+    <section id="result" aria-labelledby="name" hidden><div>
       <h2 id="name"></h2>
       <p id="version"></p>
       <dl>
-        <dt>Model</dt><dd id="number"></dd>
+        <dt>Model</dt><dd id="label"></dd>
         <dt>Build</dt><dd id="build"></dd>
         <dt>Android</dt><dd id="android"></dd>
         <dt>Security patch</dt><dd id="patch"></dd>
@@ -35,7 +40,7 @@
         <button type="button" id="copy-links">Copy links</button>
         <button type="button" id="copy-hashes">Copy SHA-256</button>
       </p>
-    </section>
+    </div></section>
     <p id="notice" role="status">Loading</p>
     <noscript>This page needs JavaScript to list the phones.</noscript>
   </main>

@@ -1,87 +1,78 @@
-/** Three lists narrow down to one build: series, then model, then region. */
+/** Lists narrow down to one build. Each offers what is left inside the pick before it. */
 
+const LISTS = [
+  { id: "series", items: (all) => all.series, key: (series) => series.name },
+  { id: "model", items: (series) => series.models, key: (model) => model.name },
+  { id: "region", items: (model) => model.regions, key: (region) => region.code, name: (region) => region.name },
+  { id: "number", items: numbersIn, key: (number) => number.model, name: (number) => number.label, optional: true },
+  { id: "variant", items: (number) => number.builds, key: (build) => build.variant, optional: true },
+];
+const levelOf = (input) => LISTS.findIndex((list) => list.id === input.name);
 const CDN = "https://update.hihonorcdn.com/TDS/data/bl/files/";
-const LISTS = ["series", "model", "region"];
+const ROLES = ["Base", "Cust", "Preload"];
 /** The same width at which the stylesheet stacks the lists. */
-const stacked = matchMedia("(width < 68rem)");
+const stacked = matchMedia("(width < 76rem)");
 const $ = (id) => document.getElementById(id);
+const collator = new Intl.Collator("en", { numeric: true });
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9+]+/g, "-").replace(/-$/, "");
-/** A list with a single entry needs no pick. */
-const only = (list) => (list.length === 1 ? list[0] : undefined);
 const byKeyboard = (target) => target.matches(":focus-visible");
 
 let catalog = { series: [], files: {} };
-/** What the page shows now: the picked series, model and region, and the matching build. */
-let shown = {};
+/** One step per list on the way: its entries, and the picked one as long as there is one. */
+let steps = [];
 
-/** Follow an address path as far as it is valid: series/model/region, then firmware model/variant. */
-function resolve([seriesSlug, modelSlug, regionSlug, number, variant]) {
-  const series = catalog.series.find((s) => slug(s.name) === seriesSlug);
-  const models = series?.models ?? [];
-  const model = only(models) ?? models.find((m) => slug(m.name) === modelSlug);
-  const regions = model?.regions ?? [];
-  const region = only(regions) ?? regions.find((r) => slug(r.code) === regionSlug);
-  const builds = region?.builds ?? [];
-  const chosen = builds.filter((b) => slug(b.model) === number);
-  const build = chosen.find((b) => slug(b.variant) === variant) ?? chosen[0] ?? builds[0];
-  return { series, model, region, build };
+/** The model numbers sold in a region, each with its builds. */
+function numbersIn({ builds }) {
+  const inOrder = builds.toSorted((a, b) =>
+    collator.compare(a.label, b.label) || collator.compare(a.model, b.model) || collator.compare(a.variant, b.variant));
+  return [...Map.groupBy(inOrder, (build) => build.model)]
+    .map(([model, group]) => ({ model, label: group[0].label, builds: group }));
 }
 
-function pathOf({ series, model, region, build }) {
-  const path = [series?.name, model?.name, region?.code].filter(Boolean).map(slug);
-  if (build && build !== region.builds[0]) path.push(slug(build.model), slug(build.variant));
-  return path;
+/** Follow an address path as far as it is valid. A list with a single entry needs no pick. */
+function follow(path) {
+  const found = [];
+  let inside = catalog;
+  for (const [level, { items: inIt, key }] of LISTS.entries()) {
+    const items = inIt(inside);
+    const picked = items.length === 1 ? items[0] : items.find((item) => slug(key(item)) === path[level]);
+    found.push({ items, picked });
+    if (!picked) break;
+    inside = picked;
+  }
+  return found;
 }
+
+const picks = () => steps.map((step) => step.picked).filter(Boolean);
+const path = () => picks().map((pick, level) => slug(LISTS[level].key(pick)));
 
 function element(tag, text, properties = {}) {
   return Object.assign(document.createElement(tag), { textContent: text }, properties);
 }
 
-function fillList(list, items, picked) {
-  const signature = items.map((item) => item.value).join();
+/** Different phones may print the same model number. Then the firmware's own number is shown too. */
+const twins = (names) => new Set(names).size < names.length;
+
+/** An optional list shows up only where there is a choice. */
+function fillList({ id, key, name = key, optional }, { items = [], picked } = {}) {
+  const list = $(id);
+  const names = items.map(name);
+  const signature = items.map(key).join();
   if (list.dataset.items !== signature) {
     list.dataset.items = signature;
     list.querySelectorAll("label").forEach((label) => label.remove());
-    list.querySelector("legend").after(...items.map(({ value, name, note }) => {
+    list.querySelector("div").prepend(...items.map((item, index) => {
       const label = element("label", "");
-      label.append(element("input", "", { type: "radio", name: list.id, value }), element("span", name));
-      if (note) label.append(element("small", note));
+      label.append(
+        element("input", "", { type: "radio", name: id, value: slug(key(item)) }),
+        element("span", names[index]),
+      );
+      if (id === "region" || twins(names)) label.append(element("small", key(item)));
       return label;
     }));
   }
-  list.hidden = items.length === 0;
-  for (const input of list.querySelectorAll("input")) input.checked = input.value === picked;
-}
-
-/** Plain text for one option, a small menu for several. */
-function choice(name, label, options, picked, onPick) {
-  if (options.length === 1) return element("span", options[0].text);
-  const select = element("select", "", { name, ariaLabel: label });
-  for (const { value, text } of options) {
-    select.append(element("option", text, { value, selected: value === picked }));
-  }
-  select.addEventListener("change", () => {
-    onPick(select.value);
-    document.getElementsByName(name)[0].focus(); // the menu has been replaced by a new one
-  });
-  const menu = element("span", "", { className: "menu" });
-  menu.append(select);
-  return menu;
-}
-
-/** The numbers printed on the phones, with the firmware's own number where two print the same. */
-function modelOptions(builds) {
-  const models = new Map(builds.map((b) => [b.model, b.label]));
-  const labels = [...models.values()];
-  return [...models].map(([model, label]) => ({
-    value: slug(model),
-    text: labels.indexOf(label) === labels.lastIndexOf(label) ? label : `${label} (${model})`,
-  }));
-}
-
-function variantOptions(builds) {
-  const variants = builds.map((b) => ({ value: slug(b.variant), text: b.variant }));
-  return variants.sort((a, b) => a.text.localeCompare(b.text, "en", { numeric: true }));
+  list.hidden = items.length < (optional ? 2 : 1);
+  for (const [index, input] of list.querySelectorAll("input").entries()) input.checked = items[index] === picked;
 }
 
 function size(bytes) {
@@ -103,50 +94,35 @@ function filesOf(build) {
   });
 }
 
-function fillResult() {
-  const { model, region, build } = shown;
+function fillResult(model, build) {
   $("result").hidden = !build;
   if (!build) return;
-  const place = pathOf(shown).slice(0, 3);
-  const siblings = region.builds.filter((b) => b.model === build.model);
-
-  $("name").textContent = `HONOR ${model.name}`;
   const [number, servicePack] = build.version.replace(")", "").split("(");
+  $("name").textContent = `HONOR ${model.name}`;
   $("version").textContent = number;
   if (servicePack) $("version").append(" ", element("small", servicePack));
-  $("number").replaceChildren(choice(
-    "number", "Model", modelOptions(region.builds), slug(build.model),
-    (picked) => go([...place, picked]),
-  ));
+  $("label").textContent = build.label;
   $("build").textContent = build.build;
   $("android").textContent = build.android;
   $("patch").textContent = month(build.patch);
 
   const files = filesOf(build);
-  $("files").replaceChildren(...["Base", "Cust", "Preload"].map((role, index) => {
+  $("files").replaceChildren(...ROLES.map((role, index) => {
     const row = element("li", "");
-    row.append(element("a", role, { href: files[index].url }));
-    if (role === "Preload" && siblings.length > 1) {
-      row.append(choice(
-        "variant", "Preload variant", variantOptions(siblings), slug(build.variant),
-        (picked) => go([...place, slug(build.model), picked]),
-      ));
-    }
-    row.append(element("span", size(files[index].bytes), { className: "size" }));
+    const file = files[index];
+    // A phone whose preload has not changed since the factory has no file for it
+    row.append(file ? element("a", role, { href: file.url }) : element("span", role));
+    row.append(element("span", file ? size(file.bytes) : "not released", { className: "size" }));
     return row;
   }));
 }
 
 function render() {
-  const { series, model, region, build } = shown;
-  const picks = pathOf(shown);
-  const named = (list = []) => list.map(({ name }) => ({ value: slug(name), name }));
-  const places = (model?.regions ?? []).map((r) => ({ value: slug(r.code), name: r.name, note: r.code }));
-  [named(catalog.series), named(series?.models), places]
-    .forEach((items, level) => fillList($(LISTS[level]), items, picks[level]));
-  fillResult();
-
-  document.body.dataset.depth = [series, model, region].filter(Boolean).length;
+  const [, model, region, , build] = picks();
+  LISTS.forEach((list, level) => fillList(list, steps[level]));
+  $("twins").hidden = !twins((steps[3]?.items ?? []).map((number) => number.label));
+  $("example").textContent = steps[4]?.items[0].build ?? "";
+  fillResult(model, build);
   document.title = [model && `HONOR ${model.name}`, region?.name].filter(Boolean).join(", ") || "HONOR firmware";
   $("status").textContent = build ? `${document.title}: ${build.version}` : "";
 }
@@ -161,19 +137,19 @@ async function move() {
 }
 
 /** Every pick is a step in the browser history, except while the arrow keys walk through a list. */
-async function go(path, walking = false) {
-  const opening = !shown.series;
-  shown = resolve(path);
-  if (opening !== !shown.series && document.startViewTransition) await move();
+async function go(target, walking = false) {
+  const opening = !picks().length;
+  steps = follow(target);
+  if (opening !== !picks().length && document.startViewTransition) await move();
   else render();
   // The address comes last, since changing it can interrupt the movement
-  const address = pathOf(shown).join("/");
+  const address = path().join("/");
   if (address === location.hash.slice(1)) return;
   history[walking ? "replaceState" : "pushState"](null, "", address ? `#${address}` : location.pathname);
 }
 
 function readAddress() {
-  shown = resolve(location.hash.slice(1).toLowerCase().split("/"));
+  steps = follow(location.hash.slice(1).toLowerCase().split("/"));
   render();
   if (!stacked.matches) $("model").querySelector(":checked")?.scrollIntoView({ block: "nearest" });
 }
@@ -194,12 +170,11 @@ async function copy(button, lines) {
 const main = document.querySelector("main");
 
 main.addEventListener("change", ({ target }) => {
-  const level = LISTS.indexOf(target.name);
-  if (level < 0) return;
-  const picks = pathOf(shown);
+  const level = levelOf(target);
+  const before = path();
   // The region stays picked when the next model is sold there too
-  const region = level === 1 ? picks.slice(2, 3) : [];
-  go([...picks.slice(0, level), target.value, ...region], byKeyboard(target) && level in picks);
+  const region = level === 1 ? before.slice(2, 3) : [];
+  go([...before.slice(0, level), target.value, ...region], byKeyboard(target) && level in before);
   if (byKeyboard(target)) return;
   // The list folds, which pulls the page up; continue from the picks
   $(target.name).removeAttribute("data-open");
@@ -208,13 +183,13 @@ main.addEventListener("change", ({ target }) => {
 
 /** A folded list opens when its pick is tapped, or while the keyboard is in it. */
 main.addEventListener("click", ({ target }) => {
-  const picked = target.type === "radio" && target.value === pathOf(shown)[LISTS.indexOf(target.name)];
-  if (picked && !byKeyboard(target)) $(target.name).toggleAttribute("data-open");
+  if (target.type !== "radio" || byKeyboard(target)) return;
+  if (target.value === path()[levelOf(target)]) $(target.name).toggleAttribute("data-open");
 });
 
 document.addEventListener("focusin", ({ target }) => {
   if (!byKeyboard(target)) return;
-  for (const id of LISTS) $(id).toggleAttribute("data-open", $(id).contains(target));
+  for (const { id } of LISTS) $(id).toggleAttribute("data-open", $(id).contains(target));
   target.scrollIntoView({ block: "nearest" });
 });
 
@@ -225,11 +200,11 @@ $("home").addEventListener("click", (event) => {
 });
 
 $("copy-links").addEventListener("click", ({ currentTarget }) => {
-  copy(currentTarget, filesOf(shown.build).map((file) => file.url));
+  copy(currentTarget, filesOf(picks()[4]).map((file) => file.url));
 });
 
 $("copy-hashes").addEventListener("click", ({ currentTarget }) => {
-  copy(currentTarget, filesOf(shown.build).map((file) => `${file.sha256}  ${file.name}`));
+  copy(currentTarget, filesOf(picks()[4]).map((file) => `${file.sha256}  ${file.name}`));
 });
 
 const reply = await fetch("data/catalog.json").catch(() => undefined);
