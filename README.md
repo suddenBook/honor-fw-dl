@@ -2,7 +2,7 @@
 
 Official full firmware for HONOR phones and tablets: **https://suddenbook.github.io/honor-fw-dl/**
 
-Pick a series, a model and a region to get the newest build. It has three files that belong together: base is the system, cust the part for your region, preload the preinstalled apps.
+Pick your phone and its region to get the newest build. It has three files that belong together: base is the system, cust the part for your region, preload the preinstalled apps. A new phone may have no preload yet, because HONOR releases one only when it changes.
 
 ## Command line
 
@@ -24,4 +24,4 @@ It uses the secrets `HONOR_DEVICE_CERTIFICATE`, `HONOR_KEY_ATTESTATION` and `HON
 
 Phones from before the split from Huawei, such as the Honor 20, 30, V30, 9X and View20, are not on HONOR's servers.
 
-Unofficial and not connected to HONOR. Package history up to id 920693 comes from [rabits/honor-tools](https://github.com/rabits/honor-tools) (MIT).
+Unofficial and not connected to HONOR. The code is under the [MIT license](LICENSE). Package history up to id 920693 comes from [rabits/honor-tools](https://github.com/rabits/honor-tools) (MIT).

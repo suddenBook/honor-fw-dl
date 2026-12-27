@@ -3,6 +3,8 @@ name = "honorfw"
 version = "1.0.0"
 description = "Find, download and unpack official HONOR phone firmware"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 
 [project.scripts]
