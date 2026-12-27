@@ -1,470 +1,243 @@
-/**
- * Honor Full Firmware Index — zero-dependency static browser for complete 3-package bundles.
- * Safe DOM rendering (textContent only), accessible sorting, URL filter sync, and dark mode toggle.
- */
+/** Three lists narrow down to one build: series, then model, then region. */
 
-const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+const CDN = "https://update.hihonorcdn.com/TDS/data/bl/files/";
+const LISTS = ["series", "model", "region"];
+/** The same width at which the stylesheet stacks the lists. */
+const stacked = matchMedia("(width < 68rem)");
+const $ = (id) => document.getElementById(id);
+const slug = (name) => name.toLowerCase().replace(/[^a-z0-9+]+/g, "-").replace(/-$/, "");
+/** A list with a single entry needs no pick. */
+const only = (list) => (list.length === 1 ? list[0] : undefined);
+const byKeyboard = (target) => target.matches(":focus-visible");
 
-const REGION_LABELS = {
-  C00: "China",
-  C02: "Europe (Vodafone)",
-  C10: "Russia",
-  C21: "Telefonica / O2",
-  C40: "Czech Republic (Telefonica / O2)",
-  C55: "Italy (TIM)",
-  C86: "Spain (Yoigo)",
-  C112: "Latin America",
-  C121: "Türkiye",
-  C123: "Switzerland",
-  C150: "Telekom",
-  C151: "India",
-  C170: "Global (CIS)",
-  C185: "Middle East / Africa",
-  C209: "Asia (Pacific)",
-  C249: "Serbia (Telekom)",
-  C430: "Europe",
-  C431: "Europe",
-  C432: "Europe",
-  C433: "Global",
-  C470: "Asia (Pacific)",
-  C601: "Latin America",
-  C605: "Colombia / Latin America",
-  C636: "Asia (Pacific)",
-  C637: "Spain",
-  C675: "India",
-  C900: "Global (Free International)",
-  C901: "Global (Consolidated)",
-};
+let catalog = { series: [], files: {} };
+/** What the page shows now: the picked series, model and region, and the matching build. */
+let shown = {};
 
-function regionName(code) {
-  const c = String(code || "").toUpperCase().trim();
-  return REGION_LABELS[c] || "";
+/** Follow an address path as far as it is valid: series/model/region, then firmware model/variant. */
+function resolve([seriesSlug, modelSlug, regionSlug, number, variant]) {
+  const series = catalog.series.find((s) => slug(s.name) === seriesSlug);
+  const models = series?.models ?? [];
+  const model = only(models) ?? models.find((m) => slug(m.name) === modelSlug);
+  const regions = model?.regions ?? [];
+  const region = only(regions) ?? regions.find((r) => slug(r.code) === regionSlug);
+  const builds = region?.builds ?? [];
+  const chosen = builds.filter((b) => slug(b.model) === number);
+  const build = chosen.find((b) => slug(b.variant) === variant) ?? chosen[0] ?? builds[0];
+  return { series, model, region, build };
 }
 
-function regionDisplay(code) {
-  const c = String(code || "").toUpperCase().trim();
-  if (!c) return "-";
-  const name = REGION_LABELS[c];
-  return name ? `${name} (${c})` : c;
+function pathOf({ series, model, region, build }) {
+  const path = [series?.name, model?.name, region?.code].filter(Boolean).map(slug);
+  if (build && build !== region.builds[0]) path.push(slug(build.model), slug(build.variant));
+  return path;
 }
 
-const els = {
-  metaUpdated: document.getElementById("meta-updated"),
-  themeToggle: document.getElementById("theme-toggle"),
-  searchInput: document.getElementById("search-input"),
-  filterRegion: document.getElementById("filter-region"),
-  resetBtn: document.getElementById("reset-filters"),
-  resultCount: document.getElementById("result-count"),
-  errorBanner: document.getElementById("error-banner"),
-  table: document.getElementById("firmware-table"),
-  tbody: document.getElementById("firmware-tbody"),
-  empty: document.getElementById("firmware-empty"),
-  srStatus: document.getElementById("sr-status"),
-  toast: document.getElementById("toast"),
-};
+function element(tag, text, properties = {}) {
+  return Object.assign(document.createElement(tag), { textContent: text }, properties);
+}
 
-let bundles = [];
-let toastTimer = null;
-
-// ---------------------------------------------------------------------------
-// Theme Toggle (two-state: system default <-> opposite literal override)
-// ---------------------------------------------------------------------------
-
-function initThemeToggle() {
-  const meta = document.querySelector('meta[name="color-scheme"]');
-  const osDark = window.matchMedia("(prefers-color-scheme: dark)");
-
-  function getStored() {
-    try {
-      const v = localStorage.getItem("color-scheme");
-      return v === "light" || v === "dark" ? v : null;
-    } catch {
-      return null;
-    }
+function fillList(list, items, picked) {
+  const signature = items.map((item) => item.value).join();
+  if (list.dataset.items !== signature) {
+    list.dataset.items = signature;
+    list.querySelectorAll("label").forEach((label) => label.remove());
+    list.querySelector("legend").after(...items.map(({ value, name, note }) => {
+      const label = element("label", "");
+      label.append(element("input", "", { type: "radio", name: list.id, value }), element("span", name));
+      if (note) label.append(element("small", note));
+      return label;
+    }));
   }
+  list.hidden = items.length === 0;
+  for (const input of list.querySelectorAll("input")) input.checked = input.value === picked;
+}
 
-  function applyScheme(stored) {
-    meta.content = stored ?? "light dark";
+/** Plain text for one option, a small menu for several. */
+function choice(name, label, options, picked, onPick) {
+  if (options.length === 1) return element("span", options[0].text);
+  const select = element("select", "", { name, ariaLabel: label });
+  for (const { value, text } of options) {
+    select.append(element("option", text, { value, selected: value === picked }));
   }
-
-  els.themeToggle.addEventListener("click", () => {
-    const stored = getStored();
-    const system = osDark.matches ? "dark" : "light";
-    const rendered = stored ?? system;
-    const target = rendered === "dark" ? "light" : "dark";
-
-    try {
-      if (target === system) {
-        localStorage.removeItem("color-scheme");
-        applyScheme(null);
-      } else {
-        localStorage.setItem("color-scheme", target);
-        applyScheme(target);
-      }
-    } catch {
-      applyScheme(target);
-    }
-    announce(`Switched to ${target} theme`);
+  select.addEventListener("change", () => {
+    onPick(select.value);
+    document.getElementsByName(name)[0].focus(); // the menu has been replaced by a new one
   });
+  const menu = element("span", "", { className: "menu" });
+  menu.append(select);
+  return menu;
+}
 
-  window.addEventListener("storage", (event) => {
-    if (event.key === "color-scheme") {
-      applyScheme(getStored());
-    }
+/** The numbers printed on the phones, with the firmware's own number where two print the same. */
+function modelOptions(builds) {
+  const models = new Map(builds.map((b) => [b.model, b.label]));
+  const labels = [...models.values()];
+  return [...models].map(([model, label]) => ({
+    value: slug(model),
+    text: labels.indexOf(label) === labels.lastIndexOf(label) ? label : `${label} (${model})`,
+  }));
+}
+
+function variantOptions(builds) {
+  const variants = builds.map((b) => ({ value: slug(b.variant), text: b.variant }));
+  return variants.sort((a, b) => a.text.localeCompare(b.text, "en", { numeric: true }));
+}
+
+function size(bytes) {
+  const [unit, divisor] = bytes >= 1e9 ? ["gigabyte", 1e9] : bytes >= 1e6 ? ["megabyte", 1e6] : ["kilobyte", 1e3];
+  const digits = unit === "gigabyte" ? 1 : 0;
+  return new Intl.NumberFormat("en", { style: "unit", unit, maximumFractionDigits: digits })
+    .format(bytes / divisor);
+}
+
+function month(date) {
+  return new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: "UTC" })
+    .format(new Date(date));
+}
+
+function filesOf(build) {
+  return build.files.map((id) => {
+    const [name, bytes, sha256] = catalog.files[id];
+    return { url: `${CDN}v${id}/f1/full/${name}`, name, bytes, sha256 };
   });
 }
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
+function fillResult() {
+  const { model, region, build } = shown;
+  $("result").hidden = !build;
+  if (!build) return;
+  const place = pathOf(shown).slice(0, 3);
+  const siblings = region.builds.filter((b) => b.model === build.model);
 
-function humanSize(bytes) {
-  if (!bytes || bytes <= 0) return "-";
-  let val = Number(bytes);
-  const units = ["B", "KiB", "MiB", "GiB", "TiB"];
-  for (const unit of units) {
-    if (val < 1024 || unit === "TiB") {
-      return unit === "B" ? `${Math.round(val)} B` : `${val.toFixed(2)} ${unit}`;
+  $("name").textContent = `HONOR ${model.name}`;
+  const [number, servicePack] = build.version.replace(")", "").split("(");
+  $("version").textContent = number;
+  if (servicePack) $("version").append(" ", element("small", servicePack));
+  $("number").replaceChildren(choice(
+    "number", "Model", modelOptions(region.builds), slug(build.model),
+    (picked) => go([...place, picked]),
+  ));
+  $("build").textContent = build.build;
+  $("android").textContent = build.android;
+  $("patch").textContent = month(build.patch);
+
+  const files = filesOf(build);
+  $("files").replaceChildren(...["Base", "Cust", "Preload"].map((role, index) => {
+    const row = element("li", "");
+    row.append(element("a", role, { href: files[index].url }));
+    if (role === "Preload" && siblings.length > 1) {
+      row.append(choice(
+        "variant", "Preload variant", variantOptions(siblings), slug(build.variant),
+        (picked) => go([...place, slug(build.model), picked]),
+      ));
     }
-    val /= 1024;
-  }
-  return `${bytes} B`;
+    row.append(element("span", size(files[index].bytes), { className: "size" }));
+    return row;
+  }));
 }
 
-function el(tag, attrs = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k === "class") node.className = v;
-    else if (k === "text") node.textContent = v;
-    else node.setAttribute(k, String(v));
-  }
-  for (const child of children) {
-    if (child === null || child === undefined) continue;
-    node.append(typeof child === "string" ? document.createTextNode(child) : child);
-  }
-  return node;
+function render() {
+  const { series, model, region, build } = shown;
+  const picks = pathOf(shown);
+  const named = (list = []) => list.map(({ name }) => ({ value: slug(name), name }));
+  const places = (model?.regions ?? []).map((r) => ({ value: slug(r.code), name: r.name, note: r.code }));
+  [named(catalog.series), named(series?.models), places]
+    .forEach((items, level) => fillList($(LISTS[level]), items, picks[level]));
+  fillResult();
+
+  document.body.dataset.depth = [series, model, region].filter(Boolean).length;
+  document.title = [model && `HONOR ${model.name}`, region?.name].filter(Boolean).join(", ") || "HONOR firmware";
+  $("status").textContent = build ? `${document.title}: ${build.version}` : "";
 }
 
-function announce(message) {
-  els.srStatus.textContent = "";
-  requestAnimationFrame(() => {
-    els.srStatus.textContent = message;
-  });
+/** The series names travel between the opening view and their column. */
+async function move() {
+  const names = [...$("series").querySelectorAll("span")];
+  names.forEach((name, index) => { name.style.viewTransitionName = `series-${index}`; });
+  const transition = document.startViewTransition(render);
+  transition.finished.finally(() => names.forEach((name) => { name.style.viewTransitionName = ""; }));
+  await transition.ready.catch(() => {});
 }
 
-function showToast(message) {
-  els.toast.textContent = message;
-  els.toast.classList.add("visible");
-  announce(message);
-  if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => els.toast.classList.remove("visible"), 2000);
+/** Every pick is a step in the browser history, except while the arrow keys walk through a list. */
+async function go(path, walking = false) {
+  const opening = !shown.series;
+  shown = resolve(path);
+  if (opening !== !shown.series && document.startViewTransition) await move();
+  else render();
+  // The address comes last, since changing it can interrupt the movement
+  const address = pathOf(shown).join("/");
+  if (address === location.hash.slice(1)) return;
+  history[walking ? "replaceState" : "pushState"](null, "", address ? `#${address}` : location.pathname);
 }
 
-async function copyText(text, label) {
+function readAddress() {
+  shown = resolve(location.hash.slice(1).toLowerCase().split("/"));
+  render();
+  if (!stacked.matches) $("model").querySelector(":checked")?.scrollIntoView({ block: "nearest" });
+}
+
+async function copy(button, lines) {
+  const label = (button.dataset.label ??= button.textContent);
+  button.style.minInlineSize = `${button.offsetWidth}px`;
   try {
-    await navigator.clipboard.writeText(text);
-    showToast(`Copied ${label}`);
+    await navigator.clipboard.writeText(lines.join("\n"));
+    button.textContent = "Copied";
   } catch {
-    showToast("Copy failed — select manually");
+    button.textContent = "Not copied";
   }
+  $("status").textContent = button.textContent;
+  setTimeout(() => { button.textContent = label; }, 2000);
 }
 
-function isCompleteTrio(bundle) {
-  const roles = new Set(
-    (bundle.packages || [])
-      .filter((p) => p.url && String(p.fileName || "").endsWith(".zip"))
-      .map((p) => p.role)
-  );
-  return roles.has("base") && roles.has("cust") && roles.has("preload");
-}
+const main = document.querySelector("main");
 
-function searchHaystack(b) {
-  const pkgs = (b.packages || [])
-    .map((p) => `${p.fileName || ""} ${p.role || ""} ${p.versionNumber || ""}`)
-    .join(" ");
-  return [
-    b.model,
-    b.prefix,
-    b.region,
-    b.regionLabel || regionDisplay(b.region),
-    b.version,
-    b.securityPatch,
-    ...(b.names?.en || []),
-    ...(b.names?.cn || []),
-    b.names?.codename || "",
-    pkgs,
-  ]
-    .join(" ")
-    .toLowerCase();
-}
-
-// ---------------------------------------------------------------------------
-// Row Builder (DOM-only, zero innerHTML)
-// ---------------------------------------------------------------------------
-
-function buildBundleRow(b) {
-  const tr = el("tr", {
-    "data-search": searchHaystack(b),
-    "data-region": b.region || "",
-  });
-
-  // Col 1: Device (row header)
-  const enNames = (b.names?.en || []).slice(0, 2);
-  const cnNames = (b.names?.cn || []).slice(0, 2);
-  const sortDevice = enNames[0] || cnNames[0] || b.model || "";
-  const th = el("th", { scope: "row", "data-value": sortDevice });
-
-  if (enNames.length) {
-    th.append(el("div", { class: "device-primary", text: enNames.join(" / ") }));
-    if (cnNames.length) {
-      th.append(el("div", { class: "device-secondary", lang: "zh-Hans", text: cnNames.join(" / ") }));
-    }
-  } else if (cnNames.length) {
-    th.append(el("div", { class: "device-primary", lang: "zh-Hans", text: cnNames.join(" / ") }));
-  } else {
-    th.append(el("div", { class: "device-primary", text: b.model || "-" }));
-  }
-  tr.append(th);
-
-  // Col 2: Model
-  const tdModel = el("td", { "data-value": b.model || "" });
-  tdModel.append(el("span", { class: "model-code", text: b.model || "-" }));
-  tr.append(tdModel);
-
-  // Col 3: Region (human-readable text + code)
-  const regCode = (b.region || "").toUpperCase();
-  const regName = regionName(regCode);
-  const regSort = regName ? `${regName} ${regCode}` : regCode;
-  const tdReg = el("td", { "data-value": regSort });
-  if (regName) {
-    tdReg.append(el("div", { class: "region-name", text: regName }));
-    tdReg.append(el("div", { class: "region-code" }, el("span", { class: "badge badge-region", text: regCode })));
-  } else {
-    tdReg.append(el("span", { class: "badge badge-region", text: regCode || "-" }));
-  }
-  tr.append(tdReg);
-
-  // Col 4: Version
-  const tdVer = el("td", { "data-value": b.version || "" });
-  tdVer.append(el("div", { class: "mono version-str", text: b.version || "-" }));
-  if (b.securityPatch || b.sdkVersion) {
-    const metaParts = [b.sdkVersion ? `API ${b.sdkVersion}` : "", b.securityPatch || ""].filter(Boolean);
-    tdVer.append(el("div", { class: "sub-meta mono", text: metaParts.join(" / ") }));
-  }
-  tr.append(tdVer);
-
-  // Col 5: Download Files (3-package trio: base + cust + preload)
-  const tdPkgs = el("td");
-  const pkgList = el("div", { class: "pkg-list" });
-
-  for (const pkg of b.packages || []) {
-    const item = el("div", { class: "pkg-item" });
-    item.append(el("span", { class: "badge", text: pkg.role || "pkg" }));
-    item.append(
-      el("a", {
-        class: "pkg-link",
-        href: pkg.url,
-        target: "_blank",
-        rel: "noopener noreferrer",
-        "aria-label": `${pkg.fileName} (${b.model} ${b.region})`,
-        text: pkg.fileName,
-      })
-    );
-    if (pkg.size) {
-      item.append(el("span", { class: "pkg-size", text: humanSize(pkg.size) }));
-    }
-    if (pkg.sha256) {
-      const btn = el("button", {
-        type: "button",
-        class: "copy-btn",
-        "aria-label": `Copy SHA-256 for ${pkg.fileName} (${b.model} ${b.region})`,
-        text: "Copy SHA-256",
-      });
-      btn.addEventListener("click", () => copyText(pkg.sha256, `${pkg.fileName} SHA-256`));
-      item.append(btn);
-    }
-    pkgList.append(item);
-  }
-  tdPkgs.append(pkgList);
-  tr.append(tdPkgs);
-
-  return tr;
-}
-
-// ---------------------------------------------------------------------------
-// Sortable Table (Invoker Commands + feature-detected click fallback)
-// ---------------------------------------------------------------------------
-
-function wireSortableTable(table) {
-  function sortBy(button) {
-    const th = button.closest("th");
-    const tbody = table.tBodies[0];
-    if (!th || !tbody) return;
-
-    const direction = th.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
-    for (const header of table.tHead.rows[0].cells) {
-      header.removeAttribute("aria-sort");
-    }
-    th.setAttribute("aria-sort", direction);
-
-    const colIdx = th.cellIndex;
-    const colType = th.dataset.type || "text";
-    const factor = direction === "ascending" ? 1 : -1;
-
-    const rows = [...tbody.rows];
-    const keyed = rows.map((row) => {
-      const cell = row.cells[colIdx];
-      const raw = cell?.dataset.value ?? cell?.textContent.trim() ?? "";
-      return { row, key: colType === "number" ? Number(raw) || 0 : raw };
-    });
-
-    keyed.sort((a, b) =>
-      factor * (colType === "number" ? a.key - b.key : collator.compare(a.key, b.key))
-    );
-
-    const canMoveBefore = typeof tbody.moveBefore === "function";
-    for (const { row } of keyed) {
-      if (canMoveBefore) {
-        tbody.moveBefore(row, null);
-      } else {
-        tbody.appendChild(row);
-      }
-    }
-
-    const visibleCount = rows.filter((r) => !r.hidden).length;
-    announce(`Sorted by ${button.textContent.trim()}, ${direction}, ${visibleCount} rows`);
-  }
-
-  table.addEventListener("command", (event) => {
-    if (event.command === "--sort" && event.source) {
-      sortBy(event.source);
-    }
-  });
-
-  // Fallback only for browsers without Invoker Commands API
-  if (!("commandForElement" in HTMLButtonElement.prototype)) {
-    for (const button of table.tHead.querySelectorAll('button[command="--sort"]')) {
-      button.addEventListener("click", () => sortBy(button));
-    }
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Filtering & URL Sync
-// ---------------------------------------------------------------------------
-
-function populateRegionFilter() {
-  const regions = new Set();
-  for (const b of bundles) {
-    if (b.region) regions.add(b.region);
-  }
-  const sorted = [...regions].sort((a, b) => collator.compare(regionDisplay(a), regionDisplay(b)));
-  for (const r of sorted) {
-    els.filterRegion.append(el("option", { value: r, text: regionDisplay(r) }));
-  }
-}
-
-function applyFilters() {
-  const q = els.searchInput.value.trim().toLowerCase();
-  const terms = q ? q.split(/\s+/).filter(Boolean) : [];
-  const region = els.filterRegion.value;
-
-  els.resetBtn.hidden = !q && !region;
-
-  const wrapper = els.tbody.closest(".table-wrapper");
-  let shown = 0;
-  const total = els.tbody.rows.length;
-
-  for (const row of els.tbody.rows) {
-    const hay = row.dataset.search || "";
-    const rowReg = row.dataset.region || "";
-
-    const matchQuery = terms.every((t) => hay.includes(t));
-    const matchRegion = !region || rowReg === region;
-
-    const visible = matchQuery && matchRegion;
-    row.hidden = !visible;
-    if (visible) shown += 1;
-  }
-
-  wrapper.hidden = shown === 0;
-  els.empty.hidden = shown > 0;
-  els.resultCount.textContent = `Showing ${shown} of ${total}`;
-}
-
-function syncUrl() {
-  const params = new URLSearchParams();
-  if (els.searchInput.value.trim()) params.set("q", els.searchInput.value.trim());
-  if (els.filterRegion.value) params.set("region", els.filterRegion.value);
-  const qs = params.toString();
-  const target = qs ? `${location.pathname}?${qs}` : location.pathname;
-  history.replaceState(null, "", target);
-}
-
-function restoreFromUrl() {
-  const params = new URLSearchParams(location.search);
-  if (params.get("q")) els.searchInput.value = params.get("q");
-  if (params.get("region")) els.filterRegion.value = params.get("region");
-  applyFilters();
-}
-
-// ---------------------------------------------------------------------------
-// Bootstrap
-// ---------------------------------------------------------------------------
-
-async function loadCatalog() {
-  let data;
-  try {
-    const resp = await fetch("./data/catalog.json", { cache: "no-cache" });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    data = await resp.json();
-  } catch (err) {
-    els.errorBanner.textContent = `Could not load ./data/catalog.json (${err.message}).`;
-    els.errorBanner.hidden = false;
-    els.metaUpdated.textContent = "Unavailable";
-    return;
-  }
-
-  const gen = data.generatedAt ? data.generatedAt.replace("T", " ").replace("Z", " UTC") : "unknown";
-  els.metaUpdated.textContent = `Updated ${gen}`;
-
-  // Defense-in-depth: only render complete 3-package bundles
-  bundles = (data.bundles || []).filter(isCompleteTrio);
-
-  const frag = document.createDocumentFragment();
-  for (const b of bundles) {
-    frag.append(buildBundleRow(b));
-  }
-  els.tbody.append(frag);
-
-  populateRegionFilter();
-  restoreFromUrl();
-}
-
-initThemeToggle();
-wireSortableTable(els.table);
-
-let searchDebounce = null;
-els.searchInput.addEventListener("input", () => {
-  clearTimeout(searchDebounce);
-  searchDebounce = setTimeout(() => {
-    applyFilters();
-    syncUrl();
-  }, 120);
+main.addEventListener("change", ({ target }) => {
+  const level = LISTS.indexOf(target.name);
+  if (level < 0) return;
+  const picks = pathOf(shown);
+  // The region stays picked when the next model is sold there too
+  const region = level === 1 ? picks.slice(2, 3) : [];
+  go([...picks.slice(0, level), target.value, ...region], byKeyboard(target) && level in picks);
+  if (byKeyboard(target)) return;
+  // The list folds, which pulls the page up; continue from the picks
+  $(target.name).removeAttribute("data-open");
+  if (stacked.matches) scrollTo(0, 0);
 });
 
-els.filterRegion.addEventListener("change", () => {
-  applyFilters();
-  syncUrl();
+/** A folded list opens when its pick is tapped, or while the keyboard is in it. */
+main.addEventListener("click", ({ target }) => {
+  const picked = target.type === "radio" && target.value === pathOf(shown)[LISTS.indexOf(target.name)];
+  if (picked && !byKeyboard(target)) $(target.name).toggleAttribute("data-open");
 });
 
-els.resetBtn.addEventListener("click", () => {
-  els.searchInput.value = "";
-  els.filterRegion.value = "";
-  applyFilters();
-  syncUrl();
-  els.searchInput.focus();
+document.addEventListener("focusin", ({ target }) => {
+  if (!byKeyboard(target)) return;
+  for (const id of LISTS) $(id).toggleAttribute("data-open", $(id).contains(target));
+  target.scrollIntoView({ block: "nearest" });
 });
 
-loadCatalog();
+$("home").addEventListener("click", (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  go([]);
+});
+
+$("copy-links").addEventListener("click", ({ currentTarget }) => {
+  copy(currentTarget, filesOf(shown.build).map((file) => file.url));
+});
+
+$("copy-hashes").addEventListener("click", ({ currentTarget }) => {
+  copy(currentTarget, filesOf(shown.build).map((file) => `${file.sha256}  ${file.name}`));
+});
+
+const reply = await fetch("data/catalog.json").catch(() => undefined);
+if (reply?.ok) {
+  catalog = await reply.json();
+  $("notice").hidden = true;
+  readAddress();
+  addEventListener("popstate", readAddress);
+} else {
+  $("notice").textContent = "The list did not load. Check your connection and reload the page.";
+}

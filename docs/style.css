@@ -1,0 +1,378 @@
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("hanken-grotesk.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --paper: light-dark(#fff, #000);
+  --ink: light-dark(#000, #fff);
+  --quiet: light-dark(#6b6b6b, #999);
+  --line: light-dark(#e3e3e3, #2b2b2b);
+  --link: light-dark(#0a55e8, #82adff);
+  --edge: clamp(1.5rem, 5vw, 12rem);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+  padding: clamp(1.5rem, 3.5vw, 3.5rem) var(--edge) 1.75rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.125rem/1.35 "Hanken Grotesk", system-ui, sans-serif;
+  font-size-adjust: from-font;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+h1,
+h2 {
+  font-size: inherit;
+  font-weight: 600;
+}
+
+a {
+  color: inherit;
+}
+
+h1 a {
+  text-decoration: none;
+}
+
+:focus-visible,
+label:has(:focus-visible) span {
+  outline: 2px solid var(--link);
+  outline-offset: 0.25rem;
+  border-radius: 0.1rem;
+}
+
+/* Read by screen readers only */
+legend,
+#status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The three lists. What is picked stays, the rest recedes. */
+main {
+  flex: 1;
+  margin-block-start: clamp(2rem, 6.5vh, 4.5rem);
+}
+
+fieldset {
+  padding: 0;
+  border: 0;
+}
+
+label {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.36rem;
+}
+
+/* The invisible radio button covers its label, so touch and assistive tools hit the real control */
+label input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+label small {
+  color: var(--quiet);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+fieldset:has(:checked, label:hover) label:not(:hover, :has(:checked)) {
+  color: var(--quiet);
+}
+
+label:has(:checked) {
+  font-weight: 600;
+}
+
+/* Small print */
+#hint,
+#notice,
+footer {
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
+#hint {
+  margin-block-start: 0.75rem;
+  max-inline-size: 16rem;
+}
+
+/* Only useful while a region has to be picked */
+body:not([data-depth="2"]) #hint {
+  display: none;
+}
+
+/* Appears only when the list takes longer than a second */
+#notice {
+  animation: wait 1s step-end;
+}
+
+@keyframes wait {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* Opening view: nothing but the series names */
+[data-depth="0"] label {
+  inline-size: fit-content;
+  padding-block: 0.05em;
+  font-size: clamp(1.75rem, 5.6vh, 3.75rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+/* The match */
+#version {
+  margin-block: 0.06em 0.42em;
+  margin-inline-start: -0.04em;
+  font-size: clamp(2.75rem, 4.4vw, 3.75rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+#version small {
+  font-size: 0.4em;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1.5rem;
+  font-size: 1rem;
+}
+
+dt {
+  color: var(--quiet);
+}
+
+#files {
+  margin-block: 1.9rem 1.1rem;
+  padding: 0;
+  border-block-start: 1px solid var(--line);
+  list-style: none;
+}
+
+#files li {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: 0.85rem;
+  border-block-end: 1px solid var(--line);
+}
+
+#files a {
+  color: var(--link);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+#files li:hover a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The whole row downloads the file */
+#files a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+#files .size {
+  margin-inline-start: auto;
+  color: var(--quiet);
+}
+
+/* Small menus, only present when there is a choice */
+.menu {
+  position: relative;
+  display: inline-block;
+}
+
+.menu select {
+  margin: -0.75rem -0.5rem;
+  padding: 0.75rem 1.6rem 0.75rem 0.5rem;
+  border: 0;
+  appearance: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  field-sizing: content;
+  cursor: pointer;
+}
+
+.menu option {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.menu::after,
+label:has(:checked):not(:only-of-type)::after {
+  content: "";
+  inline-size: 0.42rem;
+  block-size: 0.42rem;
+  border: solid var(--quiet);
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+  pointer-events: none;
+}
+
+.menu::after {
+  position: absolute;
+  inset-block-start: 0.42em;
+  inset-inline-end: 0.3rem;
+}
+
+#files .menu {
+  z-index: 1;
+  color: var(--quiet);
+}
+
+#actions {
+  display: flex;
+  gap: 1.5rem;
+  font-size: 1rem;
+}
+
+button {
+  margin: -0.35rem;
+  padding: 0.35rem;
+  border: 0;
+  background: none;
+  color: var(--quiet);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+button:hover {
+  color: var(--ink);
+}
+
+footer {
+  margin-block-start: clamp(1.5rem, 5vh, 3.5rem);
+}
+
+/* Wide: four columns side by side; long model lists scroll past the rest */
+@media (width >= 68rem) {
+  body:not([data-depth="0"]) main {
+    display: grid;
+    grid-template-columns:
+      minmax(7rem, 8.5rem) minmax(11rem, 17rem) minmax(14rem, 19rem) minmax(20rem, 32rem);
+    column-gap: clamp(1.75rem, 3.4vw, 3.5rem);
+    align-items: start;
+  }
+
+  #series,
+  #region,
+  #result {
+    position: sticky;
+    inset-block-start: 2rem;
+  }
+
+  label::after {
+    display: none;
+  }
+
+  h2 {
+    padding-block: 0.36rem;
+  }
+}
+
+/* Narrow: lists stack, and a finished list folds down to its pick */
+@media (width < 68rem) {
+  body:not([data-depth="0"]) main {
+    inline-size: 100%;
+    max-inline-size: 36rem;
+  }
+
+  label {
+    padding-block: 0.6rem;
+    font-size: 1.25rem;
+  }
+
+  fieldset:has(:checked):not([data-open]) label:not(:has(:checked)) {
+    display: none;
+  }
+
+  label:has(:checked) small {
+    margin-inline-start: auto;
+  }
+
+  label:has(:checked)::after {
+    align-self: center;
+    flex: none;
+    translate: 0 -0.15rem;
+  }
+
+  h2 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  #result {
+    margin-block-start: 2rem;
+  }
+
+  #version {
+    font-size: clamp(2.5rem, 14vw, 3.5rem);
+  }
+
+  #files li {
+    padding-block: 1rem;
+  }
+}
+
+@media (forced-colors: active) {
+  label:has(:checked) {
+    text-decoration: underline;
+  }
+}
+
+/* One movement: the series names shrink into their column */
+::view-transition-group(*) {
+  animation-duration: 0.35s;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
