@@ -3,6 +3,9 @@
 The update server answers only for base, cust and preload versions that were released together, and
 it never says which ones were. The order of upload gives them away: a release starts with its base,
 its custs and preloads follow, and a part that is not uploaded again is still the one from before.
+
+The server often repeats an old build instead of leading on to a newer one that it has. So the
+newest releases that were uploaded after the build it leads to are tried as well.
 """
 
 import hashlib
@@ -18,6 +21,7 @@ from honorfw.http import GaveUp, Unanswered
 from honorfw.index import Index, Upload
 from honorfw.versions import (
     DEMO,
+    RETAIL,
     Base,
     Cust,
     Preload,
@@ -27,7 +31,7 @@ from honorfw.versions import (
 )
 
 FACTORY = "factory"  # stands for the variant of a phone until the server has confirmed one
-GUESSES = 12  # the most a lane gets in one run
+GUESSES = 12  # the most a lane gets in one run, and as many for releases after its newest build
 FACTORY_GUESSES = 36  # a dozen names for the preload, each with three releases
 SIDE_BY_SIDE = 60  # a part uploaded this soon after a base still goes with it
 _SHARED = {"C901": {"C94", "C185", "C605", "C636"}, "C903": {"C186", "C363"}}  # one cust for all
@@ -114,24 +118,40 @@ def lanes(index: Index, records: Mapping[Lane, Record]) -> list[Lane]:
 def refresh_all(
     server: UpdateServer, index: Index, records: dict[Lane, Record], wanted: Iterable[Lane]
 ) -> dict[Lane, str]:
-    """Bring the wanted lanes up to date. Returns those that found nothing because the server gave
-    no proper answer, with what went wrong. If the connection or the credentials fail for good,
-    that is raised, and the records hold everything up to there.
+    """Bring the wanted lanes up to date. Returns those that may have missed a build because the
+    server gave no proper answer, with what went wrong. If the connection or the credentials fail
+    for good, that is raised, and the records hold everything up to there.
 
     The variants of a phone share base and cust, so what one of them has found helps the others.
+    Some have moved on to the same variant, so that they would ask the same questions.
     """
     silent = {}
     for _, variants in groupby(sorted(wanted), key=lambda lane: replace(lane, variant="")):
         solved: set[tuple[str, str]] = set()
+        once = _AskedOnce(server)
         for lane in sorted(variants, key=lambda lane: records.get(lane, Record()).state is None):
             known = records.get(lane, Record())
-            record, silence = _advance(server, lane, known, index, solved=solved)
+            record, silence = _advance(once, lane, known, index, solved=solved)
             records.pop(replace(lane, variant=FACTORY), None)
             records[_confirmed(lane, record)] = record
             if silence:
                 silent[lane] = str(silence)
             solved |= {(s.base, s.cust) for s in (record.previous, record.state) if s}
     return silent
+
+
+class _AskedOnce:
+    """Puts every question to the server once and remembers the answer."""
+
+    def __init__(self, server: UpdateServer) -> None:
+        self._server = server
+        self._answers: dict[tuple[str, str, State], Offer | Refusal] = {}
+
+    def recovery(self, model: str, vendor_country: str, state: State) -> Offer | Refusal:
+        question = model, vendor_country, state
+        if question not in self._answers:
+            self._answers[question] = self._server.recovery(*question)
+        return self._answers[question]
 
 
 def _confirmed(lane: Lane, record: Record) -> Lane:
@@ -143,10 +163,10 @@ def _confirmed(lane: Lane, record: Record) -> Lane:
 
 def refresh(server: UpdateServer, lane: Lane, record: Record, index: Index) -> Record:
     """Bring one lane up to date. Raises Unanswered if silence has kept it from finding a build."""
-    record, silence = _advance(server, lane, record, index)
-    if silence:
+    found, silence = _advance(server, lane, record, index)
+    if silence and found.ids == record.ids:
         raise silence
-    return record
+    return found
 
 
 def _advance(
@@ -156,7 +176,8 @@ def _advance(
     index: Index,
     solved: Container[tuple[str, str]] = (),
 ) -> tuple[Record, Unanswered | None]:
-    """Go on from the lane's newest build, or else look for a state that the server accepts.
+    """Go on from the lane's newest build, or else look for a state that the server accepts. From
+    where that leads, go on to what was uploaded later.
 
     The server may not accept a build as installed yet when it already offers it; then the state
     before leads there again. A guess that led nowhere can be right later, because packages are
@@ -166,7 +187,7 @@ def _advance(
     for state in filter(None, (record.state, record.previous)):
         answer = _follow(server, lane, state, record.previous, index)
         if isinstance(answer, Record):
-            return _newer(answer, record), None
+            return _catch_up(server, lane, _newer(answer, record), index, solved)
         if isinstance(answer, Unanswered):
             return record, answer
     guesses = sorted(candidates(lane, index), key=lambda s: (s.base, s.cust) not in solved)
@@ -177,11 +198,29 @@ def _advance(
     for state in (fresh or guesses)[:limit]:
         answer = _follow(server, lane, state, None, index)
         if isinstance(answer, Record):
-            return _newer(answer, record), None
+            return _catch_up(server, lane, _newer(answer, record), index, solved)
         answers[_digest(state)] = answer
     silence = next((a for a in answers.values() if isinstance(a, Unanswered)), None)
     if any(isinstance(answer, Refusal) for answer in answers.values()):
         record = replace(record, refused=refused | answers.keys())
+    return record, silence
+
+
+def _catch_up(
+    server: UpdateServer,
+    lane: Lane,
+    record: Record,
+    index: Index,
+    solved: Container[tuple[str, str]],
+) -> tuple[Record, Unanswered | None]:
+    """Try the releases that were uploaded after the build that the server has led to."""
+    silence = None
+    for state in _later(lane, record.state, index, solved):
+        answer = _follow(server, lane, state, record.state, index)
+        if isinstance(answer, Record) and _newer(record, answer) is answer:
+            return answer, None
+        if isinstance(answer, Unanswered):
+            silence = answer
     return record, silence
 
 
@@ -271,6 +310,36 @@ def candidates(lane: Lane, index: Index) -> Iterator[State]:
     newest = dict.fromkeys((base.version.text, cust.version.text) for base, cust, _ in releases)
     for name in _factory_names(lane, custs, index) if newest else ():
         yield from (State(base, cust, name) for base, cust in list(newest)[:3])
+
+
+def _later(
+    lane: Lane, known: State, index: Index, solved: Container[tuple[str, str]]
+) -> list[State]:
+    """States to try after the known one: the newest releases, and the one that the lane's newest
+    package was uploaded for. What other variants have solved goes first.
+
+    A newer cust was made for this very lane. A newer base alone may be meant for others that share
+    the line, except in the shops of China. The phone keeps its preload until there is a newer one.
+    """
+    base, cust, preload = map(parse, astuple(known))
+    custs = _custs(lane, index)
+    preloads = _newest_first(_preloads(replace(lane, variant=preload.variant), index))
+    has_own_line = _in_china(lane) and edition(lane.tag) == RETAIL
+    states, own = {}, []
+    for new_base, new_cust, moment in _releases(lane, custs, preloads, index):
+        numbers = new_base.version.number, new_cust.version.number
+        is_later = numbers[0] >= base.number and numbers[1] > cust.number
+        is_patch = numbers[0] > base.number and numbers[1] == cust.number
+        if is_later or is_patch and has_own_line:
+            latest = _current(preloads, new_base, moment)
+            is_newer = latest is not None and latest.version.number > preload.number
+            parts = new_base.version, new_cust.version, latest.version if is_newer else preload
+            state = State(*(part.text for part in parts))
+            states[state] = (state.base, state.cust) in solved, numbers
+            if moment != new_base.id:
+                own.append(state)
+    newest = sorted(states, key=states.get, reverse=True)[:GUESSES]
+    return list(dict.fromkeys(newest + own[:1]))
 
 
 def _releases(

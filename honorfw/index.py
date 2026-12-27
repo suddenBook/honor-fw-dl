@@ -12,7 +12,7 @@ from honorfw.http import Client, GaveUp
 from honorfw.versions import Base, Cust, Preload
 
 FRONTIER = 2000  # this many free ids in a row mean that nothing newer has been uploaded
-OVERLAP = 500  # this many ids are looked up twice, since large packages take longer to appear
+OVERLAP = 2000  # this many ids are looked up twice, since large packages take longer to appear
 BATCH = 100
 THREADS = 8
 _ROLES = {"base", "cust", "preload"}
