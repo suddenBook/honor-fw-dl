@@ -16,7 +16,7 @@ Pick your phone and its region to get the newest build. It has three files that 
 
 ## Maintenance
 
-The workflow `update.yml` runs every Monday: it finds new packages, asks HONOR for the newest build of every phone, and updates the page. Its summary lists anything that needs a person.
+The workflow `update.yml` makes one complete check a week, on Monday: it finds new packages, asks HONOR for the newest build of every phone, removes broken links and updates the page. That takes about an hour and a half. If it fails or the exit node is asleep, it runs again on the following days until it succeeds. Its summary lists anything that needs a person, such as a company code without a name in `honorfw/devices.py`.
 
 It uses the secrets `HONOR_DEVICE_CERTIFICATE`, `HONOR_KEY_ATTESTATION` and `HONOR_DEVICE_ID` (the three files in `pki`), and `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET` and `TS_EXIT_NODE` for a Tailscale exit node at home, because HONOR ignores GitHub's addresses.
 

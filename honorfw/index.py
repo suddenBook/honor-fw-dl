@@ -61,10 +61,12 @@ class Index:
 
 @dataclass
 class Cursor:
-    """Where the next scan starts, and the ids before it that have not answered yet."""
+    """Where the next scan starts, the ids before it that have not answered yet, and the day of the
+    last complete check."""
 
     next: int
     retry: list[int]
+    checked: str = ""
 
     @classmethod
     def load(cls, path: str) -> "Cursor":

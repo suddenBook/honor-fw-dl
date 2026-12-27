@@ -2,7 +2,7 @@ name: Update catalog
 
 on:
   schedule:
-    - cron: "0 11 * * 1"
+    - cron: "0 11 * * *"
   workflow_dispatch:
 
 permissions:
@@ -13,11 +13,28 @@ concurrency: update
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 140
     steps:
+      # A run that has waited for another one needs what that has found, so the newest commit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref }}
+
+      # One complete check a week is enough. It is due on Monday, and on every day after that until
+      # one has got to the end. Whoever starts the workflow by hand always gets one.
+      - name: See if the check of this week is due
+        id: week
+        run: |
+          monday=$(date --utc --date "$(($(date --utc +%u) - 1)) days ago" +%F)
+          checked=$(jq --raw-output '.checked // ""' data/scan.json)
+          if [[ $GITHUB_EVENT_NAME != schedule || $checked < $monday ]]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Nothing to do, the check of this week began on $checked."
+          fi
 
       - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        if: steps.week.outputs.due
         with:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
@@ -28,6 +45,7 @@ jobs:
       # would lose sight of the runner.
       - name: Use the exit node
         id: node
+        if: steps.week.outputs.due
         env:
           NODE: ${{ secrets.TS_EXIT_NODE }}
         run: |
@@ -44,7 +62,7 @@ jobs:
       # Python itself, which then saves what it has found for the commit.
       - name: Update
         if: steps.node.outputs.awake
-        timeout-minutes: 100
+        timeout-minutes: 120
         env:
           HONOR_DEVICE_CERTIFICATE: ${{ secrets.HONOR_DEVICE_CERTIFICATE }}
           HONOR_KEY_ATTESTATION: ${{ secrets.HONOR_KEY_ATTESTATION }}

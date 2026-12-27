@@ -5,6 +5,7 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import replace
+from datetime import UTC, datetime
 from itertools import groupby
 from pathlib import Path
 from typing import Any
@@ -50,11 +51,13 @@ Problems = defaultdict[str, list[str]]  # what is wrong -> where
 
 
 def update(client: Client, server: UpdateServer, last: Catalog) -> str:
-    """The weekly run: find new packages, ask for newer builds, name new phones and publish.
+    """The weekly check: find new packages, ask for newer builds, name new phones and publish.
 
     When the connection is lost or the keys are refused, the run ends there: what it has found is
-    saved, and the catalog stays as it was. Returns a summary.
+    saved, and the catalog stays as it was. Only a run that gets to the end counts as the check of
+    the week. Returns a summary.
     """
+    today = datetime.now(UTC).date().isoformat()
     problems: Problems = defaultdict(list)
     index, cursor, records = Index.load(PACKAGES), Cursor.load(SCAN), match.load(LANES)
     phones, known = Devices.load(DEVICES), len(index)
@@ -82,6 +85,8 @@ def update(client: Client, server: UpdateServer, last: Catalog) -> str:
     if catalog != last:
         text = json.dumps(catalog, ensure_ascii=False, separators=(",", ":"))
         files.write(CATALOG, text + "\n")
+    cursor.checked = today
+    cursor.save(SCAN)
 
     old, new = ({tuple(build["files"]) for _, _, build in builds(each)} for each in (last, catalog))
     before, shown = _phones(last), _phones(catalog)
@@ -140,7 +145,8 @@ def newest(records: Mapping[Lane, Record]) -> dict[Place, tuple[Lane, Record]]:
 def _refresh(
     server: UpdateServer, index: Index, records: dict[Lane, Record], problems: Problems
 ) -> None:
-    """Ask for newer builds model by model, so that trouble with one does not stop the others."""
+    """Ask for newer builds model by model, so that trouble with one does not stop the others. If
+    most questions stay without an answer, the run ends here."""
     lanes, answered = match.lanes(index, records), 0
     print(f"Asking HONOR about {len(lanes)} variants of all phones", flush=True)
     for model, group in groupby(lanes, key=lambda lane: lane.model):
@@ -155,7 +161,7 @@ def _refresh(
         answered += len(wanted) - len(silent)
         for lane, reason in silent.items():
             problems[f"{NO_ANSWER} ({reason})"].append(f"{lane.model} {lane.tag} {lane.variant}")
-    if not answered:
+    if answered < len(lanes) / 2:
         raise Unanswered("; ".join(filter(problems.get, problems)))
 
 

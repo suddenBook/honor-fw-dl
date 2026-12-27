@@ -212,9 +212,12 @@ class ScanTest(unittest.TestCase):
     def test_the_cursor_survives_saving(self):
         with tempfile.TemporaryDirectory() as directory:
             path = str(Path(directory, "scan.json"))
-            Cursor(12, [3, 4]).save(path)
-            self.assertEqual(Path(path).read_text(), '{"next": 12, "retry": [3, 4]}\n')
-            self.assertEqual(Cursor.load(path), Cursor(12, [3, 4]))
+            cursor = Cursor(12, [3, 4], "2026-12-28")
+            cursor.save(path)
+            self.assertEqual(
+                Path(path).read_text(), '{"next": 12, "retry": [3, 4], "checked": "2026-12-28"}\n'
+            )
+            self.assertEqual(Cursor.load(path), cursor)
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@ import zipfile
 from collections import Counter, defaultdict
 from contextlib import redirect_stdout
 from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -803,12 +804,34 @@ class UpdateTest(InClone):
         written = [call.args[0] for call in write.call_args_list]
         self.assertEqual(
             written,
-            [catalog.PACKAGES, catalog.SCAN, catalog.LANES, catalog.DEVICES, catalog.CATALOG],
+            [
+                *(catalog.PACKAGES, catalog.SCAN, catalog.LANES, catalog.DEVICES),
+                *(catalog.CATALOG, catalog.SCAN),
+            ],
         )
         self.assertIn("12\tPTP-N49-PRELOAD 11.0.0.2(C430R2)", Path(catalog.PACKAGES).read_text())
-        self.assertEqual(Path(catalog.SCAN).read_text(), '{"next": 15, "retry": [13]}\n')
+        scan = json.loads(Path(catalog.SCAN).read_text())
+        self.assertEqual((scan["next"], scan["retry"]), (15, [13]))
         self.assertIn("PTP-N49 C431 def/eea R2", Path(catalog.LANES).read_text())
         self.assertIn("NEW-NX1", Path(catalog.DEVICES).read_text())
+
+    def test_only_a_run_that_gets_to_the_end_is_the_check_of_the_day_it_began(self):
+        def clock(zone):
+            """Late on a Monday in UTC, and on Tuesday when the builds are published."""
+            nonlocal hours
+            hours += 2
+            return datetime(2026, 12, 28, 21, tzinfo=UTC).astimezone(zone) + timedelta(hours=hours)
+
+        hours = 0
+        self.replace("datetime", mock.Mock(now=clock))
+        self.replace("publish", mock.Mock(side_effect=GaveUp("gave up")))
+        with self.assertRaises(GaveUp):
+            self.update()
+        self.assertEqual(json.loads(Path(catalog.SCAN).read_text())["checked"], "")
+        hours = 0
+        self.replace("publish", lambda *arguments: clock(UTC) and {})
+        self.update()
+        self.assertEqual(json.loads(Path(catalog.SCAN).read_text())["checked"], "2026-12-28")
 
     def test_an_unchanged_catalog_is_not_written_again(self):
         self.assertIn("- new on the page: ", self.update())
@@ -869,6 +892,15 @@ class UpdateTest(InClone):
         with self.assertRaisesRegex(Unanswered, "a surprise; .*no verdict"):
             self.update()
         self.assertFalse(Path(catalog.CATALOG).exists())
+
+    def test_a_few_answers_do_not_make_a_check(self):
+        def mostly_silent(server, index, records, wanted):
+            return dict.fromkeys(wanted if wanted[0].model != "PTP-N49" else (), "no verdict")
+
+        self.replace("match.refresh_all", mostly_silent)
+        with self.assertRaisesRegex(Unanswered, "no verdict"):
+            self.update()
+        self.assertEqual(json.loads(Path(catalog.SCAN).read_text())["checked"], "")
 
 
 if __name__ == "__main__":
