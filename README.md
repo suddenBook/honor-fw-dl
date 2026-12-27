@@ -1,166 +1,27 @@
 # honor-fw-dl
 
-CLI tool and automated static catalog (GitHub Pages) to query, probe, inspect, download, and extract official Honor full firmware packages.
+Official full firmware for HONOR phones and tablets: **https://suddenbook.github.io/honor-fw-dl/**
 
-- Pure Python 3 standard library + vanilla HTML/CSS/JS (zero build or pip dependencies)
-- Auto-detects `curl` and `aria2c` for fast resumable downloads and SOCKS5 proxies
-- Native support for Honor `payload.bin` (`op=8 REPLACE_XZ`) and ZIP64 HTTP Range inspection
-- Hybrid catalog pipeline: `KHwang9883/MobileModels` name enrichment + self-advancing HnOUC seed tracker + PKI-free incremental CDN discovery + Auto-Seed Promotion
+Pick a series, a model and a region to get the newest build. It has three files that belong together: base is the system, cust the part for your region, preload the preinstalled apps.
 
-## Repository Layout
+## Command line
 
-| Path | Purpose |
-| :--- | :--- |
-| `honor_fw_dl.py` | Standalone CLI (`extract-pki`, `check`, `probe`, `inspect`, `download`, `extract`) |
-| `catalog_builder.py` | Weekly hybrid catalog generator (`docs/data/catalog.json` + `CATALOG.md`) |
-| `data/seeds.json` | Curated and auto-promoted device/region seeds for HnOUC checks |
-| `data/state.json` | Persistent incremental CDN watermark (`lastCdnId`) |
-| `data/cdn_staging.json` | Internal CDN staging cache for incomplete packages (hidden until matched into a full 3-package trio) |
-| `docs/` | Zero-build static GitHub Pages frontend (`index.html`, `styles.css`, `app.js`, `data/catalog.json`) |
-| `.github/workflows/update-catalog.yml` | Weekly scheduled + manual forward catalog refresh workflow |
-| `.github/workflows/backfill-catalog.yml` | Continuous multi-batch + 3x-daily reverse CDN backfill workflow (sweeps `v984000 -> v1` in resumable 2-hour chunks) |
-| `.github/workflows/check-firmware.yml` | On-demand single-model query workflow (`workflow_dispatch`) |
+    uv tool install git+https://github.com/suddenBook/honor-fw-dl
 
-## PKI Setup
+    honorfw download PTP-N49 C431                      # download a build and verify it
+    honorfw extract 985452 --parts boot,init_boot      # single partitions, without the full download
+    honorfw check --adb                                # ask HONOR about the connected phone
 
-Honor's `version/check` API requires HnPKI (`deviceCertificate` and `keyAttestation`, oeminfo record IDs `2601` and `2603`) paired with that device's serial number (`deviceId`). One valid device PKI can query any Honor model/region.
+`check` needs the keys of a real HONOR phone. `honorfw extract-pki --adb` reads them from a rooted one into `./pki`. Never share that folder. `honorfw --help` lists the rest.
 
-Extract locally from an `oeminfo.img` dump or rooted ADB device:
+## Maintenance
 
-```bash
-python3 honor_fw_dl.py extract-pki /path/to/oeminfo.img -o ./pki
-# or (also saves ./pki/device_id.txt):
-python3 honor_fw_dl.py extract-pki --from-adb -o ./pki
-```
+The workflow `update.yml` runs every Monday: it finds new packages, asks HONOR for the newest build of every phone, and updates the page. Its summary lists anything that needs a person.
 
-Or pass via environment variables (used by GitHub Actions):
+It uses the secrets `HONOR_DEVICE_CERTIFICATE`, `HONOR_KEY_ATTESTATION` and `HONOR_DEVICE_ID` (the three files in `pki`), and `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET` and `TS_EXIT_NODE` for a Tailscale exit node at home, because HONOR ignores GitHub's addresses.
 
-```bash
-export HONOR_DEVICE_CERTIFICATE="..."
-export HONOR_KEY_ATTESTATION="..."
-export HONOR_DEVICE_ID="<DEVICE_SERIAL>"
-```
+## Limits
 
-Never commit `pki/` to git (already listed in `.gitignore`).
+Phones from before the split from Huawei, such as the Honor 20, 30, V30, 9X and View20, are not on HONOR's servers.
 
-## CLI Usage
-
-### 1. Query latest full recovery bundle (`base` + `cust` + `preload`)
-
-```bash
-python3 honor_fw_dl.py check \
-  --action recovery --filelist \
-  --model MTN-AN80 --cust C00 --vendor-country all/cn \
-  --base "MTN-LGRP7-CHN 10.0.0.175" \
-  --cust-ver "MTN-AN80-CUST 10.0.0.157(C00)" \
-  --preload-ver "MTN-AN80-PRELOAD 9.0.0.1(C00R103)" \
-  --json-out recovery.local.json
-
-# Or auto-fill from connected ADB device:
-python3 honor_fw_dl.py check --from-adb --action recovery --filelist
-```
-
-### 2. Walk upgrade chain (including cross-region / cross-model lookups)
-
-```bash
-python3 honor_fw_dl.py check \
-  --walk --filelist \
-  --model MTN-N21 --cust C636 --vendor-country def/spcseas \
-  --base "MTN-LGRP8-OVS 9.0.0.145" \
-  --cust-ver "MTN-N21-CUST 9.0.0.1(C636)" \
-  --preload-ver "MTN-N21-PRELOAD 9.0.0.2(C636R2)"
-```
-
-### 3. Locate `full` packages near an incremental `versionId`
-
-Reads remote `VERSION.mbn` via HTTP Range without downloading the archive:
-
-```bash
-python3 honor_fw_dl.py probe 946452 --radius 15 --filter full --inspect-version
-```
-
-### 4. Inspect metadata and `payload.bin` partitions
-
-```bash
-python3 honor_fw_dl.py inspect 960931 --partitions
-python3 honor_fw_dl.py inspect ./downloads/update_full_base.zip --partitions
-```
-
-### 5. Download and verify SHA-256
-
-```bash
-python3 honor_fw_dl.py download --ids 960931,951710,929730 --only-full -o ./downloads
-python3 honor_fw_dl.py download --from-check recovery.local.json --only-full -o ./downloads
-```
-
-### 6. Extract partitions (`op=8 REPLACE_XZ` supported)
-
-```bash
-# Remote HTTP Range extraction (no full ZIP download required)
-python3 honor_fw_dl.py extract 960931 --parts boot,init_boot,vbmeta -o ./extracted
-
-# Local ZIP extraction
-python3 honor_fw_dl.py extract ./downloads/update_full_base.zip --all -o ./extracted
-```
-
-### 7. Run hybrid catalog builder / reverse bulk backfill locally
-
-```bash
-# Forward check + incremental scan
-python3 catalog_builder.py --cdn-max-ids 4000
-
-# Reverse bulk backfill (scans downward from newest IDs with periodic checkpoints & Canary WAF guard)
-python3 catalog_builder.py --skip-seeds --backfill --cdn-max-ids 10000 --cdn-rps 6.0
-
-# Preview GitHub Pages locally:
-python3 -m http.server -d docs 8080
-```
-
-## GitHub Actions & GitHub Pages Setup
-
-1. Add repository secrets under **Settings -> Secrets and variables -> Actions**:
-   - `HONOR_DEVICE_CERTIFICATE`
-   - `HONOR_KEY_ATTESTATION`
-   - `HONOR_DEVICE_ID`
-   - `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`, `TS_EXIT_NODE` *(optional: route CDN queries through a Tailscale exit node via `tag:ci`)*
-   - `HONOR_PROXY` *(optional: HTTP/SOCKS5 proxy alternative if not using Tailscale)*
-2. Enable GitHub Pages under **Settings -> Pages**:
-   - **Source**: `Deploy from a branch`
-   - **Branch**: `main`, folder: `/docs`
-3. Trigger **Actions -> Update Honor Firmware Catalog -> Run workflow** to run immediately (thereafter runs automatically every Monday at `11:00 UTC`, checking all tracked seeds and forward-scanning new weekly CDN IDs to auto-discover newly launched Honor models).
-
-Visitors browse static CDN links on GitHub Pages without needing PKI. Community PRs can add new model seeds directly to `data/seeds.json`.
-
-## Region Codes
-
-| CUST | Region | Provider | Typical `--vendor-country` |
-| :--- | :--- | :--- | :--- |
-| `C00` | China | Open Market | `all/cn` |
-| `C02` | Europe | Vodafone | - |
-| `C10` | Russia | Open Market | `def/ru` |
-| `C21` | Europe / LatAm | Telefonica / O2 | - |
-| `C40` | Czech Republic | Telefonica / O2 | - |
-| `C55` | Italy | TIM | - |
-| `C86` | Spain | Yoigo | - |
-| `C112` | Latin America | Open Market | `def/la` |
-| `C121` | Türkiye | Open Market | - |
-| `C123` | Switzerland | Open Market | - |
-| `C150` | Europe | Telekom | - |
-| `C151` | India | Open Market | - |
-| `C185` | Middle East / Africa | Open Market | `def/meafnaf` |
-| `C209` | Asia (Pacific) | Open Market | - |
-| `C249` | Serbia | Telekom | - |
-| `C430` / `C431` / `C432` | Europe | Open Market / EEA | `def/eea` |
-| `C470` | Asia (Pacific) | Open Market | - |
-| `C605` | Colombia / Latin America | Open Market | `def/la` |
-| `C636` | Asia (Pacific) | Open Market | `def/spcseas` |
-| `C637` | Spain | Open Market | - |
-| `C675` | India | Open Market | - |
-| `C900` | Global | General Free International | - |
-| `C901` | Global (Consolidated) | Open Market | *(see note below)* |
-
-## Notes
-
-- Global flags (`--proxy`, `--user-agent`, `--timeout`) go before the subcommand.
-- Honor CDN rejects HTTP `HEAD` (`403 SignatureDoesNotMatch`); all requests use `GET` / `GET + Range`.
-- Invalid CDN IDs are silently dropped by EdgeOne; `probe` and `catalog_builder.py` use short timeouts + circuit-breaking to fail fast.
+Unofficial and not connected to HONOR. Package history up to id 920693 comes from [rabits/honor-tools](https://github.com/rabits/honor-tools) (MIT).
