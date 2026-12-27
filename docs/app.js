@@ -72,6 +72,7 @@ function fillList({ id, key, name = key, optional }, { items = [], picked } = {}
     }));
   }
   list.hidden = items.length < (optional ? 2 : 1);
+  list.removeAttribute("data-open");
   for (const [index, input] of list.querySelectorAll("input").entries()) input.checked = items[index] === picked;
 }
 
@@ -176,21 +177,26 @@ main.addEventListener("change", ({ target }) => {
   const region = level === 1 ? before.slice(2, 3) : [];
   go([...before.slice(0, level), target.value, ...region], byKeyboard(target) && level in before);
   if (byKeyboard(target)) return;
+  $(target.name).removeAttribute("data-keyboard");
   // The list folds, which pulls the page up; continue from the picks
-  $(target.name).removeAttribute("data-open");
   if (stacked.matches) scrollTo(0, 0);
 });
 
-/** A folded list opens when its pick is tapped, or while the keyboard is in it. */
+/** Tapping the pick of a folded list opens it for another one, and tapping it again folds it. */
 main.addEventListener("click", ({ target }) => {
-  if (target.type !== "radio" || byKeyboard(target)) return;
+  if (!stacked.matches || target.type !== "radio" || byKeyboard(target)) return;
   if (target.value === path()[levelOf(target)]) $(target.name).toggleAttribute("data-open");
 });
 
+/** A list stays unfolded while the keyboard is in it. That can move the focused entry out of view. */
 document.addEventListener("focusin", ({ target }) => {
-  if (!byKeyboard(target)) return;
-  for (const { id } of LISTS) $(id).toggleAttribute("data-open", $(id).contains(target));
-  target.scrollIntoView({ block: "nearest" });
+  const keyboard = byKeyboard(target);
+  for (const { id } of LISTS) {
+    const list = $(id);
+    if (!list.contains(target)) list.removeAttribute("data-keyboard");
+    else if (keyboard) list.setAttribute("data-keyboard", "");
+  }
+  if (keyboard) target.scrollIntoView({ block: "nearest" });
 });
 
 $("home").addEventListener("click", (event) => {

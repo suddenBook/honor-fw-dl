@@ -322,7 +322,12 @@ footer {
     font-size: 1.25rem;
   }
 
-  fieldset:has(:checked):not([data-open]) label:not(:has(:checked)) {
+  fieldset:has(:checked):not([data-open], [data-keyboard]) label:not(:has(:checked)) {
+    display: none;
+  }
+
+  /* While a pick is being changed, nothing that depends on it is shown */
+  [data-open] ~ * {
     display: none;
   }
 
@@ -337,6 +342,11 @@ footer {
     border-width: 0 1.5px 1.5px 0;
     rotate: 45deg;
     translate: 0 -0.15rem;
+  }
+
+  [data-open] label:has(:checked)::after {
+    rotate: 225deg;
+    translate: 0 0.15rem;
   }
 
   label small {
