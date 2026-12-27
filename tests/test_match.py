@@ -1,0 +1,451 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from honorfw import match
+from honorfw.api import KeysRefused, Offer, Refusal, State
+from honorfw.http import GaveUp, Unanswered
+from honorfw.index import Index
+from honorfw.match import Lane, Record, candidates, is_retail, refresh, refresh_all
+
+LANE = Lane("MTN-AN80", "C00", "all/cn", "R103")
+OTHER_VARIANT = Lane("MTN-AN80", "C00", "all/cn", "R201")
+
+
+def index_of(*uploads: str) -> Index:
+    """An index of uploads written as "id version name"; the vendor follows from the region."""
+    vendors = {"C00": "all/cn", "C01": "cmcc/cn", "C735": "demo/cn", "C431": "def/eea"}
+    vendors |= {"C636": "def/spcseas", "C94": "def/tr", "C25": "claro/la", "C819": "demo/normal"}
+    index = Index()
+    for upload in uploads:
+        id, version = upload.split(" ", 1)
+        region = version.partition("(")[2].rstrip(")").partition("R")[0]
+        index.add(int(id), version, vendors.get(region[region.rfind("C") :], ""))
+    return index
+
+
+def mtn(base: str, cust: str, preload: str) -> State:
+    """The state of an MTN-AN80 in China."""
+    return State(
+        f"MTN-LGRP7-CHN {base}", f"MTN-AN80-CUST {cust}(C00)", f"MTN-AN80-PRELOAD {preload}"
+    )
+
+
+FIRST = mtn("10.0.0.112", "10.0.0.111", "10.0.0.1(C00R103)")
+SECOND = mtn("10.0.0.135", "10.0.0.130", "10.0.0.1(C00R103)")
+THIRD = mtn("11.0.0.112", "11.0.0.112", "11.0.0.1(C00R103)")
+HISTORY = (
+    "100 MTN-LGRP7-CHN 10.0.0.112",
+    "101 MTN-AN80-CUST 10.0.0.111(C00)",
+    "102 MTN-AN80-PRELOAD 10.0.0.1(C00R103)",
+    "103 MTN-AN80-PRELOAD 10.0.0.1(C00R201)",
+    "500 MTN-LGRP7-CHN 10.0.0.135",
+    "501 MTN-AN80-CUST 10.0.0.130(C00)",
+)
+
+
+class FakeServer:
+    """Knows a series of releases of the MTN-AN80 and offers the next one, or the last one again."""
+
+    def __init__(self, *releases: State) -> None:
+        self.releases = list(releases)
+        self.answers: dict[State, Refusal | Exception] = {}
+        self.asked: list[State] = []
+
+    def recovery(self, model: str, vendor_country: str, state: State) -> Offer | Refusal:
+        self.asked.append(state)
+        answer = self.answers.get(state)
+        if isinstance(answer, Exception):
+            raise answer
+        known = (model, vendor_country) == ("MTN-AN80", "all/cn") and state in self.releases
+        if answer or not known:
+            return answer or Refusal.UNREGISTERED
+        return self.offer(min(self.releases.index(state) + 1, len(self.releases) - 1))
+
+    def offer(self, number: int) -> Offer:
+        return Offer(self.releases[number], (number, number, number), f"build {number}")
+
+
+class LanesTest(unittest.TestCase):
+    index = index_of(
+        "1 MTN-AN80-PRELOAD 10.0.0.1(C00R103)",
+        "2 MTN-AN80-PRELOAD 10.0.0.2(C00R103)",
+        "3 LGE-AN00-PRELOAD 9.0.0.9(CHNC00R7)",
+        "4 BKQ-N19-PRELOAD 10.0.0.1(LAMC25R1)",
+        "5 MTN-AN80-PRELOAD 10.0.0.1(C735R103)",
+        "6 BSN-N51-PRELOAD 10.0.0.1(DEMC819R1)",
+        "7 MTN-AN80-PRELOAD 9.0.0.1(ENTC00R10)",
+        "8 BKQ-ANXX-PRELOAD 11.0.0.1(C00R101)",
+        "9 TAG-560-PRELOAD 7.1.0.7(C00R1)",
+        "10 MTN-AN80-CUST 10.0.0.130(C00)",
+        "11 MTN-LGRP7-CHN 10.0.0.135",
+    )
+
+    def test_televisions_demo_units_and_company_editions_are_not_retail(self):
+        ids = [upload.id for upload in self.index if is_retail(upload)]
+        self.assertEqual(ids, [1, 2, 3, 4, 8])
+
+    def test_only_phones_and_tablets_from_shops_have_lanes(self):
+        self.assertEqual(
+            match.lanes(self.index),
+            [
+                Lane("BKQ-N19", "LAMC25", "claro/la", "R1"),
+                Lane("LGE-AN00", "CHNC00", "all/cn", "R7"),
+                LANE,
+            ],
+        )
+
+
+class CandidatesTest(unittest.TestCase):
+    def first(self, lane: Lane, *uploads: str) -> list[str]:
+        """The numbers of the best guess."""
+        state = next(candidates(lane, index_of(*uploads)))
+        return [text.split(" ")[1] for text in (state.base, state.cust, state.preload)]
+
+    def test_a_release_with_a_preload_of_the_lane_comes_first_then_the_newest(self):
+        self.assertEqual(list(candidates(LANE, index_of(*HISTORY))), [FIRST, SECOND])
+
+    def test_a_base_without_new_parts_goes_with_the_parts_from_before(self):
+        states = list(candidates(LANE, index_of(*HISTORY, "900 MTN-LGRP7-CHN 10.0.0.150(SP1)")))
+        self.assertEqual(states[2], mtn("10.0.0.150(SP1)", "10.0.0.130", "10.0.0.1(C00R103)"))
+
+    def test_other_releases_come_newest_first_with_the_highest_versions(self):
+        states = candidates(
+            LANE,
+            index_of(
+                *HISTORY,
+                "700 MTN-AN80-CUST 10.0.0.111(C00)",
+                "900 MTN-LGRP7-CHN 10.0.0.150",
+                "1200 MTN-LGRP7-CHN 10.0.0.160",
+            ),
+        )
+        bases = [state.base.split(" ")[1] for state in states if state.cust.endswith(".130(C00)")]
+        self.assertEqual(bases, ["10.0.0.135", "10.0.0.160", "10.0.0.150"])
+
+    def test_a_part_belongs_to_the_base_before_it(self):
+        lane = Lane("YAG-W09", "C94", "def/tr", "R102")
+        uploads = (
+            "843201 YAG-LGRP22-OVS 10.0.0.112",
+            "843204 YAG-W09-CUST 10.0.0.1(C94)",
+            "843205 YAG-W09-PRELOAD 10.0.0.2(C94R102)",
+            "843207 YAG-LGRP22-OVS 10.0.0.109",
+        )
+        self.assertEqual(self.first(lane, *uploads)[0], "10.0.0.112")
+
+    def test_older_releases_end_with_the_base(self):
+        lane = Lane("LGE-AN00", "CHNC00", "all/cn", "R7")
+        uploads = (
+            "586636 LGE-LGRPG1-CHN 9.0.0.175",
+            "637644 LGE-AN00-CUST 9.0.0.187(CHNC00)",
+            "637646 LGE-AN00-PRELOAD 9.0.0.9(CHNC00R7)",
+            "637660 LGE-LGRPG1-CHN 9.0.0.187",
+        )
+        self.assertEqual(self.first(lane, *uploads)[0], "9.0.0.187")
+
+    def test_a_cust_has_the_system_version_of_its_base_and_no_higher_number(self):
+        others = "MTN-AN80-CUST 10.0.0.120(C00)", "MTN-AN80-CUST 9.0.0.100(C00)"
+        for cust in others:
+            with self.subTest(cust=cust):
+                index = index_of(
+                    "100 MTN-LGRP7-CHN 10.0.0.112",
+                    f"101 {cust}",
+                    "102 MTN-AN80-PRELOAD 10.0.0.1(C00R103)",
+                )
+                self.assertEqual(list(candidates(LANE, index)), [])
+
+    def test_a_preload_may_be_one_system_version_behind(self):
+        for number, count in {"11.0.0.1": 0, "10.0.0.1": 1, "9.0.0.2": 1, "8.0.0.4": 0}.items():
+            with self.subTest(number=number):
+                index = index_of(*HISTORY[:2], f"102 MTN-AN80-PRELOAD {number}(C00R103)")
+                self.assertEqual(len(list(candidates(LANE, index))), count)
+
+    def test_the_base_line_is_the_one_uploaded_along_with_the_model(self):
+        uploads = (
+            "100 ABR-LGRP10-OVS 9.0.0.280",
+            "101 ABR-L31-CUST 9.0.0.5(C431)",
+            "102 ABR-L31-PRELOAD 9.0.0.1(C431R3)",
+            "120 ABR-LGRP8-OVS 9.0.0.243",
+            "121 ABR-N31-CUST 9.0.0.6(C431)",
+            "122 ABR-N31-PRELOAD 9.0.0.1(C431R2)",
+        )
+        expected = ("ABR-L31", "R3", "9.0.0.280"), ("ABR-N31", "R2", "9.0.0.243")
+        for model, variant, number in expected:
+            with self.subTest(model=model):
+                lane = Lane(model, "C431", "def/eea", variant)
+                self.assertEqual(self.first(lane, *uploads)[0], number)
+
+    def test_all_regions_of_a_model_tell_its_base_line(self):
+        lane = Lane("ABR-L31", "C605", "def/la", "R3")
+        uploads = (
+            "100 ABR-LGRP10-OVS 9.0.0.280",
+            "101 ABR-L31-CUST 9.0.0.5(C431)",
+            "450 ABR-LGRP8-OVS 9.0.0.243",
+            "500 ABR-L31-CUST 9.0.0.5(C605)",
+            "501 ABR-L31-PRELOAD 9.0.0.1(C605R3)",
+        )
+        self.assertEqual(self.first(lane, *uploads)[0], "9.0.0.280")
+
+    def test_a_model_without_a_base_line_of_its_name_runs_on_that_of_another(self):
+        lane = Lane("NAA-L32", "C636", "def/spcseas", "R201")
+        uploads = (
+            "100 NLA-LGRP20-OVS 9.0.0.273",
+            "101 NAA-L32-CUST 9.0.0.4(C636)",
+            "102 NAA-L32-PRELOAD 9.0.0.1(C636R201)",
+            "300 NLA-L32-CUST 9.0.0.4(C636)",
+            "400 GFY-LGRP10-OVS 9.0.0.280",
+        )
+        guess = next(candidates(lane, index_of(*uploads)))
+        self.assertEqual(guess.base, "NLA-LGRP20-OVS 9.0.0.273")
+
+    def test_a_base_line_named_after_no_model_serves_similar_ones(self):
+        lane = Lane("LGE-AN00", "CHNC00", "all/cn", "R7")
+        uploads = (
+            "100 VER-LGRPG1-CHN 9.0.0.187",
+            "110 LGE-LGRPG1-CHN 9.0.0.187",
+            "118 LGS-LGRPG1-CHN 9.0.0.187",
+            "119 LGE-AN00-CUST 9.0.0.187(CHNC00)",
+            "120 LGE-AN00-PRELOAD 9.0.0.9(CHNC00R7)",
+        )
+        guess = next(candidates(lane, index_of(*uploads)))
+        self.assertEqual(guess.base, "LGS-LGRPG1-CHN 9.0.0.187")
+        lgs_is_a_model = "90 LGS-AN00-CUST 9.0.0.187(CHNC00)"
+        guess = next(candidates(lane, index_of(lgs_is_a_model, *uploads)))
+        self.assertEqual(guess.base, "LGE-LGRPG1-CHN 9.0.0.187")
+
+    def test_tags_must_match(self):
+        uploads = (
+            "100 WDY-LGRP7-CHN 7.1.0.226",
+            "101 WDY-AN00-CUST 7.1.0.176(C00)",
+            "102 WDY-AN00-PRELOAD 7.1.0.2(C00R1)",
+            "110 WDYN-LGRP7-CHN 7.1.0.226",
+            "111 WDY-AN00-CUST 7.1.0.176(CNC00)",
+            "112 WDY-AN00-PRELOAD 7.1.0.2(CNC00R1)",
+        )
+        states = candidates(Lane("WDY-AN00", "CNC00", "all/cn", "R1"), index_of(*uploads))
+        self.assertEqual(
+            list(states),
+            [
+                State(
+                    "WDYN-LGRP7-CHN 7.1.0.226",
+                    "WDY-AN00-CUST 7.1.0.176(CNC00)",
+                    "WDY-AN00-PRELOAD 7.1.0.2(CNC00R1)",
+                )
+            ],
+        )
+
+    def test_shared_custs_are_registered_under_the_name_of_the_lane(self):
+        china = Lane("BKQ-AN20", "C00", "all/cn", "R204")
+        asia = Lane("BKQ-N49", "C636", "def/spcseas", "R106")
+        uploads = (
+            "100 BKQ-LGRP1-CHN 11.0.0.125",
+            "101 BKQ-ANXX-CUST 11.0.0.120(C00)",
+            "102 BKQ-AN20-PRELOAD 11.0.0.1(C00R204)",
+            "200 BKQ-LGRP2-OVS 11.0.0.135",
+            "201 BKQ-NXX-CUST 11.0.0.8(C901)",
+            "202 BKQ-N49-PRELOAD 11.0.0.2(C636R106)",
+        )
+        index = index_of(*uploads)
+        self.assertEqual(next(candidates(china, index)).cust, "BKQ-AN20-CUST 11.0.0.120(C00)")
+        self.assertEqual(next(candidates(asia, index)).cust, "BKQ-N49-CUST 11.0.0.8(C636)")
+
+    def test_a_cust_of_another_model_is_never_used(self):
+        for model in ("MTN-AN00", "MTN-NXX", "MTN-AN80X", "BKQ-ANXX"):
+            with self.subTest(model=model):
+                cust = f"101 {model}-CUST 10.0.0.111(C00)"
+                self.assertEqual(list(candidates(LANE, index_of(HISTORY[0], cust, HISTORY[2]))), [])
+
+    def test_a_cust_for_several_regions_is_not_for_all(self):
+        lane = Lane("BKQ-N49", "C431", "def/eea", "R1")
+        uploads = (
+            "100 BKQ-LGRP2-OVS 11.0.0.125",
+            "101 BKQ-N49-CUST 11.0.0.3(C431)",
+            "102 BKQ-N49-PRELOAD 11.0.0.2(C431R1)",
+            "103 BKQ-NXX-CUST 11.0.0.8(C901)",
+        )
+        self.assertEqual(self.first(lane, *uploads)[1], "11.0.0.3(C431)")
+
+    def test_without_a_base_there_is_nothing_to_guess(self):
+        self.assertEqual(list(candidates(LANE, index_of(*HISTORY[1:4]))), [])
+
+
+class RefreshTest(unittest.TestCase):
+    def test_a_new_lane_is_followed_to_its_newest_build(self):
+        server = FakeServer(FIRST, SECOND, THIRD)
+        record = refresh(server, LANE, Record(), index_of(*HISTORY))
+        self.assertEqual(record, Record("build 2", (2, 2, 2), THIRD, SECOND))
+        self.assertEqual(server.asked, [FIRST, SECOND, THIRD])
+
+    def test_a_lane_that_is_up_to_date_takes_one_question(self):
+        server = FakeServer(FIRST, SECOND, THIRD)
+        record = Record("build 2", (2, 2, 2), THIRD, SECOND)
+        self.assertEqual(refresh(server, LANE, record, Index()), record)
+        self.assertEqual(server.asked, [THIRD])
+
+    def test_a_new_build_is_found_from_the_last_one(self):
+        record = Record("build 0", (0, 0, 0), FIRST, None)
+        record = refresh(FakeServer(FIRST, SECOND), LANE, record, Index())
+        self.assertEqual(record, Record("build 1", (1, 1, 1), SECOND, FIRST))
+
+    def test_the_state_before_leads_on_while_the_newest_is_not_accepted(self):
+        server = FakeServer(FIRST, SECOND, THIRD)
+        server.answers[THIRD] = Refusal.NO_PATH
+        record = refresh(server, LANE, Record(), index_of(*HISTORY))
+        self.assertEqual(record, Record("build 2", (2, 2, 2), THIRD, SECOND))
+        self.assertEqual(refresh(server, LANE, record, Index()), record)
+        newer = mtn("11.0.0.125", "11.0.0.125", "11.0.0.1(C00R103)")
+        server.releases[2:] = [newer]
+        self.assertEqual(refresh(server, LANE, record, Index()).state, newer)
+
+    def test_a_known_build_is_never_replaced_by_an_older_one(self):
+        record = Record("build 9", (9, 9, 9), THIRD, SECOND)
+        # The server has forgotten the build. It then offers nothing, something older for the
+        # state before, or something older for a guess.
+        for releases in (), (SECOND, FIRST), (FIRST,):
+            with self.subTest(releases=len(releases)):
+                after = refresh(FakeServer(*releases), LANE, record, index_of(*HISTORY))
+                self.assertEqual((after.build, after.state), ("build 9", THIRD))
+
+    def test_of_two_builds_with_the_same_base_the_later_upload_is_newer(self):
+        newest = mtn("11.0.0.112", "11.0.0.112", "11.0.0.2(C00R103)")
+        record = Record("build 9", (9, 9, 9), newest, THIRD)
+        self.assertEqual(refresh(FakeServer(THIRD), LANE, record, Index()), record)
+
+    def test_a_newer_version_counts_even_if_it_was_uploaded_earlier(self):
+        record = Record("build 9", (9, 9, 9), SECOND)
+        after = refresh(FakeServer(SECOND, THIRD), LANE, record, Index())
+        self.assertEqual((after.state, after.ids), (THIRD, (1, 1, 1)))
+
+    def test_a_connected_phone_is_known_by_its_state_alone(self):
+        after = refresh(FakeServer(FIRST), LANE, Record(state=FIRST), Index())
+        self.assertEqual(after, Record("build 0", (0, 0, 0), FIRST))
+
+    def test_a_package_that_the_server_leaves_out_is_found_by_its_name(self):
+        for missing, ids in ((1, 1, None), (1, 1, 104)), ((1, None, 1), (1, 501, 1)):
+            server = FakeServer(FIRST, SECOND)
+            server.offer = lambda number: Offer(server.releases[number], missing, "build")
+            again = "104 MTN-AN80-PRELOAD 10.0.0.1(C00R103)"  # the latest upload counts
+            with self.subTest(missing=missing):
+                record = refresh(server, LANE, Record(), index_of(*HISTORY, again))
+                self.assertEqual((record.state, record.ids), (SECOND, ids))
+
+    def test_a_shared_cust_that_is_left_out_is_found_too(self):
+        server = FakeServer(SECOND)
+        server.offer = lambda number: Offer(SECOND, (1, None, 1), "build")
+        shared = "501 MTN-ANXX-CUST 10.0.0.130(C00)"
+        record = refresh(server, LANE, Record(), index_of(*HISTORY[:5], shared))
+        self.assertEqual(record.ids, (1, 501, 1))
+
+    def test_an_offer_with_a_package_that_nobody_knows_is_turned_down(self):
+        server = FakeServer(FIRST, THIRD)
+        server.offer = lambda number: Offer(server.releases[number], (1, 1, None), "build")
+        record = refresh(server, LANE, Record(), index_of(*HISTORY))
+        self.assertEqual((record.build, len(record.refused)), ("", 2))
+
+    def test_offers_that_go_round_in_circles_come_to_an_end(self):
+        server = FakeServer(FIRST, SECOND)
+        server.offer = lambda number: Offer(server.releases[number - 1], (1, 1, 1), "build")
+        server.recovery = lambda model, vendor_country, state: server.offer(
+            server.releases.index(state)
+        )
+        self.assertEqual(refresh(server, LANE, Record(), index_of(*HISTORY)).build, "build")
+
+    def test_an_offer_stands_when_the_next_question_gets_no_answer(self):
+        server = FakeServer(FIRST, SECOND, THIRD)
+        server.answers[SECOND] = Unanswered("timeout")
+        record = refresh(server, LANE, Record(), index_of(*HISTORY))
+        self.assertEqual(record, Record("build 1", (1, 1, 1), SECOND, FIRST))
+
+    def test_a_guess_that_was_turned_down_waits_for_all_others(self):
+        for reason in Refusal:
+            with self.subTest(reason=reason), mock.patch.object(match, "GUESSES", 1):
+                server, record, index = FakeServer(), Record(), index_of(*HISTORY)
+                server.answers = {FIRST: reason, SECOND: reason}
+                for _ in range(3):
+                    record = refresh(server, LANE, record, index)
+                self.assertEqual(server.asked, [FIRST, SECOND, FIRST])
+                self.assertEqual(len(record.refused), 1)
+                server.releases, server.answers = [SECOND], {}
+                self.assertEqual(refresh(server, LANE, record, index).state, SECOND)
+
+    def test_a_guess_without_an_answer_does_not_end_the_search(self):
+        server = FakeServer(SECOND)
+        server.answers[FIRST] = Unanswered("odd answer")
+        self.assertEqual(refresh(server, LANE, Record(), index_of(*HISTORY)).state, SECOND)
+
+    def test_silence_is_raised_if_nothing_was_found(self):
+        for known in Record(), Record("build 2", (2, 2, 2), FIRST):
+            server = FakeServer()
+            server.answers[FIRST] = Unanswered("odd answer")
+            with self.subTest(known=known), self.assertRaisesRegex(Unanswered, "odd answer"):
+                refresh(server, LANE, known, index_of(*HISTORY))
+
+    def test_the_number_of_guesses_is_limited(self):
+        bases = [f"{500 + n} MTN-LGRP7-CHN 10.0.0.{200 + n}" for n in range(20)]
+        server = FakeServer()
+        record = refresh(server, LANE, Record(), index_of(*HISTORY, *bases))
+        self.assertEqual((len(server.asked), len(record.refused)), (12, 12))
+
+
+class RefreshAllTest(unittest.TestCase):
+    def test_variants_start_from_what_another_one_has_solved(self):
+        server = FakeServer(FIRST, SECOND, THIRD)
+        unsolved = Lane("MTN-AN80", "C00", "all/cn", "R101")
+        index = index_of(*HISTORY, "104 MTN-AN80-PRELOAD 10.0.0.1(C00R101)")
+        records = {LANE: Record("build 2", (2, 2, 2), THIRD, SECOND)}
+        refresh_all(server, index, records, [unsolved, LANE])
+        # The solved variant goes first. Its newest base is not in the index, the one before is.
+        self.assertEqual(server.asked[0], THIRD)
+        self.assertEqual(server.asked[1], mtn("10.0.0.135", "10.0.0.130", "10.0.0.1(C00R101)"))
+
+    def test_a_lane_without_an_answer_is_reported_and_kept(self):
+        server, before = FakeServer(FIRST), Record("build 0", (0, 0, 0), THIRD)
+        server.answers[THIRD] = Unanswered("timeout")
+        records = {OTHER_VARIANT: before}
+        silent = refresh_all(server, index_of(*HISTORY), records, [LANE, OTHER_VARIANT])
+        self.assertEqual(silent, {OTHER_VARIANT: "timeout"})
+        self.assertEqual((records[OTHER_VARIANT], records[LANE].state), (before, FIRST))
+
+    def test_a_guess_that_never_gets_an_answer_does_not_block_its_lane(self):
+        server, index, records = FakeServer(), index_of(*HISTORY), {}
+        server.answers[FIRST] = Unanswered("odd answer")
+        self.assertEqual(refresh_all(server, index, records, [LANE]), {LANE: "odd answer"})
+        self.assertEqual(len(records[LANE].refused), 2)
+
+    def test_total_silence_teaches_nothing_about_the_guesses(self):
+        server, index, records = FakeServer(), index_of(*HISTORY), {}
+        server.answers = dict.fromkeys((FIRST, SECOND), Unanswered("timeout"))
+        refresh_all(server, index, records, [LANE])
+        self.assertEqual(records[LANE], Record())
+
+    def test_trouble_that_concerns_all_lanes_ends_the_run_and_keeps_what_was_found(self):
+        for trouble in KeysRefused("expired"), GaveUp("no answer for a long time"):
+            server, index, records = FakeServer(FIRST), index_of(*HISTORY), {}
+            server.answers[mtn("10.0.0.112", "10.0.0.111", "10.0.0.1(C00R201)")] = trouble
+            with self.subTest(trouble=trouble), self.assertRaises(type(trouble)):
+                refresh_all(server, index, records, match.lanes(index))
+            self.assertEqual([lane for lane in records if records[lane].build], [LANE])
+
+
+class FileTest(unittest.TestCase):
+    def test_records_survive_saving_with_one_lane_per_line(self):
+        records = {
+            OTHER_VARIANT: Record(refused=frozenset({"beef", "0123"})),
+            LANE: Record("build 2", (1, 2, 3), THIRD, SECOND),
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = str(Path(directory, "lanes.json"))
+            match.save(path, records)
+            text = Path(path).read_text()
+            self.assertEqual(match.load(path), records)
+        self.assertEqual(
+            list(json.loads(text)), ["MTN-AN80 C00 all/cn R103", "MTN-AN80 C00 all/cn R201"]
+        )
+        self.assertEqual(
+            text.splitlines()[2], '"MTN-AN80 C00 all/cn R201": {"refused": ["0123", "beef"]}'
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
