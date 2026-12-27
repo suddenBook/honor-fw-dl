@@ -1,0 +1,63 @@
+name: Update catalog
+
+on:
+  schedule:
+    - cron: "0 11 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      # HONOR ignores GitHub's addresses, so all traffic goes through a machine at home. When that
+      # falls asleep during the run, the loop goes back to the direct connection, or else GitHub
+      # would lose sight of the runner.
+      - name: Use the exit node
+        id: node
+        env:
+          NODE: ${{ secrets.TS_EXIT_NODE }}
+        run: |
+          awake() { sudo tailscale ping --tsmp "$NODE" > /dev/null; }
+          if awake; then
+            sudo tailscale set --exit-node="$NODE" --exit-node-allow-lan-access
+            (while awake; do sleep 60; done; sudo tailscale set --exit-node=) > /dev/null 2>&1 &
+            echo "awake=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::The exit node does not answer, so nothing was updated."
+          fi
+
+      # After the time limit the runner interrupts the process it has started. With exec that is
+      # Python itself, which then saves what it has found for the commit.
+      - name: Update
+        if: steps.node.outputs.awake
+        timeout-minutes: 100
+        env:
+          HONOR_DEVICE_CERTIFICATE: ${{ secrets.HONOR_DEVICE_CERTIFICATE }}
+          HONOR_KEY_ATTESTATION: ${{ secrets.HONOR_KEY_ATTESTATION }}
+          HONOR_DEVICE_ID: ${{ secrets.HONOR_DEVICE_ID }}
+        run: exec python3 -m honorfw update
+
+      - name: Commit
+        if: ${{ !cancelled() && steps.node.outputs.awake }}
+        run: |
+          git add data docs/data
+          git diff --cached --quiet && exit
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --message "data: weekly update"
+          git pull --rebase
+          git push
