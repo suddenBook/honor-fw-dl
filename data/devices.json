@@ -283,5 +283,6 @@
 {"name": "Pad Z5 (2nd gen, Refresh)", "series": "Pad", "models": {"NDL2-AL00": "NDL2-AL00", "NDL2-W00E": "NDL2-W09"}},
 {"name": "WIN Pad", "series": "Pad", "models": {"HES-W00@C00": "HES-W00"}},
 {"name": "Eye-Care Learning Tablet (Huohuotu Edition)", "series": "Pad", "models": {"ELN2-W59": "ELE2-W19"}},
-{"name": "Note 20", "series": "Pad", "models": {"HLN-N09X@C185,C605": "HLN-N09"}}
+{"name": "Note 20", "series": "Pad", "models": {"HLN-N09X@C185,C605": "HLN-N09"}},
+{"name": "Vision 5", "series": "TV", "models": {"TAG-560@C00": "HN65TAG", "TAG-570@C00": "HN75TAG"}}
 ]
