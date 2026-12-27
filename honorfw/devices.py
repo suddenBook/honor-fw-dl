@@ -13,6 +13,7 @@ from honorfw.erofs import Erofs
 from honorfw.http import Client
 from honorfw.payload import Payload
 
+OTHER = "Other"
 SERIES = (
     "Magic",
     "Magic V",
@@ -24,10 +25,10 @@ SERIES = (
     "Power",
     "Robot Phone",
     "Pad",
-    "Other",
+    OTHER,
 )
 
-# How a name shows its series. The first match counts, and "Other" takes what matches nothing.
+# How a name shows its series. The first match counts, and OTHER takes what matches nothing.
 _SERIES_PATTERNS = (
     (r".*(Pad|Tablet)|Note", "Pad"),
     (r"Magic V|V Purse", "Magic V"),
@@ -85,6 +86,8 @@ VOCABULARY = (
     ("RSR 保时捷设计", "RSR"),
     ("保时捷设计", " RSR"),
     ("Molly", "MOLLY"),
+    ("三角洲行动", " Delta Force"),
+    ("职业赛事联名款", " Esports Edition"),
     ("限定版", " Limited Edition"),
     ("高定款", " Limited Edition"),
     ("柔光版", " Paperlike Edition"),
@@ -214,7 +217,7 @@ def _place(entry: dict) -> tuple:
 
 def series(name: str) -> str:
     """The series that a name belongs to."""
-    return next((found for start, found in _SERIES_PATTERNS if re.match(start, name)), "Other")
+    return next((found for start, found in _SERIES_PATTERNS if re.match(start, name)), OTHER)
 
 
 def sort_key(series: str, name: str) -> tuple[bool, str, int, int, str]:
@@ -230,11 +233,21 @@ def sort_key(series: str, name: str) -> tuple[bool, str, int, int, str]:
 
 def english(name: str) -> str | None:
     """The short English name, or None when there is no name or a Chinese word is unknown."""
+    name = _translated(name)
+    return name if name and name.isascii() else None
+
+
+def stand_in(name: str, model: str) -> str:
+    """What to call a phone while a word in its name is unknown: the known part, and the model."""
+    known = " ".join(re.sub(r"[^ -~]+", " ", _translated(name)).split())
+    return f"{known} ({model})" if known else model
+
+
+def _translated(name: str) -> str:
     for word, meaning in VOCABULARY:
         name = name.replace(word, meaning)
     name = " ".join(name.split())
-    name = re.sub(r"^PORSCHE DESIGN (.+?)(?: RSR)?$", r"\1 RSR", name)
-    return name if name and name.isascii() else None
+    return re.sub(r"^PORSCHE DESIGN (.+?)(?: RSR)?$", r"\1 RSR", name)
 
 
 def read_names(client: Client, base: Package, models: set[str]) -> dict[str, FirmwareName]:

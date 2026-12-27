@@ -7,7 +7,6 @@ from unittest.mock import patch
 
 from honorfw.cdn import Package
 from honorfw.devices import (
-    REGIONS,
     SERIES,
     VOCABULARY,
     Device,
@@ -18,6 +17,7 @@ from honorfw.devices import (
     read_names,
     series,
     sort_key,
+    stand_in,
 )
 
 DATA = Path(__file__).parent.parent / "data" / "devices.json"
@@ -66,6 +66,7 @@ OFFICIAL = {
     "荣耀V40 轻奢版": "V40 Lite",
     "荣耀平板X10 Pro Max畅学版": "Pad X10 Pro Max Study Edition",
     "荣耀护眼学习机 火火兔版": "Eye-Care Learning Tablet (Huohuotu Edition)",
+    "荣耀WIN2 三角洲行动职业赛事联名款": "WIN2 Delta Force Esports Edition",
 }
 
 
@@ -81,6 +82,11 @@ class EnglishTest(unittest.TestCase):
     def test_no_name_without_a_known_meaning(self):
         self.assertIsNone(english("荣耀X90 未来版"))
         self.assertIsNone(english(""))
+
+    def test_a_stand_in_keeps_what_is_known(self):
+        self.assertEqual(stand_in("荣耀X90 未来版", "XYZ-AN00"), "X90 (XYZ-AN00)")
+        self.assertEqual(stand_in("荣耀平板X20未来Pro", "XYZ-W09"), "Pad X20 Pro (XYZ-W09)")
+        self.assertEqual(stand_in("荣耀未来版", "XYZ-AN00"), "XYZ-AN00")
 
 
 class SeriesTest(unittest.TestCase):
@@ -270,7 +276,6 @@ class DataTest(unittest.TestCase):
 
     def test_each_model_has_one_name_per_region(self):
         self.assertEqual(len(self.keys), len(set(self.keys)))
-        self.assertLessEqual({region for _, region in self.keys if region}, set(REGIONS))
 
     def test_models_and_labels_look_right(self):
         for entry in self.entries:

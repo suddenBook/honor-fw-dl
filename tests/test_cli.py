@@ -206,9 +206,9 @@ class FakeServer:
         headers = {"Content-Range": f"bytes {first}-{last}/{len(content)}"}
         return Reply(206, headers, content[first : last + 1])
 
-    def add_package(self, number: int, role: str, content: bytes) -> list:
+    def add_package(self, number: int, role: str, content: bytes, seller: str = "") -> list:
         """Put a full package on the server, and return what a catalog says about its file."""
-        name, sha256 = f"update_full_{role}.zip", hashlib.sha256(content).hexdigest()
+        name, sha256 = f"update_full_{role}{seller}.zip", hashlib.sha256(content).hexdigest()
         listing = (
             f"<root><packageType>full</packageType><packageSolution>{role}</packageSolution>"
             f"<files><file><spath>{name}</spath><size>{len(content)}</size>"
@@ -261,12 +261,12 @@ class CommandTest(InTemporaryFolder):
     def recovery(self, model: str, vendor_country: str, state: State) -> Offer | Refusal:
         return self.answer
 
-    def publish(self) -> dict:
+    def publish(self, ids: tuple[int, int, int | None] = OFFER.ids) -> dict:
         """A catalog with one build, made the way the weekly run makes it."""
         phones = catalog.Devices(
             [{"name": "Magic7 Pro", "series": "Magic", "models": {"PTP-N49": "PTP-N49"}}]
         )
-        record = Record(self.OFFER.build, self.OFFER.ids, self.OFFER.state)
+        record = Record(self.OFFER.build, ids, self.OFFER.state)
         packages = catalog.Packages(self.server, {})
         place = ("PTP-N49", "C431", "R2")
         return catalog.publish({place: record}, phones, packages, catalog.Counter(), {}, None)
@@ -294,6 +294,16 @@ class CommandTest(InTemporaryFolder):
                 "update_full_preload.zip": b"preload",
             },
         )
+
+    def test_download_for_a_phone_without_a_released_preload(self):
+        published = self.publish(ids=(1, 2, None))
+        self.server.files[f"{cli.PAGE}data/catalog.json"] = json.dumps(published).encode()
+        code, output = self.run_cli("download", "PTP-N49", "C431")
+        self.assertEqual(code, 0, output)
+        self.assertEqual(output.count("HONOR has not released a preload for this phone"), 1)
+        [folder] = Path().iterdir()
+        names = sorted(path.name for path in folder.iterdir())
+        self.assertEqual(names, ["update_full_base.zip", "update_full_cust.zip"])
 
     def test_download_keeps_to_its_folder_and_names_removed_files(self):
         published = self.publish()
@@ -381,13 +391,22 @@ class CommandTest(InTemporaryFolder):
         self.assertIn("PTP-N49 11.0.0.129 C431E5R2P1, Android 17", output)
         self.assertEqual(output.count("https://update.hihonorcdn.com/"), 3)
 
+    def test_check_for_a_phone_without_a_released_preload(self):
+        self.prepare_clone()
+        with mock.patch.object(match, "refresh") as refresh:
+            refresh.return_value = Record(self.OFFER.build, (1, 2, None), self.OFFER.state)
+            code, output = self.run_cli("check", "PTP-N49", "C431")
+        self.assertEqual(code, 0, output)
+        self.assertEqual(output.count("https://update.hihonorcdn.com/"), 2)
+        self.assertIn("so the one on the phone stays", output)
+
     def test_check_does_not_pass_off_the_known_build_as_an_answer(self):
         self.prepare_clone()
         for self.answer in Refusal:
             with self.subTest(self.answer):
                 code, output = self.run_cli("check", "PTP-N49", "C431")
                 self.assertEqual(code, 1)
-                self.assertIn("found no full firmware for a phone with PTP-LGRP2", output)
+                self.assertIn("HONOR has no full firmware for a phone with PTP-LGRP2", output)
 
     def test_check_wants_data_of_one_and_the_same_run(self):
         self.prepare_clone()
@@ -422,8 +441,9 @@ class CommandTest(InTemporaryFolder):
         )
         with phone:
             code, output = self.run_cli("check", "--adb")
-        self.assertEqual(code, 1)
-        self.assertIn("Some of the newest phones need a clone", output)
+        self.assertEqual(code, 0, output)
+        self.assertEqual(output.count("https://update.hihonorcdn.com/"), 2)
+        self.assertIn("HONOR leaves out the preload, so the one on the phone stays", output)
         Path("data").mkdir()
         Path(catalog.PACKAGES).write_text(f"3\t{self.STATE.preload}\tdef/eea\n")
         with phone:

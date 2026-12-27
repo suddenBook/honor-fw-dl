@@ -7,8 +7,8 @@ its custs and preloads follow, and a part that is not uploaded again is still th
 
 import hashlib
 import json
-from collections import defaultdict
-from collections.abc import Container, Iterable, Iterator
+from collections import Counter, defaultdict
+from collections.abc import Container, Iterable, Iterator, Mapping
 from dataclasses import astuple, dataclass, replace
 from itertools import groupby
 
@@ -18,7 +18,9 @@ from honorfw.http import GaveUp, Unanswered
 from honorfw.index import Index, Upload
 from honorfw.versions import Base, Cust, Preload, parse, region
 
+FACTORY = "factory"  # stands for the variant of a phone until the server has confirmed one
 GUESSES = 12  # the most a lane gets in one run
+FACTORY_GUESSES = 36  # a dozen names for the preload, each with three releases
 SIDE_BY_SIDE = 60  # a part uploaded this soon after a base still goes with it
 _RETAIL = {"", "CHN", "CN", "LAM"}  # what stands before the region code of phones sold in shops
 _SHARED = {"C901": {"C94", "C185", "C605", "C636"}, "C903": {"C186", "C363"}}  # one cust for all
@@ -27,7 +29,11 @@ _TELEVISIONS = "TAG"  # the only model family that is neither a phone nor a tabl
 
 @dataclass(frozen=True, order=True)
 class Lane:
-    """A phone as sold: a model, its region, and the variant of its preinstalled apps."""
+    """A phone as sold: a model, its region, and the variant of its preinstalled apps.
+
+    HONOR uploads a preload only when it changes. As long as a phone has the one from the factory,
+    only its cust is known, and the variant is FACTORY until the server confirms a real one.
+    """
 
     model: str
     tag: str
@@ -37,10 +43,14 @@ class Lane:
 
 @dataclass(frozen=True)
 class Record:
-    """What is known about a lane: its newest build, or the guesses the server turned down."""
+    """What is known about a lane: its newest build, or the guesses the server turned down.
+
+    The last id is None if the preload was never uploaded. Base and cust are the whole firmware
+    then, and the phone keeps the preload it has.
+    """
 
     build: str = ""
-    ids: tuple[int, int, int] | None = None
+    ids: tuple[int, int, int | None] | None = None
     state: State | None = None
     previous: State | None = None
     refused: frozenset[str] = frozenset()
@@ -80,26 +90,29 @@ def _record(entry: dict) -> Record:
 
 
 def is_retail(upload: Upload) -> bool:
-    """Whether a package is a preload for a phone or tablet sold in shops, so no television, no
-    demo unit and no edition for a single company."""
+    """Whether a package is a cust or preload for phones or tablets sold in shops, so not for a
+    television, a demo unit or a single company."""
+    version = upload.version
     return (
-        isinstance(upload.version, Preload)
-        and _prefix(upload.version.tag) in _RETAIL
-        and _family(upload.version.model) != _TELEVISIONS
+        not isinstance(version, Base)
+        and _prefix(version.tag) in _RETAIL
+        and _family(version.model) != _TELEVISIONS
         and not upload.vendor_country.startswith("demo/")
     )
 
 
-def lanes(index: Index) -> list[Lane]:
-    """Every phone and tablet sold in shops."""
-    versions = ((upload.version, upload.vendor_country) for upload in index if is_retail(upload))
-    return sorted(
-        {
-            Lane(version.model, version.tag, vendor_country, version.variant)
-            for version, vendor_country in versions
-            if "XX" not in version.model
-        }
-    )
+def lanes(index: Index, records: Mapping[Lane, Record]) -> list[Lane]:
+    """Every phone and tablet sold in shops, in all variants that the index or the server knows."""
+    known = {lane for lane, record in records.items() if record.build}
+    phones = set()
+    for upload in index:
+        version = upload.version
+        if is_retail(upload) and "XX" not in version.model and version.tag not in _SHARED:
+            phone = Lane(version.model, version.tag, upload.vendor_country, FACTORY)
+            phones.add(phone)
+            if isinstance(version, Preload):
+                known.add(replace(phone, variant=version.variant))
+    return sorted(known | (phones - {replace(lane, variant=FACTORY) for lane in known}))
 
 
 def refresh_all(
@@ -117,11 +130,19 @@ def refresh_all(
         for lane in sorted(variants, key=lambda lane: records.get(lane, Record()).state is None):
             known = records.get(lane, Record())
             record, silence = _advance(server, lane, known, index, solved=solved)
-            records[lane] = record
+            records.pop(replace(lane, variant=FACTORY), None)
+            records[_confirmed(lane, record)] = record
             if silence:
                 silent[lane] = str(silence)
             solved |= {(s.base, s.cust) for s in (record.previous, record.state) if s}
     return silent
+
+
+def _confirmed(lane: Lane, record: Record) -> Lane:
+    """The lane under its real variant, as soon as that is known."""
+    if lane.variant != FACTORY or record.state is None:
+        return lane
+    return replace(lane, variant=parse(record.state.preload).variant)
 
 
 def refresh(server: UpdateServer, lane: Lane, record: Record, index: Index) -> Record:
@@ -155,8 +176,9 @@ def _advance(
     guesses = sorted(candidates(lane, index), key=lambda s: (s.base, s.cust) not in solved)
     fresh = [state for state in guesses if _digest(state) not in record.refused]
     refused = record.refused if fresh else frozenset()
+    limit = FACTORY_GUESSES if lane.variant == FACTORY else GUESSES
     answers = {}
-    for state in (fresh or guesses)[:GUESSES]:
+    for state in (fresh or guesses)[:limit]:
         answer = _follow(server, lane, state, None, index)
         if isinstance(answer, Record):
             return _newer(answer, record), None
@@ -201,13 +223,14 @@ def _ask(
 
 def _completed(offer: Offer, lane: Lane, index: Index) -> Offer | Refusal:
     """Add the packages that the server has left out. It still names their versions, and the index
-    knows the packages by name."""
+    knows the packages by name. A preload that is not there was never uploaded: the phone keeps
+    the one from the factory, and the offer is complete without it."""
     if None not in offer.ids:
         return offer
     known = {upload.version.text: upload.id for upload in [*index, *_custs(lane, index)]}
     names = astuple(offer.state)
     ids = tuple(number or known.get(name) for number, name in zip(offer.ids, names))
-    return Refusal.PARTIAL if None in ids else replace(offer, ids=ids)
+    return Refusal.PARTIAL if None in ids[:2] else replace(offer, ids=ids)
 
 
 def _newer(found: Record, known: Record) -> Record:
@@ -218,7 +241,8 @@ def _newer(found: Record, known: Record) -> Record:
     """
 
     def age(record: Record) -> tuple:
-        return (parse(record.state.base).number, record.ids or ()) if record.state else ()
+        ids = [number or 0 for number in record.ids or ()]
+        return (parse(record.state.base).number, ids) if record.state else ()
 
     return max(found, known, key=age)
 
@@ -230,27 +254,66 @@ def _digest(state: State) -> str:
 def candidates(lane: Lane, index: Index) -> Iterator[State]:
     """States the phone may be in, the most likely first.
 
+    If none of its preloads was ever uploaded, it still has the one from the factory. The likely
+    names for that are tried with the three newest releases.
+    """
+    custs = _custs(lane, index)
+    preloads = _newest_first(_preloads(lane, index))
+    releases = _releases(lane, custs, preloads, index)
+    if preloads:
+        parts = ((base, cust, _current(preloads, base, at)) for base, cust, at in releases)
+        yield from dict.fromkeys(
+            State(base.version.text, cust.version.text, preload.version.text)
+            for base, cust, preload in parts
+            if preload
+        )
+        return
+    newest = dict.fromkeys((base.version.text, cust.version.text) for base, cust, _ in releases)
+    for name in _factory_names(lane, custs, index) if newest else ():
+        yield from (State(base, cust, name) for base, cust in list(newest)[:3])
+
+
+def _releases(
+    lane: Lane, custs: list[Upload], preloads: list[Upload], index: Index
+) -> Iterator[tuple[Upload, Upload, int]]:
+    """Bases with the cust that went with them at a certain moment, the most likely release first.
+
     The upload of its newest preload is the last moment when a release was certainly made for this
     very lane. Next come the other moments when it got a package of its own, the latest first, and
-    then every other release of the base, each with the parts that were current then.
+    then every other upload of the base.
     """
     bases = _newest_first(_bases(lane, index))
     if not bases:
         return
-    custs = _custs(lane, index)
-    preloads = _newest_first(_preloads(lane, index))
     parts = preloads[:1] + _newest_first(preloads[1:] + custs)
     moments = [(_base_of(part, bases), part.id) for part in parts]
     moments += [(base, base.id) for base in bases]
-    seen = set()
     for base, moment in moments:
-        cust = _current(custs, base, moment)
-        preload = _current(preloads, base, moment)
-        if cust and preload:
-            state = State(base.version.text, cust.version.text, preload.version.text)
-            if state not in seen:
-                seen.add(state)
-                yield state
+        if cust := _current(custs, base, moment):
+            yield base, cust, moment
+
+
+def _factory_names(lane: Lane, custs: list[Upload], index: Index) -> list[str]:
+    """What the preload may be called that a phone came with and that was never uploaded.
+
+    Its number starts like that of the phone's first cust. For the variant and the last digit, the
+    names count that other phones of the same market and time started with, the usual ones first.
+    """
+    started: dict[tuple[str, str], Preload] = {}
+    for upload in index:
+        version = upload.version
+        same_market = _in_china(upload) == _in_china(lane)
+        if isinstance(version, Preload) and is_retail(upload) and same_market:
+            started.setdefault((version.model, version.tag), version)
+    origin = min(custs, key=lambda cust: cust.id).version.number
+    recent = [version for version in started.values() if version.number[0] >= origin[0] - 1]
+    usual = Counter((version.variant, version.number[3]) for version in recent)
+    number = ".".join(map(str, origin[:3]))
+    return [
+        f"{lane.model}-PRELOAD {number}.{last}({lane.tag}{variant})"
+        for (variant, last), _ in usual.most_common()
+        if lane.variant in (variant, FACTORY)
+    ]
 
 
 def _current(parts: list[Upload], base: Upload, moment: int) -> Upload | None:
@@ -297,22 +360,23 @@ def _custs(lane: Lane, index: Index) -> list[Upload]:
     custs = []
     for upload in index:
         cust = upload.version
-        if isinstance(cust, Cust) and _serves(cust, lane):
+        if isinstance(cust, Cust) and serves(cust, lane):
             text = cust.text.replace(cust.model, lane.model).replace(cust.tag, lane.tag)
             cust = Cust(lane.model, cust.number, lane.tag, text)
             custs.append(replace(upload, version=cust))
     return custs
 
 
-def _serves(cust: Cust, lane: Lane) -> bool:
-    """BKQ-ANXX serves BKQ-AN00 and all its siblings, and C901 a group of regions."""
+def serves(cust: Cust, lane: Lane) -> bool:
+    """Whether a cust is for this phone. BKQ-ANXX serves BKQ-AN00 and all its siblings, and C901 a
+    group of regions."""
     siblings, shared, _ = cust.model.partition("XX")
     right_model = lane.model.startswith(siblings) if shared else lane.model == cust.model
     return right_model and (cust.tag == lane.tag or region(lane.tag) in _SHARED.get(cust.tag, ()))
 
 
-def _in_china(lane: Lane) -> bool:
-    return lane.vendor_country.endswith("/cn")
+def _in_china(sold: Lane | Upload) -> bool:
+    return sold.vendor_country.endswith("/cn")
 
 
 def _bases(lane: Lane, index: Index) -> list[Upload]:

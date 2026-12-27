@@ -3,19 +3,23 @@ import json
 import os
 import tempfile
 import unittest
+import zipfile
 from collections import Counter, defaultdict
 from contextlib import redirect_stdout
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from honorfw import catalog, files
-from honorfw.api import KeysRefused, State
+from honorfw.api import KeysRefused, Offer, Refusal, State
 from honorfw.cdn import Package
 from honorfw.devices import REGIONS, Devices, FirmwareName
 from honorfw.http import GaveUp, Reply, Unanswered
 from honorfw.index import Index
 from honorfw.match import Lane, Record
+from tests import test_cli
+from tests.test_payload import RAW, Firmware, image, properties
 
 DEVICES = [
     {"name": "Magic7 Pro", "series": "Magic", "models": {"PTP-N49": "PTP-N49"}},
@@ -87,6 +91,14 @@ class PublishTest(unittest.TestCase):
         }
         series = {"name": "Magic", "models": [{"name": "Magic8", "regions": [region]}]}
         self.assertEqual(made, {"files": files, "series": [series]})
+        self.assertEqual(problems, {})
+
+    def test_a_phone_without_a_released_preload_has_two_files(self):
+        new = replace(record("PTP-N49 11.0.0.1(C431E1R2P1)"), ids=(100, 101, None))
+        made, problems = publish({("PTP-N49", "C431", "R2"): new})
+        [(_, _, build)] = catalog.builds(made)
+        self.assertEqual((build["variant"], build["files"]), ("R2", [100, 101]))
+        self.assertEqual(list(made["files"]), ["100", "101"])
         self.assertEqual(problems, {})
 
     def test_series_models_and_regions_are_in_picker_order(self):
@@ -161,28 +173,36 @@ class PublishTest(unittest.TestCase):
         order = [build["variant"] for _, _, build in catalog.builds(made)]
         self.assertEqual(order, ["R103", "R2", "R20", "R1", "R3"])
 
-    def test_unnamed_models_and_regions_are_reported_not_published(self):
+    def test_whatever_has_no_name_is_reported_and_goes_by_its_number(self):
         made, problems = publish(
             {
-                ("NEW-N01", "C431", "R2"): record("NEW-N01 11.0.0.1(C431E1R2P1)"),
-                ("PTP-N49", "C999", "R2"): record("PTP-N49 11.0.0.1(C999E1R2P1)"),
+                ("NEW-N01", "C431", "R2"): record("NEW-N01 11.0.0.1(C431E1R2P1)", 100),
+                ("PTP-N49", "C999", "R2"): record("PTP-N49 11.0.0.1(C999E1R2P1)", 200),
+                ("PTP-N49", "C431", "R2"): record("PTP-N49 11.0.0.1(C431E1R2P1)", 300),
             }
         )
-        self.assertEqual((made["files"], made["series"]), ({}, []))
+        shown = [(name, region["code"], region["name"]) for name, region, _ in catalog.builds(made)]
+        self.assertEqual(
+            shown,
+            [
+                ("Magic7 Pro", "C431", "Europe"),
+                ("Magic7 Pro", "C999", "Other region"),
+                ("NEW-N01", "C431", "Europe"),
+            ],
+        )
+        self.assertEqual([series["name"] for series in made["series"]], ["Magic", "Other"])
         self.assertEqual(
             problems,
-            {
-                "the model has no name": ["NEW-N01 C431"],
-                "region C999 has no name": ["PTP-N49 C999"],
-            },
+            {"phone without a name": ["NEW-N01 C431"], "region without a name": ["C999"]},
         )
 
     def test_a_series_that_does_not_exist_is_reported(self):
         devices = Devices([{"name": "GT", "series": "Gt", "models": {"PTP-N49": "PTP-N49"}}])
         with mock.patch(f"{__name__}.Devices", return_value=devices):
-            _, problems = publish(
+            made, problems = publish(
                 {("PTP-N49", "C431", "R2"): record("PTP-N49 11.0.0.1(C431E1R2P1)")}
             )
+        self.assertEqual([series["name"] for series in made["series"]], ["Other"])
         self.assertEqual(problems, {"unknown series 'Gt'": ["PTP-N49 C431"]})
 
     def test_a_build_with_a_dead_file_is_reported_not_published(self):
@@ -251,7 +271,7 @@ class PublishTest(unittest.TestCase):
 
 
 class NamingTest(unittest.TestCase):
-    def name(self, official: FirmwareName) -> tuple[Devices, list[str], dict]:
+    def name(self, official: FirmwareName) -> tuple[Devices, tuple[list[str], dict], dict]:
         phones, problems = Devices([]), defaultdict(list)
         confirmed = {
             ("NEW-N01", region, "R2"): record(f"NEW-N01 11.0.0.1({region}E1R2P1)")
@@ -261,32 +281,27 @@ class NamingTest(unittest.TestCase):
             mock.patch.object(catalog, "fetch_package"),
             mock.patch.object(catalog, "read_names", return_value={"NEW-N01": official}),
         ):
-            named = catalog._name_new_phones(mock.Mock(), confirmed, phones, problems)
-        return phones, named, dict(problems)
+            found = catalog._name_new_phones(mock.Mock(), confirmed, phones, problems)
+        return phones, found, dict(problems)
 
     def test_a_new_phone_gets_the_name_in_its_firmware(self):
-        phones, named, problems = self.name(FirmwareName("NEW-NX1", "HONOR Magic9", {}))
-        self.assertEqual(named, ["Magic9 (NEW-N01 C431)", "Magic9 (NEW-N01 C900)"])
+        phones, found, problems = self.name(FirmwareName("NEW-NX1", "HONOR Magic9", {}))
+        self.assertEqual(found, (["Magic9 (NEW-N01 C431)", "Magic9 (NEW-N01 C900)"], {}))
         self.assertEqual(phones.find("NEW-N01", "C900").label, "NEW-NX1")
         self.assertEqual(problems, {})
 
-    def test_a_region_without_an_english_name_does_not_stop_the_others(self):
-        official = FirmwareName("NEW-NX1", "荣耀新词", {"C431": "HONOR Magic9"})
-        phones, named, problems = self.name(official)
+    def test_a_name_with_an_unknown_word_only_yields_a_stand_in(self):
+        official = FirmwareName("NEW-NX1", "荣耀X90 新词", {"C431": "HONOR Magic9"})
+        phones, (named, stand_ins), problems = self.name(official)
         self.assertEqual(named, ["Magic9 (NEW-N01 C431)"])
         self.assertIsNone(phones.find("NEW-N01", "C900"))
-        self.assertEqual(problems, {"no English for 荣耀新词": ["NEW-N01 C900"]})
+        self.assertEqual(stand_ins, {("NEW-N01", "C900"): ("X90 (NEW-N01)", "NEW-NX1")})
+        self.assertEqual(problems, {"no English for 荣耀X90 新词": ["NEW-N01 C900"]})
 
     def test_a_known_phone_is_left_alone(self):
         confirmed = {("PTP-N49", "C431", "R2"): record("PTP-N49 11.0.0.1(C431E1R2P1)")}
         with mock.patch.object(catalog, "fetch_package") as fetch_package:
             catalog._name_new_phones(mock.Mock(), confirmed, Devices(DEVICES), defaultdict(list))
-        fetch_package.assert_not_called()
-
-    def test_a_region_without_a_label_is_not_worth_the_trouble(self):
-        confirmed = {("NEW-N01", "C999", "R2"): record("NEW-N01 11.0.0.1(C999E1R2P1)")}
-        with mock.patch.object(catalog, "fetch_package") as fetch_package:
-            catalog._name_new_phones(mock.Mock(), confirmed, Devices([]), defaultdict(list))
         fetch_package.assert_not_called()
 
     def test_a_lost_connection_ends_the_run(self):
@@ -298,9 +313,24 @@ class NamingTest(unittest.TestCase):
             catalog._name_new_phones(mock.Mock(), confirmed, Devices([]), defaultdict(list))
 
     def test_a_codename_is_no_name(self):
-        phones, named, problems = self.name(FirmwareName("NEW-NX1", "", {}))
+        phones, found, problems = self.name(FirmwareName("NEW-NX1", "", {}))
         self.assertIsNone(phones.find("NEW-N01", "C431"))
-        self.assertEqual((named, problems), ([], {}))  # publishing reports the model
+        self.assertEqual((found, problems), (([], {}), {}))  # publishing reports the phone
+
+
+class AbsentTest(unittest.TestCase):
+    def absent(self, *shown: tuple[str, str]) -> list[str]:
+        index = Index()
+        for number, tag in enumerate(("C00", "CHNC00", "C01")):
+            index.add(number, f"MTN-AN80-CUST 11.0.0.1({tag})", "all/cn")
+        return catalog._absent(index, {}, Devices(DEVICES), dict.fromkeys(shown, ""))
+
+    def test_a_phone_without_any_build_for_its_region_is_named(self):
+        lines = ["C00", "C01", "CHNC00"]
+        self.assertEqual(self.absent(), [f"X70 (MTN-AN80 {tag})" for tag in lines])
+
+    def test_one_firmware_line_of_a_region_is_enough(self):
+        self.assertEqual(self.absent(("MTN-AN80", "CHNC00")), ["X70 (MTN-AN80 C01)"])
 
 
 class UploadsTest(unittest.TestCase):
@@ -340,6 +370,17 @@ class NewestTest(unittest.TestCase):
         moved = record("LGN-AN10S 9.0.0.236(C00E214R102P1)")
         found = catalog.newest({Lane("LGN-AN10S", "C00", "all/cn", "R101"): moved})
         self.assertEqual(list(found), [("LGN-AN10S", "C00", "R102")])
+
+    def test_a_released_preload_is_newer_than_none(self):
+        complete = record("PTP-N49 11.0.0.1(C431E1R2P1)")
+        without = replace(complete, ids=(100, 101, None))
+        lanes = [
+            (Lane("PTP-N49", "C431", "def/eea", v), r)
+            for v, r in (("R2", complete), ("R3", without))
+        ]
+        for order in lanes, lanes[::-1]:
+            [(_, found)] = catalog.newest(dict(order)).values()
+            self.assertIs(found, complete)
 
     def test_lanes_without_a_build_are_left_out(self):
         self.assertEqual(catalog.newest({Lane("PTP-N49", "C431", "def/eea", "R2"): Record()}), {})
@@ -469,27 +510,143 @@ class PackagesTest(unittest.TestCase):
             catalog.Packages(self.client, last).files([100])
 
 
-class UpdateTest(unittest.TestCase):
-    """A whole run in a directory of its own, with HONOR's side replaced."""
+class InClone(unittest.TestCase):
+    """A directory of its own with the data files of a clone."""
 
-    MODELS = ("BAD-N01", "NEW-N01", "PTP-N49", "SIL-N01", "SIL-NXX", "TAG-560")
-
-    def setUp(self):
+    def prepare(self, packages: str, next_id: int) -> None:
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.addCleanup(os.chdir, Path.cwd())
         os.chdir(folder.name)
         Path("data").mkdir()
         Path("docs/data").mkdir(parents=True)
+        Path(catalog.PACKAGES).write_text(packages)
+        Path(catalog.SCAN).write_text(json.dumps({"next": next_id, "retry": []}))
+        Path(catalog.LANES).write_text("{}")
+        Path(catalog.DEVICES).write_text(json.dumps(DEVICES))
+
+    def update(self, client: object, server: object) -> str:
+        with redirect_stdout(io.StringIO()):
+            return catalog.update(client, server, catalog.load())
+
+
+class NewPhoneTest(InClone):
+    """A phone that nobody has heard of, from its first packages to its place on the page.
+
+    Only HONOR's two servers and the file system inside the firmware are replaced.
+    """
+
+    STATE = State(
+        "FAA-LGRP1-CHN 11.0.0.120(SP8)",
+        "FAA-AN00-CUST 11.0.0.115(C00)",
+        "FAA-AN00-PRELOAD 11.0.0.2(C00R101)",
+    )
+    PRODUCT = {
+        "hn_oem/FAA-AN00/prop/local.prop": (
+            "ro.config.marketing_name=荣耀700\nro.product.model=FAA-AN00\n".encode()
+        )
+    }
+
+    def setUp(self):
+        # How phones for China usually start out is what tells the name of the preload.
+        self.prepare("900\tOLD-AN00-PRELOAD 11.0.0.2(C00R101)\tall/cn\n", next_id=1000)
+        release = properties(os_version="17", security_patch="2026-12-01")
+        firmware = (
+            Firmware()
+            .add("vbmeta_system", release, (RAW, [(0, 1)]))
+            .add("product_h", image(1), (RAW, [(0, 1)]))
+            .zip()
+        )
+        self.cdn = test_cli.FakeServer({})
+        base, cust = (
+            self.with_version(firmware, self.STATE.base),
+            self.with_version(b"", self.STATE.cust),
+        )
+        self.cdn.add_package(1001, "base", base)
+        self.cdn.add_package(1002, "cust", cust, "_FAA-AN00_all_cn")
+        product = SimpleNamespace(read=self.PRODUCT.get)
+        patch = mock.patch("honorfw.devices.Erofs", return_value=product)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def with_version(self, firmware: bytes, version: str) -> bytes:
+        """The ZIP with the entry that names its release."""
+        output = io.BytesIO(firmware)
+        with zipfile.ZipFile(output, "a") as archive:
+            archive.writestr("VERSION.mbn", f"{version}\n")
+        return output.getvalue()
+
+    def recovery(self, model: str, vendor_country: str, state: State) -> Offer | Refusal:
+        """The update server. It leaves out the preload, which was never uploaded."""
+        if (model, vendor_country, state) != ("FAA-AN00", "all/cn", self.STATE):
+            return Refusal.UNREGISTERED
+        return Offer(state, (1001, 1002, None), "FAA-AN00 11.0.0.120(SP8C00E115R101P2)")
+
+    def test_one_run_finds_matches_names_sorts_and_publishes_it(self):
+        summary = self.update(self.cdn, self)
+        page = catalog.load()
+        [(series, phone, region, build)] = [
+            (series["name"], phone["name"], region, build)
+            for series in page["series"]
+            for phone in series["models"]
+            for region in phone["regions"]
+            for build in region["builds"]
+        ]
+        self.assertEqual((series, phone), ("Number", "700"))
+        self.assertEqual((region["code"], region["name"]), ("C00", "China"))
+        self.assertEqual((build["model"], build["label"]), ("FAA-AN00", "FAA-AN00"))
+        self.assertEqual(build["version"], "11.0.0.120(SP8)")
+        self.assertEqual((build["android"], build["patch"]), (17, "2026-12-01"))
+        self.assertEqual((build["variant"], build["files"]), ("R101", [1001, 1002]))
+        self.assertEqual(
+            [name for name, _, _ in page["files"].values()],
+            ["update_full_base.zip", "update_full_cust_FAA-AN00_all_cn.zip"],
+        )
+        self.assertEqual(
+            summary.splitlines(),
+            [
+                "- 2 new packages, up to id 1002",
+                "- 1 builds published, 1 of them new",
+                "- new on the page: 700 (FAA-AN00 C00)",
+                "- named from firmware: 700 (FAA-AN00 C00)",
+                "- not on the page: without a name (OLD-AN00 C00)",
+            ],
+        )
+
+    def test_an_unknown_word_in_its_name_does_not_keep_it_away(self):
+        path = "hn_oem/FAA-AN00/prop/local.prop"
+        text = self.PRODUCT[path].decode().replace("荣耀700", "荣耀700 新词版").encode()
+        with mock.patch.dict(self.PRODUCT, {path: text}):
+            summary = self.update(self.cdn, self)
+        series = catalog.load()["series"]
+        shown = [(each["name"], phone["name"]) for each in series for phone in each["models"]]
+        self.assertEqual(shown, [("Number", "700 (FAA-AN00)")])
+        self.assertIn("- no English for 荣耀700 新词版: FAA-AN00 C00", summary)
+        # As soon as the word is known, the phone gets its proper name
+        with mock.patch("honorfw.devices.VOCABULARY", (("荣耀", ""), ("新词版", "New Edition"))):
+            with mock.patch.dict(self.PRODUCT, {path: text}):
+                self.update(self.cdn, self)
+        self.assertEqual(catalog.load()["series"][0]["models"][0]["name"], "700 New Edition")
+
+
+class UpdateTest(InClone):
+    """A whole run with a surprise or two, and HONOR's side replaced."""
+
+    MODELS = ("BAD-N01", "NEW-N01", "PTP-N49", "SIL-N01", "SIL-NXX", "TAG-560")
+
+    def setUp(self):
         lines = (
             f"{number}\t{model}-PRELOAD 11.0.0.1(C431R2)\tdef/eea\n"
             for number, model in enumerate(self.MODELS, 1)
         )
-        others = "7\tPTP-LGRP2-OVS 11.0.0.1\t\n8\tDEM-N01-PRELOAD 11.0.0.1(C735R2)\tdemo/cn\n"
-        Path(catalog.PACKAGES).write_text("".join(lines) + others)
-        Path(catalog.SCAN).write_text('{"next": 9, "retry": []}')
-        Path(catalog.LANES).write_text("{}")
-        Path(catalog.DEVICES).write_text(json.dumps(DEVICES))
+        others = (
+            "7\tPTP-LGRP2-OVS 11.0.0.1\t\n"
+            "8\tDEM-N01-PRELOAD 11.0.0.1(C735R2)\tdemo/cn\n"
+            "9\tPTP-NXX-CUST 11.0.0.1(C431)\t\n"
+            "10\tOLD-NXX-CUST 11.0.0.1(C901)\t\n"
+            "11\tSIL-N01-CUST 11.0.0.1(C430)\topr/eea\n"
+        )
+        self.prepare("".join(lines) + others, next_id=12)
         names = {"NEW-N01": FirmwareName("NEW-NX1", "荣耀Magic9", {})}
         for target, replacement in {
             "scan": self.scan,
@@ -506,20 +663,19 @@ class UpdateTest(unittest.TestCase):
         self.addCleanup(patch.stop)
 
     def update(self) -> str:
-        with redirect_stdout(io.StringIO()):
-            return catalog.update(mock.Mock(), mock.Mock(), catalog.load())
+        return super().update(mock.Mock(), mock.Mock())
 
     def scan(self, client, index, cursor):
-        index.add(9, "PTP-N49-PRELOAD 11.0.0.2(C430R2)", "opr/eea")
-        cursor.next, cursor.retry = 12, [10]
-        return {10: Unanswered("timeout"), 12: ValueError("a strange file list")}
+        index.add(12, "PTP-N49-PRELOAD 11.0.0.2(C430R2)", "opr/eea")
+        cursor.next, cursor.retry = 15, [13]
+        return {13: Unanswered("timeout"), 14: ValueError("a strange file list")}
 
     def refresh_all(self, server, index, records, wanted):
         silent = {}
         for lane in wanted:
             if lane.model == "BAD-N01":
                 raise ValueError("a surprise")
-            if lane.model == "SIL-N01":
+            if lane.model == "SIL-N01" and lane.tag == "C431":
                 silent[lane] = "HTTP 500"
             elif lane.tag == "C431":
                 first_id = {"NEW-N01": 100, "PTP-N49": 200}[lane.model]
@@ -533,14 +689,15 @@ class UpdateTest(unittest.TestCase):
         self.assertEqual(
             summary.splitlines(),
             [
-                "- 1 new packages, up to id 11",
+                "- 1 new packages, up to id 14",
                 "- 2 builds published, 2 of them new",
+                "- new on the page: Magic9 (NEW-N01 C431), Magic7 Pro (PTP-N49 C431)",
                 "- named from firmware: Magic9 (NEW-N01 C431)",
-                "- not on the page: without a name (BAD-N01 C431), Magic7 Pro (PTP-N49 C430), "
-                "without a name (SIL-N01 C431)",
-                "- not asked about: SIL-NXX",
-                f"- {catalog.NO_ANSWER}: package 10, package 7",
-                "- a strange file list: package 12",
+                "- not on the page: without a name (BAD-N01 C431), without a name (OLD-NXX C901), "
+                "Magic7 Pro (PTP-N49 C430), without a name (SIL-N01 C430), "
+                "without a name (SIL-N01 C431), without a name (SIL-NXX C431)",
+                f"- {catalog.NO_ANSWER}: package 13, package 7",
+                "- a strange file list: package 14",
                 "- a surprise: BAD-N01",
                 f"- {catalog.NO_ANSWER} (HTTP 500): SIL-N01 C431 R2",
             ],
@@ -555,22 +712,22 @@ class UpdateTest(unittest.TestCase):
             written,
             [catalog.PACKAGES, catalog.SCAN, catalog.LANES, catalog.DEVICES, catalog.CATALOG],
         )
-        self.assertIn("9\tPTP-N49-PRELOAD 11.0.0.2(C430R2)", Path(catalog.PACKAGES).read_text())
-        self.assertEqual(Path(catalog.SCAN).read_text(), '{"next": 12, "retry": [10]}\n')
+        self.assertIn("12\tPTP-N49-PRELOAD 11.0.0.2(C430R2)", Path(catalog.PACKAGES).read_text())
+        self.assertEqual(Path(catalog.SCAN).read_text(), '{"next": 15, "retry": [13]}\n')
         self.assertIn("PTP-N49 C431 def/eea R2", Path(catalog.LANES).read_text())
         self.assertIn("NEW-NX1", Path(catalog.DEVICES).read_text())
 
     def test_an_unchanged_catalog_is_not_written_again(self):
-        self.update()
+        self.assertIn("- new on the page: ", self.update())
         with mock.patch.object(files, "write", side_effect=files.write) as write:
-            self.update()
+            self.assertNotIn("new on the page", self.update())
         self.assertNotIn(catalog.CATALOG, [call.args[0] for call in write.call_args_list])
 
     def test_each_place_is_reported_once(self):
         self.replace(
             "newest", lambda records: {("OLD-N01", "C431", v): (None, record("x")) for v in "12"}
         )
-        self.assertIn("- the model has no name: OLD-N01 C431\n", self.update() + "\n")
+        self.assertIn("- phone without a name: OLD-N01 C431\n", self.update() + "\n")
 
     def test_the_run_ends_without_touching_the_page_when_going_on_is_hopeless(self):
         self.update()
@@ -586,14 +743,14 @@ class UpdateTest(unittest.TestCase):
             return {}
 
         for problem in GaveUp("gave up"), KeysRefused("no"):
-            Path(catalog.SCAN).write_text('{"next": 9, "retry": []}')
+            Path(catalog.SCAN).write_text('{"next": 12, "retry": []}')
             with (
                 self.subTest(problem=problem),
                 mock.patch("honorfw.catalog.match.refresh_all", lose_connection),
                 self.assertRaises(type(problem)),
             ):
                 self.update()
-            self.assertIn('"next": 12', Path(catalog.SCAN).read_text())
+            self.assertIn('"next": 15', Path(catalog.SCAN).read_text())
             self.assertIn("NEW-N01 C431 def/eea R2", Path(catalog.LANES).read_text())
             self.assertEqual(Path(catalog.CATALOG).read_text(), page)
 
@@ -605,8 +762,8 @@ class UpdateTest(unittest.TestCase):
         self.replace("scan", lose_connection)
         with self.assertRaises(GaveUp):
             self.update()
-        self.assertIn("9\tPTP-N49-PRELOAD 11.0.0.2(C430R2)", Path(catalog.PACKAGES).read_text())
-        self.assertIn('"next": 12', Path(catalog.SCAN).read_text())
+        self.assertIn("12\tPTP-N49-PRELOAD 11.0.0.2(C430R2)", Path(catalog.PACKAGES).read_text())
+        self.assertIn('"next": 15', Path(catalog.SCAN).read_text())
         self.assertEqual(Path(catalog.LANES).read_text(), "{}")
 
     def test_a_run_without_a_single_answer_fails(self):

@@ -118,7 +118,7 @@ def _download(options: argparse.Namespace) -> None:
         published = json.loads(reply.body)
     phone, region, build = choose(published, options.model, options.region, options.variant)
     print(f"HONOR {phone} ({region['name']})")
-    print(_summary(build), flush=True)
+    _show(build)
     name = re.sub(r"[^\w.-]+", "_", f"{build['model']}_{build['version']}_{build['build']}")
     folder = Path(options.output, name)
     folder.mkdir(parents=True, exist_ok=True)
@@ -186,11 +186,11 @@ def _list(names: Mapping[str, str]) -> str:
     return ", ".join(f"{key} ({name})" for key, name in names.items())
 
 
-def _summary(build: Build) -> str:
-    return (
-        f"{build['model']} {build['version']} {build['build']}, "
-        f"Android {build['android']}, security patch {build['patch']}"
-    )
+def _show(build: Build, why: str = "HONOR has not released a preload for this phone") -> None:
+    release = f"Android {build['android']}, security patch {build['patch']}"
+    print(f"{build['model']} {build['version']} {build['build']}, {release}", flush=True)
+    if len(build["files"]) < len(catalog.ROLES):
+        _note(f"{why}, so the one on the phone stays")
 
 
 def fetch(client: Client, url: str, path: Path, size: int, sha256: str) -> None:
@@ -256,15 +256,17 @@ def _check(options: argparse.Namespace) -> None:
     record = match.refresh(server, lane, replace(known, ids=None), index)
     if record.ids is None:
         installed = ", ".join(astuple(known.state))
-        hint = "" if index else f". Some of the newest phones need a clone of {REPOSITORY} for this"
-        raise Failure(f"found no full firmware for a phone with {installed}{hint}")
+        raise Failure(f"HONOR has no full firmware for a phone with {installed}")
     packages = catalog.Packages(Client(), {})
     with _explained(record.build):
         [place] = catalog.newest({lane: record})
         build = catalog.describe(place, record, packages)
     if record.state == known.state:
         _note(f"{'the phone has' if options.adb else 'the catalog lists'} this build already")
-    print(_summary(build))
+    if index:
+        _show(build)
+    else:  # without a list of packages there is no telling whether it was ever released
+        _show(build, "HONOR leaves out the preload")
     for number, (name, _, _) in packages.files(build["files"]).items():
         print(cdn.file_url(number, name))
 
