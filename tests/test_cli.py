@@ -63,6 +63,12 @@ CATALOG = {
             "models": [
                 phone("X70", ("C00", "China", [build("MTN-AN00", "MTN-AN00", "R103")])),
                 phone("X70 Refresh", ("C00", "China", [build("MTN-AN00X", "MTN-AN00", "R103")])),
+                phone(
+                    "X80",
+                    ("C00", "China", [build("XEA-AN00", "XEA-AN00", "R101")]),
+                    ("DEMC819", "Worldwide, demo unit", [build("XEA-AN00", "XEA-AN00", "R101")]),
+                    ("GDAC01", "China, GoTone", [build("XEA-AN00", "XEA-AN00", "R201")]),
+                ),
             ],
         },
     ]
@@ -98,6 +104,14 @@ class ChooseTest(unittest.TestCase):
             with self.subTest(typed):
                 self.assertEqual(self.choose("ELZ-AN10", typed)[1], tag)
                 self.assertEqual(self.notes.getvalue(), "")
+
+    def test_the_number_in_a_company_code_is_no_region(self):
+        self.assertEqual(self.choose("XEA-AN00", "gdac01")[1], "GDAC01")
+        with self.assertRaisesRegex(cli.Failure, "does not come with C01"):
+            self.choose("XEA-AN00", "C01")
+
+    def test_a_demo_unit_goes_by_its_bare_code_too(self):
+        self.assertEqual(self.choose("XEA-AN00", "C819")[1], "DEMC819")
 
     def test_an_ambiguous_code_is_answered_with_the_choices(self):
         with self.assertRaisesRegex(

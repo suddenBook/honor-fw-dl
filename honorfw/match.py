@@ -16,15 +16,21 @@ from honorfw import files
 from honorfw.api import Offer, Refusal, State, UpdateServer
 from honorfw.http import GaveUp, Unanswered
 from honorfw.index import Index, Upload
-from honorfw.versions import Base, Cust, Preload, parse, region
+from honorfw.versions import (
+    DEMO,
+    Base,
+    Cust,
+    Preload,
+    edition,
+    parse,
+    prefix,
+)
 
 FACTORY = "factory"  # stands for the variant of a phone until the server has confirmed one
 GUESSES = 12  # the most a lane gets in one run
 FACTORY_GUESSES = 36  # a dozen names for the preload, each with three releases
 SIDE_BY_SIDE = 60  # a part uploaded this soon after a base still goes with it
-_RETAIL = {"", "CHN", "CN", "LAM"}  # what stands before the region code of phones sold in shops
 _SHARED = {"C901": {"C94", "C185", "C605", "C636"}, "C903": {"C186", "C363"}}  # one cust for all
-_TELEVISIONS = "TAG"  # the only model family that is neither a phone nor a tablet
 
 
 @dataclass(frozen=True, order=True)
@@ -89,25 +95,15 @@ def _record(entry: dict) -> Record:
     )
 
 
-def is_retail(upload: Upload) -> bool:
-    """Whether a package is a cust or preload for phones or tablets sold in shops, so not for a
-    television, a demo unit or a single company."""
-    version = upload.version
-    return (
-        not isinstance(version, Base)
-        and _prefix(version.tag) in _RETAIL
-        and _family(version.model) != _TELEVISIONS
-        and not upload.vendor_country.startswith("demo/")
-    )
-
-
 def lanes(index: Index, records: Mapping[Lane, Record]) -> list[Lane]:
-    """Every phone and tablet sold in shops, in all variants that the index or the server knows."""
+    """Every phone, tablet and television, in all variants that the index or the server knows."""
     known = {lane for lane, record in records.items() if record.build}
     phones = set()
     for upload in index:
         version = upload.version
-        if is_retail(upload) and "XX" not in version.model and version.tag not in _SHARED:
+        if isinstance(version, Base):
+            continue
+        if "XX" not in version.model and version.tag not in _SHARED:
             phone = Lane(version.model, version.tag, upload.vendor_country, FACTORY)
             phones.add(phone)
             if isinstance(version, Preload):
@@ -224,7 +220,11 @@ def _ask(
 def _completed(offer: Offer, lane: Lane, index: Index) -> Offer | Refusal:
     """Add the packages that the server has left out. It still names their versions, and the index
     knows the packages by name. A preload that is not there was never uploaded: the phone keeps
-    the one from the factory, and the offer is complete without it."""
+    the one from the factory, and the offer is complete without it.
+
+    Some demo units are offered the firmware from the shops, which is no build for a demo unit."""
+    if parse(offer.state.cust).tag != lane.tag:
+        return Refusal.NO_PATH
     if None not in offer.ids:
         return offer
     known = {upload.version.text: upload.id for upload in [*index, *_custs(lane, index)]}
@@ -286,7 +286,10 @@ def _releases(
     if not bases:
         return
     parts = preloads[:1] + _newest_first(preloads[1:] + custs)
-    moments = [(_base_of(part, bases), part.id) for part in parts]
+    moments = []
+    for part in parts:
+        if fitting := [base for base in bases if _fits(part.version, base.version)]:
+            moments.append((_base_of(part, fitting), part.id))
     moments += [(base, base.id) for base in bases]
     for base, moment in moments:
         if cust := _current(custs, base, moment):
@@ -297,14 +300,15 @@ def _factory_names(lane: Lane, custs: list[Upload], index: Index) -> list[str]:
     """What the preload may be called that a phone came with and that was never uploaded.
 
     Its number starts like that of the phone's first cust. For the variant and the last digit, the
-    names count that other phones of the same market and time started with, the usual ones first.
+    names count that other phones of the same market, edition and time started with, the usual ones
+    first.
     """
     started: dict[tuple[str, str], Preload] = {}
     for upload in index:
         version = upload.version
-        same_market = _in_china(upload) == _in_china(lane)
-        if isinstance(version, Preload) and is_retail(upload) and same_market:
-            started.setdefault((version.model, version.tag), version)
+        if isinstance(version, Preload) and _in_china(upload) == _in_china(lane):
+            if edition(version.tag) == edition(lane.tag):
+                started.setdefault((version.model, version.tag), version)
     origin = min(custs, key=lambda cust: cust.id).version.number
     recent = [version for version in started.values() if version.number[0] >= origin[0] - 1]
     usual = Counter((version.variant, version.number[3]) for version in recent)
@@ -324,13 +328,13 @@ def _current(parts: list[Upload], base: Upload, moment: int) -> Upload | None:
 
 
 def _fits(part: Cust | Preload, base: Base) -> bool:
-    """As a rule no part has a higher number than its base. A cust is made anew for every system
-    version, while a preload may still be the one of the version before."""
-    if part.number > base.number:
-        return False
+    """As a rule no part has a higher number than its base, but the cust of a demo unit may. A cust
+    is made anew for every system version, while a preload may still be the one of the version
+    before."""
     if isinstance(part, Cust):
-        return part.number[:2] == base.number[:2]
-    return part.number[0] >= base.number[0] - 1
+        in_order = part.number <= base.number or edition(part.tag) == DEMO
+        return in_order and part.number[:2] == base.number[:2]
+    return base.number[0] - 1 <= part.number[0] and part.number <= base.number
 
 
 def _base_of(part: Upload, bases: list[Upload]) -> Upload:
@@ -372,7 +376,7 @@ def serves(cust: Cust, lane: Lane) -> bool:
     group of regions."""
     siblings, shared, _ = cust.model.partition("XX")
     right_model = lane.model.startswith(siblings) if shared else lane.model == cust.model
-    return right_model and (cust.tag == lane.tag or region(lane.tag) in _SHARED.get(cust.tag, ()))
+    return right_model and (cust.tag == lane.tag or lane.tag in _SHARED.get(cust.tag, ()))
 
 
 def _in_china(sold: Lane | Upload) -> bool:
@@ -391,7 +395,7 @@ def _bases(lane: Lane, index: Index) -> list[Upload]:
         for upload in index
         if not isinstance(version := upload.version, Base)
         and version.model == lane.model
-        and (not _in_china(lane) or _prefix(version.tag) == _prefix(lane.tag))
+        and (not _in_china(lane) or prefix(version.tag) == prefix(lane.tag))
     ]
 
     def closeness(line: list[Upload]) -> float:
@@ -405,9 +409,10 @@ def _lines(lane: Lane, index: Index) -> list[list[Upload]]:
 
     A line belongs to the models it is named after. One named after no model at all belongs to
     those with a similar name: LGS bases run on LGE models. A model without any such line runs on
-    that of another one.
+    that of another one. Most company editions in China have lines of their own.
     """
-    market = "CHN" if _in_china(lane) else "OVS"
+    in_china = "ENT" if prefix(lane.tag) == "ENT" else "CHN"
+    market = in_china if _in_china(lane) else "OVS"
     lines: defaultdict[tuple[str, str], list[Upload]] = defaultdict(list)
     named = set()
     for upload in index:
@@ -427,11 +432,6 @@ def _lines(lane: Lane, index: Index) -> list[list[Upload]]:
 
 def _family(model: str) -> str:
     return model.partition("-")[0]
-
-
-def _prefix(tag: str) -> str:
-    """What stands before the region code: CHNC00 -> CHN."""
-    return tag.removesuffix(region(tag))
 
 
 def _newest_first(uploads: list[Upload]) -> list[Upload]:

@@ -7,18 +7,25 @@ from unittest.mock import patch
 
 from honorfw.cdn import Package
 from honorfw.devices import (
+    COMPANIES,
+    DEMOS,
+    REGIONS,
     SERIES,
+    UNKNOWN_COMPANIES,
     VOCABULARY,
     Device,
     Devices,
     FirmwareName,
     english,
+    home,
     names_in,
     read_names,
+    region_name,
     series,
     sort_key,
     stand_in,
 )
+from honorfw.versions import COMPANY, DEMO_REGIONS, edition
 
 DATA = Path(__file__).parent.parent / "data" / "devices.json"
 
@@ -32,6 +39,7 @@ OFFICIAL = {
     "荣耀Play9T Pro": "Play9T Pro",
     "荣耀畅玩60 Plus": "Play 60 Plus",
     "荣耀畅玩80m": "Play 80m",
+    "荣耀智慧屏5": "Vision 5",
     "荣耀平板X10 Pro": "Pad X10 Pro",
     "荣耀平板MagicPad3": "MagicPad3",
     "荣耀平板MagicPad 13": "MagicPad 13",
@@ -105,6 +113,7 @@ class SeriesTest(unittest.TestCase):
             "MagicPad3 Pro 12.3": "Pad",
             "WIN Pad": "Pad",
             "Note 20": "Pad",
+            "Vision 5": "TV",
             "XYZ-NX1": "Other",
         }
         self.assertEqual({name: series(name) for name in examples}, examples)
@@ -146,6 +155,44 @@ class SortKeyTest(unittest.TestCase):
     def test_names_that_do_not_show_their_series_come_last(self):
         self.assert_order("Pad", "MagicPad4", "Pad X7b", "Eye-Care Learning Tablet", "Note 20")
         self.assert_order("Magic V", "Magic V6", "Magic Vs", "V Purse")
+
+
+class RegionNameTest(unittest.TestCase):
+    def test_demo_units_and_companies_are_no_regions(self):
+        for tag, model, name in (
+            ("C185", "PTP-N49", "Middle East and Africa"),
+            ("CHNC00", "LGE-AN00", "China"),
+            ("C735", "PTP-AN10", "China, demo unit"),
+            ("CNC735", "ALP-AN00", "China, demo unit"),
+            ("DEMC819", "PTP-N49", "Worldwide, demo unit"),
+            ("ENTC185", "PTP-AN10", "China, company edition"),
+            ("ENTC227", "SER-AN00", "China, SF Express"),
+            ("ENTC215", "ELN-L09", "Iraq, census"),
+            ("C999", "PTP-N49", None),
+            ("DEMC999", "PTP-N49", None),
+        ):
+            with self.subTest(tag=tag):
+                self.assertEqual(region_name(tag, model), name)
+
+    def test_one_code_can_have_a_name_for_each_phone(self):
+        names = [region_name("ENTC269", model) for model in ("DVD-AN80", "SER-AN00")]
+        self.assertEqual(names, ["China, XPLUS", "China, Xinshenghui"])
+
+    def test_a_phone_is_called_what_it_is_called_in_the_shops(self):
+        homes = {"C431": "C431", "CNC00": "C00", "C735": "C00", "ENTC217": "C00"}
+        homes |= {"DEMC819": "C431", "DEMC999": "C431"}
+        self.assertEqual({tag: home(tag) for tag in homes}, homes)
+        for _, region in DEMOS.values():
+            self.assertIn(region, REGIONS)
+
+    def test_every_kind_of_demo_unit_has_a_name(self):
+        self.assertEqual(DEMOS.keys(), DEMO_REGIONS)
+
+    def test_the_lists_of_companies_hold_only_companies_and_each_of_them_once(self):
+        named = {code.partition("@")[0] for code in COMPANIES}
+        self.assertLessEqual(named, COMPANIES.keys())
+        self.assertEqual({edition(tag) for tag in named | UNKNOWN_COMPANIES}, {COMPANY})
+        self.assertFalse(named & UNKNOWN_COMPANIES)
 
 
 class DevicesTest(unittest.TestCase):
@@ -281,7 +328,7 @@ class DataTest(unittest.TestCase):
         for entry in self.entries:
             for key, label in entry["models"].items():
                 self.assertRegex(key, r"^[A-Z0-9]+-[A-Z0-9]+(@C\d+(,C\d+)*)?$")
-                self.assertRegex(label, r"^[A-Z0-9]+-[A-Z0-9]+$")
+                self.assertRegex(label, r"^[A-Z0-9]+(-[A-Z0-9]+)?$")
 
     def test_the_list_is_in_picker_order(self):
         places = [

@@ -137,6 +137,49 @@ class PublishTest(unittest.TestCase):
             [entry for entry in REGIONS.items() if entry[0] in ("C431", "C430", "C69")],
         )
 
+    def test_demo_units_and_company_editions_follow_the_regions(self):
+        tags = "GDAC01", "ENTC217", "C01", "ENTC185", "C735", "C00", "ENTC227"
+        made, problems = publish(
+            {
+                ("MTN-AN80", tag, "R2"): record(f"MTN-AN80 11.0.0.{number}({tag}E1R2P1)", number)
+                for number, tag in enumerate(tags, 100)
+            }
+        )
+        regions = made["series"][0]["models"][0]["regions"]
+        self.assertEqual(
+            [(region["code"], region["name"], region.get("edition")) for region in regions],
+            [
+                ("C00", "China", None),
+                ("C01", "China, China Mobile", None),
+                ("C735", "China, demo unit", "demo"),
+                ("ENTC185", "China, company edition", "company"),
+                ("ENTC217", "China, company edition", "company"),
+                ("ENTC227", "China, SF Express", "company"),
+                ("GDAC01", "China, China Mobile GoTone", "company"),
+            ],
+        )
+        self.assertEqual(problems, {})
+
+    def test_all_editions_of_a_phone_go_by_its_name_in_the_shops(self):
+        devices = Devices([{"name": "700", "series": "Number", "models": {"FAA-AN00@C00": "FAA"}}])
+        with mock.patch(f"{__name__}.Devices", return_value=devices):
+            made, problems = publish(
+                {
+                    ("FAA-AN00", tag, "R2"): record(f"FAA-AN00 11.0.0.1({tag}E1R2P1)")
+                    for tag in ("C00", "C735", "ENTC217")
+                }
+            )
+        self.assertEqual([name for name, _, _ in catalog.builds(made)], ["700"] * 3)
+        self.assertEqual(problems, {})
+
+    def test_a_company_that_nobody_has_looked_at_is_reported(self):
+        made, problems = publish(
+            {("MTN-AN80", "ENTC999", "R2"): record("MTN-AN80 11.0.0.1(ENTC999E1R2P1)")}
+        )
+        [(name, region, _)] = catalog.builds(made)
+        self.assertEqual((name, region["name"]), ("X70", "China, company edition"))
+        self.assertEqual(problems, {"company without a name": ["ENTC999 (MTN-AN80, package 101)"]})
+
     def test_every_tag_of_a_region_stands_for_itself_with_the_newest_first(self):
         versions = {"C00": "8.0.0.9", "CHNC00": "7.0.0.9", "CNC00": "10.0.0.1", "C01": "11.0.0.1"}
         made, _ = publish(
@@ -299,7 +342,10 @@ class NamingTest(unittest.TestCase):
         self.assertEqual(problems, {"no English for 荣耀X90 新词": ["NEW-N01 C900"]})
 
     def test_a_known_phone_is_left_alone(self):
-        confirmed = {("PTP-N49", "C431", "R2"): record("PTP-N49 11.0.0.1(C431E1R2P1)")}
+        confirmed = {
+            ("PTP-N49", tag, "R2"): record(f"PTP-N49 11.0.0.1({tag}E1R2P1)")
+            for tag in ("C431", "DEMC819", "ENTC217")
+        }
         with mock.patch.object(catalog, "fetch_package") as fetch_package:
             catalog._name_new_phones(mock.Mock(), confirmed, Devices(DEVICES), defaultdict(list))
         fetch_package.assert_not_called()
@@ -311,6 +357,40 @@ class NamingTest(unittest.TestCase):
             self.assertRaises(GaveUp),
         ):
             catalog._name_new_phones(mock.Mock(), confirmed, Devices([]), defaultdict(list))
+
+    def test_all_editions_of_a_new_phone_share_the_name_from_the_shops(self):
+        phones, problems = Devices([]), defaultdict(list)
+        confirmed = {
+            ("NEW-AN00", tag, "R2"): record(f"NEW-AN00 11.0.0.1({tag}E1R2P1)")
+            for tag in ("C735", "ENTC217", "C00")
+        }
+        for text, stand_ins in ("荣耀X90", {}), ("荣耀X90 新词", {("NEW-AN00", "C00")}):
+            official = FirmwareName("NEW-AN00", text, {})
+            with (
+                self.subTest(text),
+                mock.patch.object(catalog, "fetch_package"),
+                mock.patch.object(
+                    catalog, "read_names", return_value={"NEW-AN00": official}
+                ) as read,
+            ):
+                _, found = catalog._name_new_phones(mock.Mock(), confirmed, phones, problems)
+                read.assert_called_once()
+            self.assertEqual(set(found), set(stand_ins))
+            self.assertEqual(phones.find("NEW-AN00", "C00") is None, bool(stand_ins))
+            phones = Devices([])
+
+    def test_a_phone_that_is_not_in_the_shops_yet_is_named_for_the_page_only(self):
+        phones, problems = Devices([]), defaultdict(list)
+        confirmed = {("NEW-AN00", "C735", "R2"): record("NEW-AN00 11.0.0.1(C735E1R2P1)")}
+        official = FirmwareName("NEW-AN00", "荣耀X90", {})
+        with (
+            mock.patch.object(catalog, "fetch_package"),
+            mock.patch.object(catalog, "read_names", return_value={"NEW-AN00": official}),
+        ):
+            found = catalog._name_new_phones(mock.Mock(), confirmed, phones, problems)
+        self.assertEqual(found, ([], {("NEW-AN00", "C00"): ("X90", "NEW-AN00")}))
+        self.assertIsNone(phones.find("NEW-AN00", "C00"))
+        self.assertEqual(problems, {})
 
     def test_a_codename_is_no_name(self):
         phones, found, problems = self.name(FirmwareName("NEW-NX1", "", {}))
@@ -331,6 +411,18 @@ class AbsentTest(unittest.TestCase):
 
     def test_one_firmware_line_of_a_region_is_enough(self):
         self.assertEqual(self.absent(("MTN-AN80", "CHNC00")), ["X70 (MTN-AN80 C01)"])
+
+    def test_a_company_with_the_same_number_does_not_stand_for_a_region(self):
+        shown = ("MTN-AN80", "C00"), ("MTN-AN80", "GDAC01")
+        self.assertEqual(self.absent(*shown), ["X70 (MTN-AN80 C01)"])
+
+    def test_demo_units_and_company_editions_are_only_counted(self):
+        index = Index()
+        for number, tag in enumerate(("C735", "ENTC217", "ENTC244")):
+            index.add(number, f"MTN-AN80-CUST 11.0.0.1({tag})", "all/cn")
+        for shown, count in ((), 3), ((("MTN-AN80", "ENTC217"),), 2):
+            absent = catalog._absent(index, {}, Devices(DEVICES), dict.fromkeys(shown, ""))
+            self.assertEqual(absent, [f"demo units and company editions ({count})"])
 
 
 class UploadsTest(unittest.TestCase):
@@ -632,7 +724,7 @@ class NewPhoneTest(InClone):
 class UpdateTest(InClone):
     """A whole run with a surprise or two, and HONOR's side replaced."""
 
-    MODELS = ("BAD-N01", "NEW-N01", "PTP-N49", "SIL-N01", "SIL-NXX", "TAG-560")
+    MODELS = ("BAD-N01", "NEW-N01", "PTP-N49", "SIL-N01", "SIL-NXX")
 
     def setUp(self):
         lines = (
@@ -695,7 +787,8 @@ class UpdateTest(InClone):
                 "- named from firmware: Magic9 (NEW-N01 C431)",
                 "- not on the page: without a name (BAD-N01 C431), without a name (OLD-NXX C901), "
                 "Magic7 Pro (PTP-N49 C430), without a name (SIL-N01 C430), "
-                "without a name (SIL-N01 C431), without a name (SIL-NXX C431)",
+                "without a name (SIL-N01 C431), without a name (SIL-NXX C431), "
+                "demo units and company editions (1)",
                 f"- {catalog.NO_ANSWER}: package 13, package 7",
                 "- a strange file list: package 14",
                 "- a surprise: BAD-N01",

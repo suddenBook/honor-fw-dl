@@ -1,6 +1,18 @@
 import unittest
 
-from honorfw.versions import Base, Cust, Preload, parse, region, split_build
+from honorfw.versions import (
+    COMPANY,
+    DEMO,
+    RETAIL,
+    Base,
+    Cust,
+    Preload,
+    edition,
+    parse,
+    prefix,
+    region,
+    split_build,
+)
 
 
 class ParseTest(unittest.TestCase):
@@ -52,6 +64,17 @@ class RegionTest(unittest.TestCase):
         for tag, code in {"C431": "C431", "CHNC00": "C00", "CNC00": "C00", "LAMC25": "C25"}.items():
             with self.subTest(tag=tag):
                 self.assertEqual(region(tag), code)
+                self.assertEqual(prefix(tag) + code, tag)
+
+    def test_the_tag_tells_whom_a_firmware_is_for(self):
+        for kind, tags in {
+            RETAIL: ("C00", "C431", "CHNC00", "CNC01", "LAMC25"),
+            DEMO: ("C735", "CNC735", "DEMC819", "DEMC891", "DEMC999"),
+            COMPANY: ("ENTC217", "ENTC185", "GDAC01", "JSFC01"),
+        }.items():
+            for tag in tags:
+                with self.subTest(tag=tag):
+                    self.assertEqual(edition(tag), kind)
 
 
 class SplitBuildTest(unittest.TestCase):

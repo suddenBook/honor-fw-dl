@@ -110,6 +110,53 @@ label small,
   white-space: nowrap;
 }
 
+/* Opens the firmware for demo units or companies */
+summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-block: 0.36rem;
+  color: var(--quiet);
+  list-style: none;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary:hover {
+  color: var(--ink);
+}
+
+/* As far in as the name of the group, behind its arrow */
+details label {
+  margin-inline-start: 1.1rem;
+}
+
+/* A closed group stands for the pick inside it */
+details:not([open]):has(:checked) > summary {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* An arrow on what can be opened: to the side while it is closed, down when it is open */
+summary::before {
+  content: "";
+  box-sizing: border-box;
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border: solid;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: -45deg;
+}
+
+[open] > summary::before {
+  rotate: 45deg;
+  translate: 0.09rem -0.15rem;
+}
+
 fieldset:has(:checked, label:hover) label:not(:hover, :has(:checked)) {
   color: var(--quiet);
 }
@@ -151,7 +198,7 @@ fieldset:has(:checked) p {
 main:not(:has(:checked)) label {
   inline-size: fit-content;
   padding-block: 0.05em;
-  font-size: clamp(1.75rem, 5.6vh, 3.75rem);
+  font-size: clamp(1.75rem, 5.1vh, 3.75rem);
   font-weight: 300;
   letter-spacing: -0.03em;
   line-height: 1.12;
@@ -277,7 +324,18 @@ footer {
   }
 
   #region {
-    --width: 16.5rem;
+    --width: 17.5rem;
+  }
+
+  /* With its groups open, this list can be taller than the window, so it scrolls by itself. The
+     padding leaves room for the outline. */
+  #region > div {
+    inset-block-start: 1.5rem;
+    max-block-size: calc(100dvh - 3rem);
+    margin: -0.5rem;
+    padding: 0.5rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
 
   /* Room for the hint while the pick is open, and afterwards just for the codes */
@@ -301,7 +359,7 @@ footer {
 
   #result {
     --width: 30rem;
-    flex-shrink: 9;
+    flex-shrink: 999;
     min-inline-size: calc(18rem + var(--gap));
     padding-inline-end: 0;
   }
@@ -322,13 +380,19 @@ footer {
     border-block-end: 1px solid var(--line);
   }
 
-  label {
+  label,
+  summary {
     padding-block: 0.75rem;
     font-size: 1.25rem;
   }
 
-  fieldset:has(:checked):not([data-open], [data-keyboard]) label:not(:has(:checked)) {
+  fieldset:has(:checked):not([data-open], [data-keyboard]) :is(label, details):not(:has(:checked)),
+  fieldset:has(:checked):not([data-open], [data-keyboard]) [open] > summary {
     display: none;
+  }
+
+  fieldset:not([data-open], [data-keyboard]) details label:has(:checked) {
+    margin-inline-start: 0;
   }
 
   /* While a pick is being changed, nothing that depends on it is shown */
@@ -337,7 +401,7 @@ footer {
   }
 
   /* An arrow on what can be opened again */
-  label:has(:checked):not(:only-of-type)::after {
+  fieldset:has(label ~ label, label ~ details, details ~ details) label:has(:checked)::after {
     content: "";
     align-self: center;
     flex: none;

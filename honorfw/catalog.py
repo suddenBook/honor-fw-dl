@@ -13,13 +13,17 @@ from honorfw import files, match, versions
 from honorfw.api import KeysRefused, UpdateServer
 from honorfw.cdn import RangeFile, fetch_package, file_url
 from honorfw.devices import (
+    COMPANIES,
     OTHER,
     REGIONS,
     SERIES,
+    UNKNOWN_COMPANIES,
     Device,
     Devices,
     english,
+    home,
     read_names,
+    region_name,
     sort_key,
     stand_in,
 )
@@ -27,7 +31,7 @@ from honorfw.http import Client, GaveUp, Unanswered
 from honorfw.index import Cursor, Index, scan
 from honorfw.match import Lane, Record
 from honorfw.payload import Payload, android_release
-from honorfw.versions import Cust, Preload
+from honorfw.versions import COMPANY, DEMO, RETAIL, Base, Cust, Preload
 
 PACKAGES = "data/packages.tsv"
 SCAN = "data/scan.json"
@@ -160,21 +164,26 @@ def _name_new_phones(
 ) -> tuple[list[str], dict[tuple[str, str], tuple[str, str]]]:
     """Enter phones that are not in the device list yet, under the name in their own firmware.
 
-    Returns who has been named, and a name and label for those whose own has an unknown word.
+    Returns who has been named, and a name and label for the others: those whose own has an unknown
+    word, and those that are not in the shops yet, where the name may still change.
     """
     named, stand_ins = [], {}
     bases = {place[:2]: record.ids[0] for place, record in confirmed.items() if record.ids}
-    for (model, tag), number in bases.items():
-        region = versions.region(tag)
-        if phones.find(model, region):
+    shops_first = sorted(bases.items(), key=lambda item: versions.edition(item[0][1]) != RETAIL)
+    for (model, tag), number in shops_first:
+        region = home(tag)
+        if phones.find(model, region) or (model, region) in stand_ins:
             continue
         try:
             base = fetch_package(client, number)
             official = read_names(client, base, {model}).get(model) if base else None
             text = official.name(region) if official else ""
             if official and (name := english(text)):
-                phones.add(model, {region: name}, official.label)
-                named.append(f"{name} ({model} {tag})")
+                if versions.edition(tag) == RETAIL:
+                    phones.add(model, {region: name}, official.label)
+                    named.append(f"{name} ({model} {tag})")
+                else:
+                    stand_ins[model, region] = name, official.label
             elif official and text:  # publishing reports the phones without any name
                 problems[f"no English for {text}"].append(f"{model} {tag}")
                 stand_ins[model, region] = stand_in(text, model), official.label
@@ -199,20 +208,29 @@ def _absent(
     phones: Devices,
     shown: Mapping[tuple[str, str], str],
 ) -> list[str]:
-    """Phones and tablets that are sold in shops, as their packages show, but not on the page.
+    """What has packages but is not on the page. Demo units and company editions are only counted,
+    since the server offers nothing for many of them.
 
     One firmware line of a region is enough, since HONOR closes old lines when it opens new ones.
     A cust for a group of models or regions is covered by any phone on the page that it serves.
     """
-    covered = {(model, versions.region(tag)) for model, tag in shown}
+    covered = {
+        (model, versions.region(tag)) for model, tag in shown if versions.edition(tag) == RETAIL
+    }
     lanes = [lane for lane in match.lanes(index, records) if (lane.model, lane.tag) in shown]
-    sold = {(it.version.model, it.version.tag): it.version for it in index if match.is_retail(it)}
-    absent = []
-    for (model, tag), version in sorted(sold.items()):
-        served = isinstance(version, Cust) and any(match.serves(version, lane) for lane in lanes)
+    parts = (upload.version for upload in index if not isinstance(upload.version, Base))
+    made = {(part.model, part.tag): part for part in parts}
+    absent, others = [], 0
+    for (model, tag), part in sorted(made.items()):
+        if versions.edition(tag) != RETAIL:
+            others += (model, tag) not in shown
+            continue
+        served = isinstance(part, Cust) and any(match.serves(part, lane) for lane in lanes)
         if (model, versions.region(tag)) not in covered and not served:
             phone = phones.find(model, versions.region(tag))
             absent.append(f"{phone.name if phone else 'without a name'} ({model} {tag})")
+    if others:
+        absent.append(f"demo units and company editions ({others})")
     return absent
 
 
@@ -287,7 +305,8 @@ def publish(
     """Arrange the newest builds for the page.
 
     A build that cannot be shown in full is reported. The last published one stays in its place
-    if that is still complete. A phone or region without a name is reported too, but it is shown.
+    if that is still complete. A phone, region or company without a name is reported too, but it is
+    shown.
     """
     before = {
         (build["model"], region["code"], build["variant"]): build
@@ -297,7 +316,12 @@ def publish(
     zips = {}
     for place, record in confirmed.items():
         model, tag, _ = place
-        phone = _phone(model, versions.region(tag), phones, problems)
+        phone = _phone(model, home(tag), phones, problems)
+        if region_name(tag, model) is None:
+            problems["region without a name"].append(tag)
+        if versions.edition(tag) == COMPANY and tag not in UNKNOWN_COMPANIES.union(COMPANIES):
+            where = f"{tag} ({model}, package {record.ids[1]})"
+            problems["company without a name"].append(where)
         try:
             build = describe(place, record, packages)
         except HOPELESS:
@@ -328,9 +352,7 @@ def publish(
 
 
 def _phone(model: str, region: str, phones: Devices, problems: Problems) -> Device:
-    """The phone as the page shows it. Whatever has no name yet goes by its number."""
-    if region not in REGIONS:
-        problems["region without a name"].append(region)
+    """The phone as the page shows it. One without a name goes by its number."""
     phone = phones.find(model, region)
     if phone is None:
         problems["phone without a name"].append(f"{model} {region}")
@@ -374,18 +396,25 @@ def describe(place: Place, record: Record, packages: Packages) -> Build:
 
 
 def _regions(regions: dict[str, list[Build]], uploads: Counter[Place]) -> list[dict[str, Any]]:
-    """The tags of a phone in the order of their regions, and of one region the newest first."""
-    entries = [
-        {
-            "code": tag,
-            "name": REGIONS.get(versions.region(tag), "Other region"),
-            "builds": _default_first(tag, regions[tag], uploads),
-        }
-        for tag in sorted(regions)
-    ]
+    """The tags of a phone in the order of their regions, and of one region the newest first. Demo
+    units and company editions follow by their code."""
+    entries = []
+    for tag in sorted(regions):
+        found = _default_first(tag, regions[tag], uploads)
+        entry = {"code": tag, "name": region_name(tag, found[0]["model"]) or "Other region"}
+        if versions.edition(tag) != RETAIL:
+            entry["edition"] = versions.edition(tag)
+        entries.append(entry | {"builds": found})
     entries.sort(key=lambda entry: _numbers(entry["builds"][0]["version"]), reverse=True)
-    order = {region: place for place, region in enumerate(REGIONS)}
-    return sorted(entries, key=lambda e: order.get(versions.region(e["code"]), len(order)))
+    return sorted(entries, key=lambda entry: _position(entry["code"]))
+
+
+def _position(tag: str) -> tuple[int, int, str]:
+    """Where a tag stands in the list of a phone."""
+    edition, region = versions.edition(tag), versions.region(tag)
+    if edition != RETAIL:
+        return (RETAIL, DEMO, COMPANY).index(edition), 0, tag
+    return 0, list(REGIONS).index(region) if region in REGIONS else len(REGIONS), ""
 
 
 def _default_first(tag: str, builds: list[Build], uploads: Counter[Place]) -> list[Build]:

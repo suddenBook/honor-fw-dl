@@ -1,8 +1,8 @@
 # honor-fw-dl
 
-Official full firmware for HONOR phones and tablets: **https://suddenbook.github.io/honor-fw-dl/**
+Official full firmware for HONOR phones, tablets and televisions: **https://suddenbook.github.io/honor-fw-dl/**
 
-Pick your phone and its region to get the newest build. It has three files that belong together: base is the system, cust the part for your region, preload the preinstalled apps. A new phone may have no preload yet, because HONOR releases one only when it changes.
+Pick your phone and its region to get the newest build. It has three files that belong together: base is the system, cust the part for your region, preload the preinstalled apps. A new phone may have no preload yet, because HONOR releases one only when it changes. Firmware for demo units and for companies is below the regions.
 
 ## Command line
 

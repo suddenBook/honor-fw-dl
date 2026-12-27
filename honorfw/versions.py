@@ -9,6 +9,10 @@ _CUST = re.compile(rf"([A-Z0-9]+-[A-Z0-9]+)-CUST {_NUMBER}\(([A-Z]*C\d+)\)")
 _PRELOAD = re.compile(rf"([A-Z0-9]+-[A-Z0-9]+)-PRELOAD {_NUMBER}\(([A-Z]*C\d+)(R\d+)\)")
 _BUILD = re.compile(rf"\S+ {_NUMBER}\((SP\d+)?([A-Z]*C\d+\w*)\)")
 
+RETAIL, DEMO, COMPANY = "retail", "demo", "company"
+DEMO_REGIONS = {"C735", "C819", "C891"}
+_RETAIL_PREFIXES = {"", "CHN", "CN", "LAM"}
+
 
 @dataclass(frozen=True)
 class Base:
@@ -63,6 +67,22 @@ def parse(text: str) -> Base | Cust | Preload | None:
 def region(tag: str) -> str:
     """The bare region code inside a tag: CHNC00 -> C00."""
     return tag[tag.rindex("C") :]
+
+
+def prefix(tag: str) -> str:
+    """What stands before the region code: CHNC00 -> CHN."""
+    return tag.removesuffix(region(tag))
+
+
+def edition(tag: str) -> str:
+    """Whom a firmware is made for: everybody, the units on display in shops, or one company.
+
+    The region code of a company edition only counts the companies. ENTC185 is not for the region
+    C185.
+    """
+    if region(tag) in DEMO_REGIONS or prefix(tag) == "DEM":
+        return DEMO
+    return RETAIL if prefix(tag) in _RETAIL_PREFIXES else COMPANY
 
 
 def split_build(target: str) -> tuple[str, str]:

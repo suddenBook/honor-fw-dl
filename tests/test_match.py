@@ -1,7 +1,7 @@
 import json
 import tempfile
 import unittest
-from dataclasses import replace
+from dataclasses import astuple, replace
 from pathlib import Path
 from unittest import mock
 
@@ -14,7 +14,6 @@ from honorfw.match import (
     Lane,
     Record,
     candidates,
-    is_retail,
     lanes,
     refresh,
     refresh_all,
@@ -30,6 +29,7 @@ def index_of(*uploads: str) -> Index:
     """An index of uploads written as "id version name"; the vendor follows from the region."""
     vendors = {"C00": "all/cn", "C01": "cmcc/cn", "C735": "demo/cn", "C431": "def/eea"}
     vendors |= {"C636": "def/spcseas", "C94": "def/tr", "C25": "claro/la", "C819": "demo/normal"}
+    vendors |= {"C217": "all/cn"}
     index = Index()
     for upload in uploads:
         id, version = upload.split(" ", 1)
@@ -88,24 +88,24 @@ class LanesTest(unittest.TestCase):
         "4 BKQ-N19-PRELOAD 10.0.0.1(LAMC25R1)",
         "5 MTN-AN80-PRELOAD 10.0.0.1(C735R103)",
         "6 BSN-N51-PRELOAD 10.0.0.1(DEMC819R1)",
-        "7 MTN-AN80-PRELOAD 9.0.0.1(ENTC00R10)",
+        "7 MTN-AN80-PRELOAD 9.0.0.1(ENTC217R10)",
         "8 BKQ-ANXX-PRELOAD 11.0.0.1(C00R101)",
         "9 TAG-560-PRELOAD 7.1.0.7(C00R1)",
         "10 MTN-AN80-CUST 10.0.0.130(C00)",
         "11 MTN-LGRP7-CHN 10.0.0.135",
     )
 
-    def test_televisions_demo_units_and_company_editions_are_not_retail(self):
-        ids = [upload.id for upload in self.index if is_retail(upload)]
-        self.assertEqual(ids, [1, 2, 3, 4, 8, 10])
-
-    def test_only_phones_and_tablets_from_shops_have_lanes(self):
+    def test_every_device_with_a_model_number_of_its_own_has_lanes(self):
         self.assertEqual(
             lanes(self.index, {}),
             [
                 Lane("BKQ-N19", "LAMC25", "claro/la", "R1"),
+                Lane("BSN-N51", "DEMC819", "demo/normal", "R1"),
                 Lane("LGE-AN00", "CHNC00", "all/cn", "R7"),
                 LANE,
+                Lane("MTN-AN80", "C735", "demo/cn", "R103"),
+                Lane("MTN-AN80", "ENTC217", "all/cn", "R10"),
+                Lane("TAG-560", "C00", "all/cn", "R1"),
             ],
         )
 
@@ -126,6 +126,11 @@ class LanesTest(unittest.TestCase):
     def test_a_cust_tells_which_phones_it_serves(self):
         self.assertTrue(serves(parse("MTN-ANXX-CUST 10.0.0.111(C00)"), LANE))
         self.assertFalse(serves(parse("MTN-NXX-CUST 10.0.0.111(C901)"), LANE))
+
+    def test_a_cust_for_several_regions_serves_no_company_with_the_same_number(self):
+        shared = parse("MTN-N21-CUST 10.0.0.5(C901)")
+        self.assertTrue(serves(shared, Lane("MTN-N21", "C185", "def/meafnaf", "R1")))
+        self.assertFalse(serves(shared, Lane("MTN-N21", "ENTC185", "all/cn", "R1")))
 
 
 class CandidatesTest(unittest.TestCase):
@@ -184,6 +189,57 @@ class CandidatesTest(unittest.TestCase):
                     "102 MTN-AN80-PRELOAD 10.0.0.1(C00R103)",
                 )
                 self.assertEqual(list(candidates(LANE, index)), [])
+
+    def test_the_cust_of_a_demo_unit_may_have_a_higher_number_than_its_base(self):
+        uploads = (
+            "100 HLN-LGRP7-CHN 11.0.0.111(SP20)",
+            "101 HLN-AN00-CUST 11.0.0.113({tag})",
+            "102 HLN-AN00-PRELOAD 11.0.0.2({tag}R101)",
+        )
+        for tag, vendor_country, count in ("C735", "demo/cn", 1), ("C00", "all/cn", 0):
+            with self.subTest(tag=tag):
+                lane = Lane("HLN-AN00", tag, vendor_country, "R101")
+                index = index_of(*(upload.format(tag=tag) for upload in uploads))
+                self.assertEqual(len(list(candidates(lane, index))), count)
+
+    def test_company_editions_in_china_run_on_bases_of_their_own(self):
+        lane = Lane("BVL-AN00", "ENTC217", "all/cn", "R201")
+        uploads = (
+            "100 BVL-LGRP1-CHN 9.0.0.230",
+            "101 BVL-LGRP1-ENT 9.0.0.223",
+            "110 BVL-AN00-CUST 9.0.0.1(ENTC217)",
+            "111 BVL-AN00-PRELOAD 9.0.0.1(ENTC217R201)",
+            "112 BVL-LGRP1-CHN 9.0.0.230",
+        )
+        self.assertEqual(self.first(lane, *uploads)[0], "9.0.0.223")
+        special = Lane("BVL-AN00", "GDAC01", "all/cn", "R201")
+        uploads = [upload.replace("ENTC217", "GDAC01") for upload in uploads]
+        index = Index()
+        for upload in uploads:
+            id, version = upload.split(" ", 1)
+            index.add(int(id), version, "all/cn" if "GDAC01" in version else "")
+        self.assertEqual(next(candidates(special, index)).base, "BVL-LGRP1-CHN 9.0.0.230")
+
+    def test_a_company_edition_abroad_runs_on_the_bases_of_its_market(self):
+        lane = Lane("ELN-L09", "ENTC215", "egovcensus/iq", "R1")
+        uploads = (
+            "100 ELN-LGRP11-ENT 7.1.0.167",
+            "101 ELN-LGRP2-OVS 7.1.0.167",
+            "102 ELN-L09-CUST 7.1.0.7(ENTC215)",
+            "103 ELN-L09-PRELOAD 7.1.0.1(ENTC215R1)",
+        )
+        guess = next(candidates(lane, index_of(*uploads)))
+        self.assertEqual(guess.base, "ELN-LGRP2-OVS 7.1.0.167")
+
+    def test_a_part_goes_with_the_last_base_that_it_fits(self):
+        lane = Lane("MRK-AN00", "C735", "demo/cn", "R101")
+        uploads = (
+            "100 MRK-LGRP1-CHN 10.0.0.145",
+            "400 MRK-LGRP1-CHN 11.0.0.112",
+            "500 MRK-AN00-CUST 10.0.0.146(C735)",
+            "501 MRK-AN00-PRELOAD 10.0.0.2(C735R101)",
+        )
+        self.assertEqual(self.first(lane, *uploads)[0], "10.0.0.145")
 
     def test_a_preload_may_be_one_system_version_behind(self):
         for number, count in {"11.0.0.1": 0, "10.0.0.1": 1, "9.0.0.2": 1, "8.0.0.4": 0}.items():
@@ -305,6 +361,8 @@ class CandidatesTest(unittest.TestCase):
             "22 CCC-AN00-PRELOAD 10.0.0.1(C00R101)",
             "23 DDD-AN00-PRELOAD 11.0.0.1(C00R101)",
             "24 EEE-N31-PRELOAD 11.0.0.1(C431R201)",  # another market
+            "25 EEE-AN00-PRELOAD 11.0.0.1(C735R101)",  # another edition
+            "26 FFF-AN00-PRELOAD 11.0.0.4(C735R104)",
             "30 FAA-LGRP1-CHN 11.0.1.112(SP6)",
             "31 FAA-AN00-CUST 11.0.1.110(C00)",
             "60 FAA-LGRP1-CHN 11.0.1.120",
@@ -463,6 +521,31 @@ class RefreshTest(unittest.TestCase):
         server = FakeServer()
         record = refresh(server, LANE, Record(), index_of(*HISTORY, *bases))
         self.assertEqual((len(server.asked), len(record.refused)), (12, 12))
+
+
+class OtherEditionTest(unittest.TestCase):
+    """A demo unit may be offered the firmware of the phones in the shops."""
+
+    lane = Lane("MTN-AN80", "C735", "demo/cn", "R103")
+    index = index_of(*(upload.replace("(C00", "(C735") for upload in HISTORY))
+    demo = [
+        State(*(text.replace("(C00", "(C735") for text in astuple(state)))
+        for state in (FIRST, SECOND)
+    ]
+
+    def refresh(self, answers: dict[State, State]) -> Record:
+        server = mock.Mock()
+        server.recovery.side_effect = lambda model, vendor_country, state: (
+            Offer(answers[state], (1, 2, 3), "build") if state in answers else Refusal.UNREGISTERED
+        )
+        return refresh(server, self.lane, Record(), self.index)
+
+    def test_that_is_no_build_for_it(self):
+        self.assertIsNone(self.refresh(dict.fromkeys(self.demo, THIRD)).state)
+
+    def test_its_own_last_build_stands(self):
+        first, second = self.demo
+        self.assertEqual(self.refresh({first: second, second: THIRD}).state, second)
 
 
 class FactoryTest(unittest.TestCase):

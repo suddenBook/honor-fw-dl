@@ -23,7 +23,7 @@ from honorfw.http import Client, GaveUp, Unanswered
 from honorfw.index import Index
 from honorfw.match import Lane, Record
 from honorfw.payload import Payload, android_release
-from honorfw.versions import Preload
+from honorfw.versions import COMPANY, Preload
 
 PAGE = "https://suddenbook.github.io/honor-fw-dl/"
 REPOSITORY = "https://github.com/suddenBook/honor-fw-dl"
@@ -151,10 +151,12 @@ def choose(published: Catalog, model: str, region: str, variant: str | None) -> 
 def _in_region(number: str, code: str, entries: list[Entry]) -> list[Entry]:
     """The entries for a region tag. The bare code will do if only one tag contains it.
 
-    C00, CHNC00 and CNC00 all mean China, but their firmware must never be mixed up.
+    C00, CHNC00 and CNC00 all mean China, but their firmware must never be mixed up. A company
+    edition goes only by its full code, since the number in that is no region.
     """
     tags = {region["code"]: region["name"] for _, region, _ in entries}
-    fitting = [tag for tag in tags if code in (tag, versions.region(tag))]
+    regions = {tag: versions.region(tag) for tag in tags if versions.edition(tag) != COMPANY}
+    fitting = [tag for tag in tags if code in (tag, regions.get(tag))]
     if not fitting or (len(fitting) > 1 and code not in tags):
         start = f"{number} does not come with {code}, only" if code else f"{number} comes"
         raise Failure(f"{start} with these regions: {_list(tags)}")
