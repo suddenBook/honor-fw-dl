@@ -1,4 +1,4 @@
-"""The index of all known releases, and the scan that adds what is new on the CDN."""
+"""The index of all known packages, and the scan that adds what is new on the CDN."""
 
 import json
 import re
@@ -9,13 +9,13 @@ from functools import partial
 
 from honorfw import cdn, files, versions
 from honorfw.http import Client, GaveUp
-from honorfw.versions import Base, Cust, Preload
+from honorfw.versions import Base, Cust, Preload, Whole
 
 FRONTIER = 2000  # this many free ids in a row mean that nothing newer has been uploaded
 OVERLAP = 2000  # this many ids are looked up twice, since large packages take longer to appear
 BATCH = 100
 THREADS = 8
-_ROLES = {"base", "cust", "preload"}
+_ROLES = {"base", "cust", "preload", "combine"}  # the last one is that of some whole packages
 _VENDOR_COUNTRY = re.compile(r"update_full_(?:cust|preload)_[^_]+_([^_]+)_([^_.]+)")
 
 
@@ -24,12 +24,12 @@ class Upload:
     """A package on the CDN. Ids are given out in order, when an upload begins."""
 
     id: int
-    version: Base | Cust | Preload
+    version: Base | Cust | Preload | Whole
     vendor_country: str
 
 
 class Index:
-    """All known releases in the order of their upload. Test builds are left out."""
+    """All known packages in the order of their upload."""
 
     def __init__(self) -> None:
         self._uploads: dict[int, Upload] = {}
@@ -48,9 +48,18 @@ class Index:
         files.write(path, "".join(lines))
 
     def add(self, package_id: int, version: str, vendor_country: str) -> None:
-        """Record a package; a name that is not a release is ignored."""
+        """Record a package; a name that is not firmware is ignored."""
         if parsed := versions.parse(version):
             self._uploads[package_id] = Upload(package_id, parsed, vendor_country)
+
+    def releases(self) -> "Index":
+        """What the newest build of a phone can consist of: no test bases, no whole packages."""
+        index = Index()
+        for upload in self:
+            part = upload.version
+            if isinstance(part, (Cust, Preload)) or isinstance(part, Base) and not part.test:
+                index._uploads[upload.id] = upload
+        return index
 
     def __iter__(self) -> Iterator[Upload]:
         return (self._uploads[package_id] for package_id in sorted(self._uploads))
@@ -61,12 +70,13 @@ class Index:
 
 @dataclass
 class Cursor:
-    """Where the next scan starts, the ids before it that have not answered yet, and the day of the
-    last complete check."""
+    """Where the next scan starts, the ids before it that have not answered yet, the day of the last
+    complete check, and whether older builds are still waiting for their question."""
 
     next: int
     retry: list[int]
     checked: str = ""
+    behind: bool = False
 
     @classmethod
     def load(cls, path: str) -> "Cursor":
@@ -79,7 +89,7 @@ class Cursor:
 
 def vendor_country(file_name: str) -> str:
     """The part of a ZIP name that says who sells the phone where, such as "def/eea". It is empty
-    for bases and for custs that serve several regions."""
+    for bases, for whole packages and for custs that serve several regions."""
     match = _VENDOR_COUNTRY.match(file_name)
     return "/".join(match.groups()) if match else ""
 
@@ -115,9 +125,9 @@ def _failures(ids: Iterable[int], answers: Iterable[bool | Exception]) -> dict[i
 
 
 def _visit(client: Client, index: Index, package_id: int) -> bool | Exception:
-    """Look an id up, index its package if that is a full base, cust or preload, and tell whether
-    the id is in use. Whatever goes wrong with one package is returned instead of raised, so that
-    it does not keep the scan from the packages behind it."""
+    """Look an id up, index its package if that is a full base, cust or preload or a whole one, and
+    tell whether the id is in use. Whatever goes wrong with one package is returned instead of
+    raised, so that it does not keep the scan from the packages behind it."""
     try:
         package = cdn.fetch_package(client, package_id)
         if package and package.full and package.role in _ROLES:

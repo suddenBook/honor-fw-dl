@@ -1,5 +1,6 @@
 import json
 import unittest
+from dataclasses import replace
 
 from honorfw.api import URL, KeysRefused, Offer, Refusal, State, UpdateServer
 from honorfw.http import Reply, Unanswered
@@ -74,6 +75,15 @@ class RecoveryTest(unittest.TestCase):
         answer = offer()
         del answer["result"]["blVersionCheckResults"][1]["targetBlComponents"][2]
         self.assertIs(ask(FakeClient(answer)), Refusal.PARTIAL)
+
+    def test_a_test_build_is_an_offer_like_any_other(self):
+        base, build = "MTN-LGRP7-CHN 11.0.0.109(SP3log)", "MTN-AN80 11.0.0.109(SP3C00E112R103P1log)"
+        answer = offer()
+        system = answer["result"]["blVersionCheckResults"][1]
+        system["targetBlComponents"][0]["versionNumber"] = base
+        system["blVersionInfo"]["targetBlVersionNumber"] = build
+        found = ask(FakeClient(answer))
+        self.assertEqual((found.state, found.build), (replace(OFFERED, base=base), build))
 
     def test_refusals(self):
         self.assertIs(ask(FakeClient(verdict(-1))), Refusal.UNREGISTERED)

@@ -3,12 +3,14 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
 import signal
 import subprocess
 import sys
+import time
 import zipfile
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
@@ -16,9 +18,10 @@ from dataclasses import astuple, replace
 from pathlib import Path
 from typing import Any
 
-from honorfw import catalog, cdn, match, pki, versions
+from honorfw import catalog, cdn, match, pki, stock, update, versions
 from honorfw.api import KeysRefused, State, UpdateServer
 from honorfw.catalog import Build, Catalog
+from honorfw.history import Gone, History
 from honorfw.http import Client, GaveUp, Unanswered
 from honorfw.index import Index
 from honorfw.match import Lane, Record
@@ -70,13 +73,24 @@ def _parser() -> argparse.ArgumentParser:
     )
     commands = parser.add_subparsers(required=True, metavar="COMMAND")
 
-    download = commands.add_parser("download", help="download the newest build and check it")
+    listing = commands.add_parser("versions", help="list all versions for a phone")
+    _add_phone(listing)
+    listing.set_defaults(run=_versions)
+
+    download = commands.add_parser("download", help="download a build and check it")
     _add_phone(download)
+    download.add_argument(
+        "--version",
+        metavar="V",
+        help="such as 10.0.0.166 or 11.0.0.125SP2, if not the newest release",
+    )
+    _add_variant(download)
     download.add_argument("-o", "--output", metavar="DIR", default=".", help="where to save it")
     download.set_defaults(run=_download)
 
     check = commands.add_parser("check", help="ask HONOR for the newest build; needs ./pki")
     _add_phone(check, model_count="?")
+    _add_variant(check)
     check.add_argument("--adb", action="store_true", help="ask for the connected phone")
     check.set_defaults(run=_check, usage=check.error)
 
@@ -96,8 +110,18 @@ def _parser() -> argparse.ArgumentParser:
     source.add_argument("--adb", action="store_true", help="read the connected, rooted phone")
     keys.set_defaults(run=_extract_pki)
 
-    update = commands.add_parser("update", help="refresh the catalog, for maintainers")
-    update.set_defaults(run=_update)
+    weekly = commands.add_parser("update", help="refresh the catalog, for maintainers")
+    weekly.add_argument(
+        "--minutes",
+        metavar="N",
+        type=float,
+        default=math.inf,
+        help="ask HONOR about older builds only until the run is N minutes old",
+    )
+    weekly.add_argument(
+        "--older", action="store_true", help="only go on with the older builds, for a long search"
+    )
+    weekly.set_defaults(run=_update)
     return parser
 
 
@@ -106,17 +130,49 @@ def _add_phone(command: argparse.ArgumentParser, model_count: str | None = None)
     command.add_argument(
         "region", metavar="REGION", nargs="?", default="", help="such as C431 or CHNC00, or a list"
     )
+
+
+def _add_variant(command: argparse.ArgumentParser) -> None:
     command.add_argument("--variant", metavar="R103", help="preload variant, if not the usual one")
 
 
-def _download(options: argparse.Namespace) -> None:
-    client, address = Client(), f"{PAGE}data/catalog.json"
+def _versions(options: argparse.Namespace) -> None:
+    entries = _find(_lists(Client(), options.model), options.model, options.region)
+    phone, region, _ = entries[0]
+    print(f"HONOR {phone} ({region['name']})")
+    widths = [max(len(build[key]) for _, _, build in entries) for key in ("version", "build")]
+    for _, _, build in entries:
+        name = f"{build['version']:<{widths[0]}}  {build['build']:<{widths[1]}}"
+        print(f"{name}  {build['date']}  {_release(build)}")
+
+
+def _published(client: Client, name: str) -> Any:
+    """What a file of the page says."""
+    address = f"{PAGE}data/{name}.json"
     reply = client.get(address)
     if reply.status != 200:
         raise Failure(f"the list of firmware is missing from {address}")
     with _explained(address):
-        published = json.loads(reply.body)
-    phone, region, build = choose(published, options.model, options.region, options.variant)
+        return json.loads(reply.body)
+
+
+def _lists(client: Client, model: str) -> Catalog:
+    """All builds of the phones that a model number belongs to. It can be printed on several."""
+    files = [
+        phone["file"]
+        for series in _published(client, "phones")
+        for phone in series["phones"]
+        if model.upper() in phone["numbers"]
+    ]
+    return catalog.join(_published(client, f"phones/{file}") for file in files)
+
+
+def _download(options: argparse.Namespace) -> None:
+    client, version = Client(), options.version
+    published = _lists(client, options.model) if version else _published(client, "catalog")
+    phone, region, build = choose(
+        published, options.model, options.region, options.variant, version
+    )
     print(f"HONOR {phone} ({region['name']})")
     _show(build)
     name = re.sub(r"[^\w.-]+", "_", f"{build['model']}_{build['version']}_{build['build']}")
@@ -128,8 +184,33 @@ def _download(options: argparse.Namespace) -> None:
     print(f"Saved to {folder}")
 
 
-def choose(published: Catalog, model: str, region: str, variant: str | None) -> Entry:
-    """The build for a phone: the usual one, or the one with the given preload variant."""
+def choose(
+    published: Catalog, model: str, region: str, variant: str | None, version: str | None = None
+) -> Entry:
+    """The build for a phone: the first one, or the first with the given version and variant.
+
+    Now and then a version has several builds of a variant. As on the page, all its builds go by
+    their whole code then.
+    """
+    entries, key = _find(published, model, region), "variant"
+    if version:
+        entries = _of_version(version, entries)
+        if len({build["variant"] for _, _, build in entries}) < len(entries):
+            key = "build"
+    variants: dict[str, Entry] = {}
+    for entry in entries:
+        variants.setdefault(entry[2][key], entry)
+    usual, *others = variants
+    if variant is None and others:
+        _note(f"this is preload {usual}. For another, add --variant {' or '.join(others)}")
+    if (wanted := (variant or usual).upper()) not in variants:
+        name = f"{model.upper()} {version or ''}".strip()
+        raise Failure(f"{name} comes with these preload variants: {', '.join(variants)}")
+    return variants[wanted]
+
+
+def _find(published: Catalog, model: str, region: str) -> list[Entry]:
+    """All builds for a phone in a region, in their order on the page."""
     number = model.upper()
     entries = [
         entry
@@ -138,14 +219,7 @@ def choose(published: Catalog, model: str, region: str, variant: str | None) -> 
     ]
     if not entries:
         raise Failure(f"no firmware for {number}. All phones are listed at {PAGE}")
-    entries = _of_model(number, _in_region(number, region.upper(), entries))
-    variants = {build["variant"]: (phone, place, build) for phone, place, build in entries}
-    usual, *others = variants
-    if variant is None and others:
-        _note(f"this is preload {usual}. For another, add --variant {' or '.join(others)}")
-    if (wanted := (variant or usual).upper()) not in variants:
-        raise Failure(f"{number} comes with these preload variants: {', '.join(variants)}")
-    return variants[wanted]
+    return _of_model(number, _in_region(number, region.upper(), entries))
 
 
 def _in_region(number: str, code: str, entries: list[Entry]) -> list[Entry]:
@@ -184,15 +258,35 @@ def _of_model(number: str, entries: list[Entry]) -> list[Entry]:
     return [entry for entry in entries if entry[2]["model"] == model]
 
 
+def _of_version(version: str, entries: list[Entry]) -> list[Entry]:
+    """The entries for a version. The case of its letters and the brackets around a service pack do
+    not matter, since a shell needs quotes for brackets."""
+
+    def plain(name: str) -> str:
+        return re.sub(r"[()]", "", name).upper()
+
+    if found := [entry for entry in entries if plain(entry[2]["version"]) == plain(version)]:
+        return found
+    names = dict.fromkeys(build["version"] for _, _, build in entries)
+    if longer := [name for name in names if re.match(r"[\d.]+", name)[0] == version]:
+        raise Failure(f"{version} only comes as {', '.join(longer)}. Brackets can be left out")
+    _, region, build = entries[0]
+    place = f"{build['model']} {region['code']}"
+    raise Failure(f"no {version} for {place}. All are listed by: honorfw versions {place}")
+
+
 def _list(names: Mapping[str, str]) -> str:
     return ", ".join(f"{key} ({name})" for key, name in names.items())
 
 
 def _show(build: Build, why: str = "HONOR has not released a preload for this phone") -> None:
-    release = f"Android {build['android']}, security patch {build['patch']}"
-    print(f"{build['model']} {build['version']} {build['build']}, {release}", flush=True)
-    if len(build["files"]) < len(catalog.ROLES):
+    print(f"{build['model']} {build['version']} {build['build']}, {_release(build)}", flush=True)
+    if len(build["files"]) == 2:  # a single one holds everything
         _note(f"{why}, so the one on the phone stays")
+
+
+def _release(build: Build) -> str:
+    return f"Android {build['android']}, security patch {build['patch']}"
 
 
 def fetch(client: Client, url: str, path: Path, size: int, sha256: str) -> None:
@@ -253,16 +347,16 @@ def _check(options: argparse.Namespace) -> None:
         options.usage("give MODEL and REGION, or --adb alone")
     server = _update_server()
     lane, known = _connected_phone() if options.adb else _known_phone(options)
-    index = Index.load(catalog.PACKAGES) if Path(catalog.PACKAGES).exists() else Index()
+    index = Index.load(update.PACKAGES) if Path(update.PACKAGES).exists() else Index()
     # Without its ids, a record that comes back unchanged cannot pass for HONOR's answer.
-    record = match.refresh(server, lane, replace(known, ids=None), index)
+    record = match.refresh(server, lane, replace(known, ids=None), index.releases())
     if record.ids is None:
         installed = ", ".join(astuple(known.state))
         raise Failure(f"HONOR has no full firmware for a phone with {installed}")
     packages = catalog.Packages(Client(), {})
     with _explained(record.build):
-        [place] = catalog.newest({lane: record})
-        build = catalog.describe(place, record, packages)
+        [place] = stock.newest({lane: record})
+        build = catalog.describe(place, stock.offered(record), packages)
     if record.state == known.state:
         _note(f"{'the phone has' if options.adb else 'the catalog lists'} this build already")
     if index:
@@ -286,7 +380,7 @@ def _update_server() -> UpdateServer:
 
 def _local_catalog() -> Catalog:
     """The catalog of the clone in the current directory."""
-    if not Path(catalog.LANES).exists():
+    if not Path(update.LANES).exists():
         raise Failure(f"this needs a clone of {REPOSITORY}. Only check --adb works without one")
     with _explained(catalog.CATALOG):
         return catalog.load()
@@ -297,10 +391,18 @@ def _known_phone(options: argparse.Namespace) -> tuple[Lane, Record]:
     published = _local_catalog()
     _, region, build = choose(published, options.model, options.region, options.variant)
     place = build["model"], region["code"], build["variant"]
-    known = catalog.newest(match.load(catalog.LANES)).get(place)
-    if known is None:
-        raise Failure(f"{catalog.LANES} and {catalog.CATALOG} do not match. Run the update again")
-    return known
+    if known := stock.newest(match.load(update.LANES)).get(place):
+        return known
+    # HONOR offers nothing for a variant that another one has replaced, but it knows older builds
+    for lane, builds in _history().lanes.items():
+        for state in builds.known if (lane.model, lane.tag, lane.variant) == place else ():
+            if versions.compose(state) == (build["version"], build["build"]):
+                return lane, Record(state=state)
+    raise Failure(f"{update.LANES} and {catalog.CATALOG} do not match. Run the update again")
+
+
+def _history() -> History:
+    return History(update.BUILDS, Gone(Client(), update.GONE))
 
 
 def _connected_phone() -> tuple[Lane, Record]:
@@ -432,13 +534,20 @@ def _run_adb(*arguments: str) -> bytes:
 
 
 def _update(options: argparse.Namespace) -> None:
-    for stop in signal.SIGINT, signal.SIGTERM:  # however the run is stopped, it saves its finds
+    until = time.monotonic() + 60 * options.minutes
+    # However the run is stopped, even by closing its terminal, it saves its finds
+    for stop in signal.SIGINT, signal.SIGTERM, signal.SIGHUP:
         signal.signal(stop, signal.default_int_handler)
+    past = _history()
     try:
-        summary = catalog.update(Client(), _update_server(), _local_catalog())
+        summary = update.update(
+            Client(), _update_server(), past, _local_catalog(), until, options.older
+        )
     except GaveUp as problem:
-        raise GaveUp(f"the connection was lost, the page stays as it was; {problem}") from None
+        raise GaveUp(f"the connection was lost, the next run will go on; {problem}") from None
     print(summary)
     if path := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(path, "a", encoding="utf-8") as file:
             file.write(f"{summary}\n")
+    if past.trouble:  # all is published, but whoever has started the run should know
+        raise past.trouble

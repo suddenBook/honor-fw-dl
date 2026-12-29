@@ -9,11 +9,14 @@ from unittest import mock
 from honorfw import index
 from honorfw.http import GaveUp, Reply, Unanswered
 from honorfw.index import Cursor, Index, scan, vendor_country
+from tests.test_cdn import whole_package
 
 BASE = "MTN-LGRP7-CHN 10.0.0.175"
 CUST = "MTN-AN80-CUST 10.0.0.157(C00)"
 PRELOAD = "MTN-AN80-PRELOAD 9.0.0.1(C00R103)"
 CUST_FILE = "update_full_cust_MTN-AN80_all_cn.zip"
+TEST_BASE = "MTN-LGRP7-CHN 10.0.0.135(log)"
+WHOLE = f"{BASE} + {CUST} + {PRELOAD}"
 
 
 class FakeCdn:
@@ -33,11 +36,12 @@ class FakeCdn:
         role: str = "base",
         kind: str = "full",
         stored: bool = True,
+        content: bytes = b"",
     ) -> None:
         archive = io.BytesIO()
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as file:
             file.writestr("VERSION.mbn", version + "\n")
-        content = archive.getvalue()
+        content = content or archive.getvalue()
         self.files[f"v{id}/f1/full/filelist.xml"] = (
             f"<root><packageType>{kind}</packageType><packageSolution>{role}</packageSolution>"
             f"<files><file><spath>{name}</spath><size>{len(content)}</size></file></files></root>"
@@ -76,11 +80,24 @@ class IndexTest(unittest.TestCase):
             self.assertEqual(Path(path).read_text(), f"7\t{BASE}\t\n30\t{CUST}\tall/cn\n")
             self.assertEqual(list(Index.load(path)), list(original))
 
-    def test_names_that_are_not_releases_are_left_out(self):
+    def test_names_of_other_kinds_are_left_out(self):
         found = Index()
-        found.add(1, "MTN-LGRP7-CHN 10.0.0.135(log)", "")
+        found.add(1, "LightUpdate-OTA 26.8.0.116", "")
         found.add(2, "", "")
         self.assertEqual(len(found), 0)
+
+    def test_releases_are_all_but_test_bases_and_whole_packages(self):
+        original = Index()
+        for number, version in enumerate((BASE, TEST_BASE, WHOLE, CUST, PRELOAD)):
+            original.add(number, version, "all/cn")
+        with tempfile.TemporaryDirectory() as directory:
+            path = str(Path(directory, "packages.tsv"))
+            original.save(path)
+            saved = Index.load(path)
+        self.assertEqual(list(saved), list(original))
+        uploads = list(saved)
+        self.assertEqual(list(saved.releases()), [uploads[0], *uploads[3:]])
+        self.assertEqual(len(saved), 5)
 
     def test_vendor_country_comes_from_the_file_name(self):
         names = {
@@ -105,11 +122,21 @@ class ScanTest(unittest.TestCase):
         )
         self.assertEqual(cursor, Cursor(136, []))
 
+    def test_test_bases_and_whole_packages_are_added_too(self):
+        cdn, cursor = FakeCdn(), Cursor(100, [])
+        cdn.put(100, TEST_BASE)
+        content = whole_package(BASE, CUST, PRELOAD)
+        cdn.put(101, BASE, role="combine", content=content)
+        cdn.put(102, BASE, "update_full_combine.zip", content=content)
+        self.assertEqual(
+            run(cdn, cursor), [(100, TEST_BASE, ""), (101, WHOLE, ""), (102, WHOLE, "")]
+        )
+
     def test_other_packages_only_move_the_cursor(self):
         cdn, cursor = FakeCdn(), Cursor(100, [])
         cdn.put(101, BASE, kind="increment")
         cdn.put(102, BASE, role="dcota")
-        cdn.put(103, "MTN-LGRP7-CHN 10.0.0.135(log)")
+        cdn.put(103, "LightUpdate-OTA 26.8.0.116")
         cdn.put(104, BASE, stored=False)
         self.assertEqual(run(cdn, cursor), [])
         self.assertEqual(cursor, Cursor(105, []))
@@ -215,7 +242,8 @@ class ScanTest(unittest.TestCase):
             cursor = Cursor(12, [3, 4], "2026-12-28")
             cursor.save(path)
             self.assertEqual(
-                Path(path).read_text(), '{"next": 12, "retry": [3, 4], "checked": "2026-12-28"}\n'
+                Path(path).read_text(),
+                '{"next": 12, "retry": [3, 4], "checked": "2026-12-28", "behind": false}\n',
             )
             self.assertEqual(Cursor.load(path), cursor)
 

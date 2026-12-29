@@ -1,23 +1,29 @@
 import hashlib
 import io
 import json
+import math
 import os
+import re
 import signal
 import stat
 import subprocess
 import tempfile
 import unittest
 import zipfile
+from collections import Counter, defaultdict
 from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import astuple, replace
 from pathlib import Path
 from unittest import mock
 
-from honorfw import catalog, cli, match
+from honorfw import catalog, cli, match, stock, update
 from honorfw.api import KeysRefused, Offer, Refusal, State
+from honorfw.catalog import Known
 from honorfw.cdn import file_url
+from honorfw.history import History
 from honorfw.http import GaveUp, Reply, Unanswered
 from honorfw.match import Lane, Record
+from tests.helpers import FakeServer
 from tests.test_payload import RAW, Firmware, image, properties
 
 
@@ -61,8 +67,8 @@ CATALOG = {
         {
             "name": "X",
             "models": [
-                phone("X70", ("C00", "China", [build("MTN-AN00", "MTN-AN00", "R103")])),
                 phone("X70 Refresh", ("C00", "China", [build("MTN-AN00X", "MTN-AN00", "R103")])),
+                phone("X70", ("C00", "China", [build("MTN-AN00", "MTN-AN00", "R103")])),
                 phone(
                     "X80",
                     ("C00", "China", [build("XEA-AN00", "XEA-AN00", "R101")]),
@@ -143,6 +149,106 @@ class ChooseTest(unittest.TestCase):
                 self.choose(*arguments)
 
 
+class ChooseVersionTest(unittest.TestCase):
+    """The same with a list that has several versions, the newest first."""
+
+    LIST = {
+        "series": [
+            {
+                "name": "Magic",
+                "models": [
+                    phone(
+                        "Magic7 Pro",
+                        (
+                            "C431",
+                            "Europe",
+                            [
+                                build("PTP-N49", "PTP-N49", variant) | {"version": version}
+                                for version, variants in (
+                                    ("11.0.0.129", ("R2", "R103")),
+                                    ("11.0.0.107BETA(SP6)", ("R103",)),
+                                    ("10.0.0.162(SP5)", ("R2",)),
+                                    ("10.0.0.162(SP2)", ("R103", "R2")),
+                                    ("10.0.0.160(SP1)", ("R2",)),
+                                    ("10.0.0.160", ("R2",)),
+                                )
+                                for variant in variants
+                            ],
+                        ),
+                    )
+                ],
+            }
+        ]
+    }
+
+    def choose(self, version: str | None, variant: str | None = None) -> tuple[str, str]:
+        self.notes = io.StringIO()
+        with redirect_stderr(self.notes):
+            _, _, found = cli.choose(self.LIST, "PTP-N49", "C431", variant, version)
+        return found["version"], found["variant"]
+
+    def test_the_newest_version_of_a_variant_counts(self):
+        self.assertEqual(self.choose(None), ("11.0.0.129", "R2"))
+        self.assertEqual(self.choose(None, "R103"), ("11.0.0.129", "R103"))
+
+    def test_a_version_is_found_in_every_spelling(self):
+        for typed, version in {
+            "11.0.0.129": "11.0.0.129",
+            "10.0.0.162(SP2)": "10.0.0.162(SP2)",
+            "10.0.0.162SP2": "10.0.0.162(SP2)",
+            "10.0.0.162(sp5)": "10.0.0.162(SP5)",
+            "11.0.0.107betasp6": "11.0.0.107BETA(SP6)",
+        }.items():
+            with self.subTest(typed):
+                self.assertEqual(self.choose(typed)[0], version)
+
+    def test_the_version_without_a_service_pack_wins(self):
+        self.assertEqual(self.choose("10.0.0.160")[0], "10.0.0.160")
+
+    def test_a_number_that_only_exists_with_service_packs_is_not_guessed(self):
+        for typed, names in {
+            "10.0.0.162": r"10.0.0.162\(SP5\), 10.0.0.162\(SP2\)",
+            "11.0.0.107": r"11.0.0.107BETA\(SP6\)",
+        }.items():
+            with self.subTest(typed), self.assertRaisesRegex(cli.Failure, f"only comes as {names}"):
+                self.choose(typed)
+
+    def test_a_version_that_does_not_exist_is_answered_with_how_to_list_them(self):
+        for typed in "10.0.0.16", "11.0.0.129SP1", "R103":
+            answer = f"no {typed} for PTP-N49 C431. .*honorfw versions PTP-N49 C431"
+            with self.subTest(typed), self.assertRaisesRegex(cli.Failure, answer):
+                self.choose(typed)
+
+    def test_builds_that_only_differ_in_the_cust_go_by_their_whole_code(self):
+        entries = [
+            build("PTP-N49", "PTP-N49", code[-4:-2]) | {"version": "9.0.0.1", "build": code}
+            for code in ("C431E3R2P1", "C431E2R2P1", "C431E3R1P1")
+        ]
+        lists = {
+            "series": [
+                {"name": "Magic", "models": [phone("Magic7 Pro", ("C431", "Europe", entries))]}
+            ]
+        }
+        with mock.patch.object(self, "LIST", lists):
+            for variant, code in (None, "C431E3R2P1"), ("c431e2r2p1", "C431E2R2P1"):
+                with redirect_stderr(io.StringIO()) as notes:
+                    _, _, found = cli.choose(lists, "PTP-N49", "C431", variant, "9.0.0.1")
+                self.assertEqual(found["build"], code)
+                self.assertEqual("add --variant C431E2R2P1 or" in notes.getvalue(), not variant)
+            with self.assertRaisesRegex(cli.Failure, "variants: C431E3R2P1, C431E2R2P1, C431E3"):
+                self.choose("9.0.0.1", "R2")
+            # Among all versions the first build of a variant is meant
+            self.assertEqual(self.choose(None, "R2"), ("9.0.0.1", "R2"))
+
+    def test_version_and_variant_can_both_be_chosen(self):
+        self.assertEqual(self.choose("10.0.0.162SP2"), ("10.0.0.162(SP2)", "R103"))
+        self.assertIn("this is preload R103. For another, add --variant R2", self.notes.getvalue())
+        self.assertEqual(self.choose("10.0.0.162SP2", "r2"), ("10.0.0.162(SP2)", "R2"))
+        self.assertEqual(self.notes.getvalue(), "")
+        with self.assertRaisesRegex(cli.Failure, "10.0.0.162SP5 comes with .* variants: R2$"):
+            self.choose("10.0.0.162SP5", "R103")
+
+
 class MainTest(unittest.TestCase):
     def run_cli(self, *arguments: str, problem: Exception | None = None) -> tuple[int, str]:
         output = io.StringIO()
@@ -185,6 +291,7 @@ class MainTest(unittest.TestCase):
         for arguments in (
             [],
             ["download"],
+            ["versions"],
             ["check"],
             ["check", "PTP-N49", "C431", "--adb"],
             ["check", "--adb", "--variant", "R103"],
@@ -203,34 +310,6 @@ class InTemporaryFolder(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.addCleanup(os.chdir, Path.cwd())
         os.chdir(folder.name)
-
-
-class FakeServer:
-    """Stands in for the client. Files are at their address, everything else is a 404."""
-
-    def __init__(self, files: dict[str, bytes]) -> None:
-        self.files = files
-
-    def get(self, url: str, first: int | None = None, last: int | None = None) -> Reply:
-        if url not in self.files:
-            return Reply(404, {}, b"")
-        content = self.files[url]
-        if first is None:
-            return Reply(200, {}, content)
-        headers = {"Content-Range": f"bytes {first}-{last}/{len(content)}"}
-        return Reply(206, headers, content[first : last + 1])
-
-    def add_package(self, number: int, role: str, content: bytes, seller: str = "") -> list:
-        """Put a full package on the server, and return what a catalog says about its file."""
-        name, sha256 = f"update_full_{role}{seller}.zip", hashlib.sha256(content).hexdigest()
-        listing = (
-            f"<root><packageType>full</packageType><packageSolution>{role}</packageSolution>"
-            f"<files><file><spath>{name}</spath><size>{len(content)}</size>"
-            f"<sha256>{sha256}</sha256></file></files></root>"
-        )
-        self.files[file_url(number, "filelist.xml")] = listing.encode()
-        self.files[file_url(number, name)] = content
-        return [name, len(content), sha256]
 
 
 class CommandTest(InTemporaryFolder):
@@ -265,7 +344,7 @@ class CommandTest(InTemporaryFolder):
             patch = mock.patch(target, replacement)
             patch.start()
             self.addCleanup(patch.stop)
-        for stop in signal.SIGINT, signal.SIGTERM:
+        for stop in signal.SIGINT, signal.SIGTERM, signal.SIGHUP:
             self.addCleanup(signal.signal, stop, signal.getsignal(stop))
 
     def update_server(self, client: object, keys: str) -> "CommandTest":
@@ -275,15 +354,28 @@ class CommandTest(InTemporaryFolder):
     def recovery(self, model: str, vendor_country: str, state: State) -> Offer | Refusal:
         return self.answer
 
-    def publish(self, ids: tuple[int, int, int | None] = OFFER.ids) -> dict:
-        """A catalog with one build, made the way the weekly run makes it."""
+    def publish(
+        self,
+        ids: tuple[int, int, int | None] = OFFER.ids,
+        older: dict[catalog.Place, list[Known]] | None = None,
+    ) -> dict:
+        """Put a page online the way the weekly run makes it, with the build on offer and older
+        ones. Returns its catalog."""
         phones = catalog.Devices(
-            [{"name": "Magic7 Pro", "series": "Magic", "models": {"PTP-N49": "PTP-N49"}}]
+            [
+                {"name": "Magic7 Pro", "series": "Magic", "models": {"PTP-N49": "PTP-N49"}},
+                {"name": "Magic7 RSR", "series": "Magic", "models": {"PTP-N49P": "PTP-N49"}},
+            ]
         )
         record = Record(self.OFFER.build, ids, self.OFFER.state)
+        known = {("PTP-N49", "C431", "R2"): [stock.offered(record)]} | (older or {})
         packages = catalog.Packages(self.server, {})
-        place = ("PTP-N49", "C431", "R2")
-        return catalog.publish({place: record}, phones, packages, catalog.Counter(), {}, None)
+        with redirect_stdout(io.StringIO()):
+            made, _ = catalog.publish(known, phones, packages, Counter(), defaultdict(list))
+        for path in Path("docs/data").rglob("*.json"):
+            address = f"{cli.PAGE}data/{path.relative_to('docs/data')}"
+            self.server.files[address] = path.read_bytes()
+        return made
 
     def run_cli(self, *arguments: str) -> tuple[int, str]:
         output = io.StringIO()
@@ -294,7 +386,6 @@ class CommandTest(InTemporaryFolder):
     def test_download(self):
         published = self.publish()
         self.assertEqual(published["files"], self.files)
-        self.server.files[f"{cli.PAGE}data/catalog.json"] = json.dumps(published).encode()
         code, output = self.run_cli("download", "PTP-N49", "C431", "-o", "here")
         self.assertEqual(code, 0, output)
         self.assertIn("HONOR Magic7 Pro (Europe)", output)
@@ -310,14 +401,119 @@ class CommandTest(InTemporaryFolder):
         )
 
     def test_download_for_a_phone_without_a_released_preload(self):
-        published = self.publish(ids=(1, 2, None))
-        self.server.files[f"{cli.PAGE}data/catalog.json"] = json.dumps(published).encode()
-        code, output = self.run_cli("download", "PTP-N49", "C431")
+        self.publish(ids=(1, 2, None))
+        code, output = self.run_cli("download", "PTP-N49", "C431", "-o", "here")
         self.assertEqual(code, 0, output)
         self.assertEqual(output.count("HONOR has not released a preload for this phone"), 1)
-        [folder] = Path().iterdir()
+        [folder] = Path("here").iterdir()
         names = sorted(path.name for path in folder.iterdir())
         self.assertEqual(names, ["update_full_base.zip", "update_full_cust.zip"])
+
+    # Older builds, all in the same packages
+    OLDER = {
+        ("PTP-N49", "C431", "R103"): [
+            Known("10.0.0.162(SP2)", "C431E10R103P3", [[1], [2], [3]]),
+        ],
+        ("PTP-N49", "C431", "R2"): [
+            Known("11.0.0.129", "C431E5R2P1", [[1], [2], [3]], offered=True),
+            Known("10.0.0.162(SP2)", "C431E10R2P3", [[1], [2], [3]]),
+            Known("7.1.0.196", "C431E185R2P2", [[1]]),
+        ],
+        ("PTP-N49", "C185", "R3"): [Known("11.0.0.140", "C185E3R3P2", [[1], [2], [3]])],
+    }
+
+    def test_versions(self):
+        self.publish(older=self.OLDER)
+        code, output = self.run_cli("versions", "ptp-n49", "c431")
+        self.assertEqual(code, 0, output)
+        self.assertEqual(
+            output,
+            "HONOR Magic7 Pro (Europe)\n"
+            "11.0.0.129       C431E5R2P1     2026-11-27  Android 17, security patch 2026-11-01\n"
+            "10.0.0.162(SP2)  C431E10R2P3    2026-11-27  Android 17, security patch 2026-11-01\n"
+            "10.0.0.162(SP2)  C431E10R103P3  2026-11-27  Android 17, security patch 2026-11-01\n"
+            "7.1.0.196        C431E185R2P2   2026-11-27  Android 17, security patch 2026-11-01\n",
+        )
+
+    def test_versions_without_a_region_names_the_regions(self):
+        self.publish(older=self.OLDER)
+        code, output = self.run_cli("versions", "PTP-N49")
+        self.assertEqual(code, 1)
+        self.assertIn("comes with these regions: C431 (Europe), C185 (Middle East", output)
+
+    def test_a_number_on_several_phones_finds_the_lists_of_all(self):
+        other = {("PTP-N49P", "C721", "R2"): [Known("11.0.0.1", "C721E1R2P1", [[1], [2], [3]])]}
+        self.publish(older=other)
+        for region, name in ("C431", "Magic7 Pro (Europe)"), ("C721", "Magic7 RSR (Worldwide"):
+            code, output = self.run_cli("versions", "PTP-N49", region)
+            self.assertEqual(code, 0, output)
+            self.assertTrue(output.startswith(f"HONOR {name}"), output)
+
+    # A phone with a firmware of its own and the number of the first one printed on it
+    ANOTHER = {("PTP-N49P", "C431", "R2"): [Known("11.0.0.140", "C431E6R2P1", [[1], [2], [3]])]}
+
+    def test_only_the_lists_of_the_phone_are_loaded(self):
+        self.publish(older=self.ANOTHER)
+        del self.server.files[f"{cli.PAGE}data/phones/magic7-pro.json"]
+        code, output = self.run_cli("versions", "PTP-N49P", "C431")
+        self.assertEqual(code, 0, output)
+        self.assertTrue(output.startswith("HONOR Magic7 RSR (Europe)\n11.0.0.140"), output)
+
+    def test_a_firmware_model_only_comes_with_its_own_versions(self):
+        self.publish(older=self.ANOTHER)
+        code, output = self.run_cli("versions", "PTP-N49", "C431")
+        self.assertEqual(code, 0, output)
+        self.assertIn("printed on phones with other firmware: PTP-N49P (Magic7 RSR)", output)
+        self.assertEqual(re.findall(r"^[\d.]+", output, re.MULTILINE), ["11.0.0.129"])
+
+    def test_versions_of_an_unknown_phone(self):
+        self.publish()
+        code, output = self.run_cli("versions", "ABC-N49", "C431")
+        self.assertEqual(code, 1)
+        self.assertIn("no firmware for ABC-N49. All phones are listed at https://", output)
+
+    def test_download_an_older_version(self):
+        self.publish(older=self.OLDER)
+        arguments = "download", "PTP-N49", "C431", "-o", "here", "--version"
+        code, output = self.run_cli(*arguments, "10.0.0.162sp2", "--variant", "R103")
+        self.assertEqual(code, 0, output)
+        self.assertIn("PTP-N49 10.0.0.162(SP2) C431E10R103P3, Android 17", output)
+        folder = Path("here/PTP-N49_10.0.0.162_SP2__C431E10R103P3")
+        self.assertEqual(len(list(folder.iterdir())), 3)
+        code, output = self.run_cli(*arguments, "10.0.0.162")
+        self.assertEqual(code, 1)
+        self.assertIn("10.0.0.162 only comes as 10.0.0.162(SP2). Brackets can", output)
+
+    def test_a_test_build_is_only_downloaded_by_its_version(self):
+        test = Known("11.0.0.107BETA(SP6)", "C185E5R2P1", [[1], [2], [3]])
+        self.publish(older={("PTP-N49", "C185", "R2"): [test]})
+        arguments = "download", "PTP-N49", "C185", "-o", "here"
+        code, output = self.run_cli(*arguments)
+        self.assertEqual(code, 1)
+        self.assertIn("does not come with C185, only with these regions: C431 (Europe)", output)
+        code, output = self.run_cli(*arguments, "--version", "11.0.0.107BETASP6")
+        self.assertEqual(code, 0, output)
+
+    def test_download_a_whole_package(self):
+        self.publish(older=self.OLDER)
+        code, output = self.run_cli(
+            "download", "PTP-N49", "C431", "--version", "7.1.0.196", "-o", "here"
+        )
+        self.assertEqual(code, 0, output)
+        self.assertNotIn("Note", output)
+        [folder] = Path("here").iterdir()
+        self.assertEqual([path.name for path in folder.iterdir()], ["update_full_base.zip"])
+
+    def test_only_a_version_needs_the_lists(self):
+        self.publish()
+        for address in [address for address in self.server.files if "data/phones" in address]:
+            del self.server.files[address]
+        arguments = "download", "PTP-N49", "C431", "-o", "here"
+        self.assertEqual(self.run_cli(*arguments)[0], 0)
+        for command in [*arguments, "--version", "11.0.0.129"], ["versions", "PTP-N49", "C431"]:
+            code, output = self.run_cli(*command)
+            self.assertEqual(code, 1)
+            self.assertRegex(output, r"list of firmware is missing from .+/data/phones.json\n$")
 
     def test_download_keeps_to_its_folder_and_names_removed_files(self):
         published = self.publish()
@@ -328,7 +524,7 @@ class CommandTest(InTemporaryFolder):
         code, output = self.run_cli("download", "PTP-N49", "C431", "-o", "here/there")
         self.assertEqual(code, 1)
         self.assertIn("HONOR has removed https://", output)
-        self.assertEqual([path.name for path in Path().iterdir()], ["here"])
+        self.assertEqual({path.name for path in Path().iterdir()}, {"docs", "here"})
         self.assertEqual([path.name for path in Path("here").iterdir()], ["there"])
 
     def test_inspect_a_file_and_a_package(self):
@@ -387,14 +583,13 @@ class CommandTest(InTemporaryFolder):
         self.assertEqual(self.run_cli("extract", "nothing.zip")[0], 1)
         self.assertEqual(self.run_cli("extract", "99")[0], 1)
 
-    def prepare_clone(self) -> None:
+    def prepare_clone(self, older: dict[catalog.Place, list[Known]] | None = None) -> None:
         Path("data").mkdir()
-        Path("docs/data").mkdir(parents=True)
-        Path(catalog.PACKAGES).write_text("")
-        Path(catalog.CATALOG).write_text(json.dumps(self.publish()))
+        Path(update.PACKAGES).write_text("9\tXYZ-LGRP1-CHN 1.0.0.1\t\n")
+        self.publish(older=older)
         lane = Lane("PTP-N49", "C431", "def/eea", "R2")
         record = Record(self.OFFER.build, self.OFFER.ids, self.OFFER.state)
-        match.save(catalog.LANES, {lane: record})
+        match.save(update.LANES, {lane: record})
 
     def test_check_prints_what_honor_offers_now(self):
         self.prepare_clone()
@@ -424,10 +619,37 @@ class CommandTest(InTemporaryFolder):
 
     def test_check_wants_data_of_one_and_the_same_run(self):
         self.prepare_clone()
-        match.save(catalog.LANES, {})
+        match.save(update.LANES, {})
         code, output = self.run_cli("check", "PTP-N49", "C431")
         self.assertEqual(code, 1)
         self.assertIn("do not match", output)
+
+    def test_check_starts_from_an_older_build_if_the_variant_has_no_other(self):
+        name = "10.0.0.162", "C431E10R1P3"
+        self.prepare_clone(older={("PTP-N49", "C431", "R1"): [Known(*name, [[1], [2], [3]])]})
+        self.answer = self.OFFER
+        command = "check", "PTP-N49", "C431", "--variant", "R1"
+        code, output = self.run_cli(*command)
+        self.assertEqual(code, 1)
+        self.assertIn("do not match", output)
+        # Another phone can have a build with the same name
+        lanes = {
+            f"{family}-N49 C431 def/eea R1": {
+                "known": [[f"{family}-LGRP2-OVS 10.0.0.162", "10.0.0.10", "10.0.0.3"]]
+            }
+            for family in ("BKQ", "PTP")
+        }
+        Path(update.BUILDS).write_text(json.dumps(lanes))
+        with mock.patch.object(self, "recovery", side_effect=self.recovery) as recovery:
+            code, output = self.run_cli(*command)
+        self.assertEqual(code, 0, output)
+        state = State(
+            "PTP-LGRP2-OVS 10.0.0.162",
+            "PTP-N49-CUST 10.0.0.10(C431)",
+            "PTP-N49-PRELOAD 10.0.0.3(C431R1)",
+        )
+        self.assertEqual(recovery.call_args_list[0].args, ("PTP-N49", "def/eea", state))
+        self.assertIn("PTP-N49 11.0.0.129 C431E5R2P1, Android 17", output)
 
     def test_check_asks_for_the_connected_phone_without_a_clone(self):
         older = replace(self.STATE, base="PTP-LGRP2-OVS 11.0.0.100")
@@ -459,11 +681,28 @@ class CommandTest(InTemporaryFolder):
         self.assertEqual(output.count("https://update.hihonorcdn.com/"), 2)
         self.assertIn("HONOR leaves out the preload, so the one on the phone stays", output)
         Path("data").mkdir()
-        Path(catalog.PACKAGES).write_text(f"3\t{self.STATE.preload}\tdef/eea\n")
+        Path(update.PACKAGES).write_text(f"3\t{self.STATE.preload}\tdef/eea\n")
         with phone:
             code, output = self.run_cli("check", "--adb")
         self.assertEqual(code, 0, output)
         self.assertIn("/v3/f1/full/update_full_preload.zip", output)
+
+    def test_check_does_not_ask_about_test_builds(self):
+        self.prepare_clone()
+        self.answer = self.OFFER
+        newer = replace(self.STATE, cust="PTP-N49-CUST 11.0.0.6(C431)")
+        names = (
+            *astuple(self.STATE),
+            "PTP-LGRP2-OVS 11.0.0.140(log)",
+            newer.cust,
+            f"PTP-LGRP2-OVS 11.0.0.140 + {newer.cust}",
+        )
+        lines = (f"{number}\t{name}\tdef/eea\n" for number, name in enumerate(names, 1))
+        Path(update.PACKAGES).write_text("".join(lines))
+        with mock.patch.object(self, "recovery", side_effect=self.recovery) as recovery:
+            code, output = self.run_cli("check", "PTP-N49", "C431")
+        self.assertEqual(code, 0, output)
+        self.assertEqual({call.args[2] for call in recovery.call_args_list}, {self.STATE, newer})
 
     def test_a_catalog_that_is_not_json_is_one_message(self):
         self.prepare_clone()
@@ -485,30 +724,58 @@ class CommandTest(InTemporaryFolder):
         self.prepare_clone()
         Path("summary.md").write_text("before\n")
         with (
-            mock.patch("honorfw.catalog.update", return_value="- 3 new packages"),
+            mock.patch("honorfw.update.update", return_value="- 3 new packages"),
             mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": "summary.md"}),
         ):
             self.assertEqual(self.run_cli("update"), (0, "- 3 new packages\n"))
         self.assertEqual(Path("summary.md").read_text(), "before\n- 3 new packages\n")
 
+    def test_update_fails_after_its_summary_when_trouble_has_ended_the_search(self):
+        """All is published, but no other run must start at once, and somebody should hear of it."""
+        self.prepare_clone()
+        for trouble, code, message in (
+            (KeysRefused("expired"), 1, "HONOR refuses these keys"),
+            (GaveUp("no answer to 500 questions in a row"), 3, "no answer to 500 questions"),
+        ):
+
+            def run(client: object, server: object, history: History, *others: object) -> str:
+                history.trouble = trouble
+                return "- 3 new packages"
+
+            with self.subTest(trouble), mock.patch("honorfw.update.update", side_effect=run):
+                found, output = self.run_cli("update")
+                self.assertEqual((found, output.splitlines()[0]), (code, "- 3 new packages"))
+                self.assertIn(message, output)
+
+    def test_update_has_a_time_limit_for_older_builds_and_can_do_only_those(self):
+        self.prepare_clone()
+        for arguments, expected in (
+            ([], (math.inf, False)),
+            (["--minutes", "7", "--older"], (1000 + 7 * 60, True)),
+        ):
+            clock = mock.patch("time.monotonic", return_value=1000)
+            with clock, mock.patch("honorfw.update.update", return_value="") as weekly:
+                self.assertEqual(self.run_cli("update", *arguments), (0, "\n"))
+            self.assertEqual(weekly.call_args.args[4:], expected)
+
     def test_update_reacts_to_every_way_of_being_stopped(self):
         self.prepare_clone()
 
         def stopped(*arguments: object) -> None:
-            for stop in signal.SIGINT, signal.SIGTERM:
+            for stop in signal.SIGINT, signal.SIGTERM, signal.SIGHUP:
                 self.assertIs(signal.getsignal(stop), signal.default_int_handler)
             raise KeyboardInterrupt
 
         signal.signal(signal.SIGINT, signal.SIG_IGN)
-        with mock.patch("honorfw.catalog.update", side_effect=stopped):
+        with mock.patch("honorfw.update.update", side_effect=stopped):
             self.assertEqual(self.run_cli("update"), (130, "honorfw: stopped\n"))
 
     def test_update_fails_with_one_line_when_the_connection_is_lost(self):
         self.prepare_clone()
-        with mock.patch("honorfw.catalog.update", side_effect=GaveUp("gave up after 20 attempts")):
+        with mock.patch("honorfw.update.update", side_effect=GaveUp("gave up after 20 attempts")):
             code, output = self.run_cli("update")
         self.assertEqual((code, output.count("\n")), (3, 1))
-        self.assertIn("the connection was lost, the page stays as it was", output)
+        self.assertIn("the connection was lost, the next run will go on; gave up", output)
 
 
 class FetchTest(InTemporaryFolder):

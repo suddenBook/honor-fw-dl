@@ -2,15 +2,22 @@
 
 import errno
 import io
+import re
 import xml.etree.ElementTree as ET
 import zipfile
 from collections import deque
 from dataclasses import dataclass
+from email.utils import parsedate_to_datetime
+from typing import BinaryIO
 
-from honorfw.http import Client, Unanswered
+from honorfw.http import Client, Reply, Unanswered
+from honorfw.payload import CHUNK, Payload
 
 BASE_URL = "https://update.hihonorcdn.com/TDS/data/bl/files/"
 WINDOW = 66 * 1024  # covers the 64 KB that zipfile searches when an archive ends in a comment
+_WHOLE = "cota_version_in_hota.tag"  # a file that only the ZIP of a whole package has
+_CONVERTER = "demochange.tag"  # one that only bases for turning demo units into retail phones have
+_PART = re.compile(rb"ro\.comp\.hl\.product_(?:cust|preload)_version=(.+)")
 
 
 @dataclass(frozen=True)
@@ -54,6 +61,17 @@ def fetch_package(client: Client, package_id: int) -> Package | None:
 
 def _text(element: ET.Element, tag: str) -> str:
     return (element.findtext(tag) or "").strip()
+
+
+def is_due(package_id: int, week: int) -> bool:
+    """Whether it is the turn of a known package to be looked up again in this week of the year. It
+    has one about every fourth week."""
+    return package_id % 4 == week % 4
+
+
+def upload_day(reply: Reply) -> str:
+    """The day on which the file in a reply came to the CDN, such as "2026-11-27"."""
+    return parsedate_to_datetime(reply.headers["Last-Modified"]).date().isoformat()
 
 
 class RangeFile(io.RawIOBase):
@@ -116,14 +134,39 @@ def open_package(client: Client, package: Package) -> RangeFile:
     return RangeFile(client, file_url(package.id, package.name), package.size)
 
 
+def is_converter(firmware: BinaryIO) -> bool:
+    """Whether the ZIP of a base only turns demo units into retail phones. It goes by the name of
+    the base that it is made from."""
+    with zipfile.ZipFile(firmware) as archive:
+        return _CONVERTER in archive.namelist()
+
+
 def read_version(client: Client, package: Package) -> str:
     """The first line of VERSION.mbn, such as "MTN-LGRP7-CHN 10.0.0.175".
 
-    It is "" for a package without that file and for one whose ZIP is missing.
+    It is "" for a package without that file and for one whose ZIP is missing. In a whole package
+    the file names only the base, so cust and preload are added as their images name them. The
+    names in SOFTWARE_VER.mbn are not always the right ones.
     """
+    file = open_package(client, package)
     try:
-        with zipfile.ZipFile(open_package(client, package)) as archive:
+        with zipfile.ZipFile(file) as archive:
             text = archive.read("VERSION.mbn").decode("utf-8", "replace")
+            is_whole = package.role in ("base", "combine") and _WHOLE in archive.namelist()
     except (KeyError, zipfile.BadZipFile):  # zipfile reports a missing file as a bad one
         return ""
-    return text.partition("\n")[0].strip()
+    version = text.partition("\n")[0].strip()
+    if not is_whole:
+        return version
+    payload = Payload(file)
+    cust, preload = _part(payload, "version"), _part(payload, "preload")
+    if not cust:
+        raise ValueError("a whole package does not name its cust")
+    return f"{version} + {cust}" + (f" + {preload}" if preload else "")
+
+
+def _part(payload: Payload, image: str) -> str:
+    """The version of a cust or preload, from the properties at the start of its image. The image
+    of a cust is called "version"."""
+    found = _PART.search(payload.reader(image)(0, CHUNK))
+    return found[1].decode() if found else ""

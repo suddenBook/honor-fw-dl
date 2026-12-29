@@ -10,10 +10,14 @@ from honorfw.cdn import (
     RangeFile,
     fetch_package,
     file_url,
+    is_converter,
     open_package,
     read_version,
+    upload_day,
 )
 from honorfw.http import Reply, Unanswered
+from honorfw.payload import BLOCK
+from tests.test_payload import RAW, Firmware
 
 FILE = "<file><spath>{}</spath><operation>c</operation><sha256>{}</sha256><size>{}</size></file>"
 
@@ -39,6 +43,20 @@ def file_list(role, kind, *files):
     entries = "".join(FILE.format(*file) for file in files)
     text = f"<packageType>{kind}</packageType>{solution}<files>{entries}</files>"
     return f'<?xml version="1.0" encoding="utf-8"?>\n<root>{text}</root>'.encode()
+
+
+def whole_package(base, cust, preload):
+    """Base, cust and preload in one ZIP. Only the images tell which cust and preload these are."""
+    payload = Firmware()
+    for image, part, name in ("version", "cust", cust), ("preload", "preload", preload):
+        text = f"ro.build.type=user\nro.comp.hl.product_{part}_version={name}\n" if name else ""
+        payload.add(image, text.encode().ljust(BLOCK, b"\0"), (RAW, [(0, 1)]))
+    output = io.BytesIO(payload.zip())
+    with zipfile.ZipFile(output, "a") as archive:
+        archive.writestr("SOFTWARE_VER.mbn", "cust_version:XYZ-AN00-CUST 1.0.0.0(C00)\n")
+        archive.writestr("VERSION.mbn", f"{base}\n")
+        archive.writestr("cota_version_in_hota.tag", "")
+    return output.getvalue()
 
 
 def firmware(files, comment=b""):
@@ -79,6 +97,13 @@ class FetchPackageTest(unittest.TestCase):
         for listing in b"<html><body>Please wait", file_list("base", "full", ("a.zip", "", "?")):
             with self.subTest(listing=listing), self.assertRaises(Unanswered):
                 self.fetch(listing)
+
+
+class UploadDayTest(unittest.TestCase):
+    def test_the_day_is_that_in_greenwich(self):
+        for time in "00:00:01", "23:59:59":
+            reply = Reply(206, {"Last-Modified": f"Fri, 27 Nov 2026 {time} GMT"}, b"P")
+            self.assertEqual(upload_day(reply), "2026-11-27")
 
 
 class RangeFileTest(unittest.TestCase):
@@ -138,8 +163,8 @@ class RangeFileTest(unittest.TestCase):
 
 
 class ReadVersionTest(unittest.TestCase):
-    def read(self, content):
-        package = Package(7, "base", True, "a.zip", len(content), "")
+    def read(self, content, role="base"):
+        package = Package(7, role, True, "a.zip", len(content), "")
         self.site = Site({file_url(7, "a.zip"): content})
         return read_version(self.site, package)
 
@@ -157,10 +182,36 @@ class ReadVersionTest(unittest.TestCase):
         self.assertEqual(self.read(b""), "")
         self.assertEqual(read_version(Site({}), Package(7, "base", True, "a.zip", 999, "")), "")
 
+    def test_a_whole_package_is_named_after_all_its_parts(self):
+        base, cust = "XYZ-LGRP1-CHN 1.0.0.1(SP2)", "XYZ-AN00-CUST 1.0.0.1(C00)"
+        preload = "XYZ-AN00-PRELOAD 1.0.0.1(C00R4)"
+        for role in "base", "combine":
+            with self.subTest(role=role):
+                found = self.read(whole_package(base, cust, preload), role)
+                self.assertEqual(found, f"{base} + {cust} + {preload}")
+        self.assertEqual(self.read(whole_package(base, cust, "")), f"{base} + {cust}")
+        with self.assertRaisesRegex(ValueError, "does not name its cust"):
+            self.read(whole_package(base, "", preload))
+
+    def test_a_package_without_the_mark_or_of_another_role_is_not_whole(self):
+        content = whole_package("XYZ-LGRP1-CHN 1.0.0.1", "XYZ-AN00-CUST 1.0.0.1(C00)", "")
+        unmarked = content.replace(b"cota_version_in_hota.tag", b"cota_version_in_hota.not")
+        for role, archive in ("base", unmarked), ("cust", content):
+            with self.subTest(role=role):
+                self.assertEqual(self.read(archive, role), "XYZ-LGRP1-CHN 1.0.0.1")
+
     def test_no_answer_is_not_a_missing_version(self):
         package = Package(7, "base", True, "a.zip", 999, "")
         with self.assertRaises(Unanswered):
             read_version(Site({file_url(7, "a.zip"): b"cut off"}), package)
+
+    def test_a_base_that_turns_demo_units_into_retail_phones_has_a_tag(self):
+        for name, expected in ("demochange.tag", True), ("rollback_info.mbn", False):
+            content = firmware({"payload.bin": b"payload", "VERSION.mbn": "X 1\n", name: ""})
+            package = Package(7, "base", True, "a.zip", len(content), "")
+            file = open_package(Site({file_url(7, "a.zip"): content}), package)
+            with self.subTest(name=name):
+                self.assertEqual(is_converter(file), expected)
 
     def test_the_package_opens_as_a_zip(self):
         content = firmware({"a.txt": b"text"})

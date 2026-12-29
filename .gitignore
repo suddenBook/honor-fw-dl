@@ -17,6 +17,9 @@ device_id.txt
 downloads/
 extracted/
 
+# Drafts of files that are being saved
+*.new
+
 # Python
 __pycache__/
 .venv/

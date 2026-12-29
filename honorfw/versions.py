@@ -2,12 +2,20 @@
 
 import re
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
-_NUMBER = r"(\d+(?:\.\d+){3})"
-_BASE = re.compile(rf"([A-Z0-9]+)-([A-Z]GRP[A-Z]*\d+)-([A-Z]+) {_NUMBER}(?:\(SP(\d+)\))?")
-_CUST = re.compile(rf"([A-Z0-9]+-[A-Z0-9]+)-CUST {_NUMBER}\(([A-Z]*C\d+)\)")
-_PRELOAD = re.compile(rf"([A-Z0-9]+-[A-Z0-9]+)-PRELOAD {_NUMBER}\(([A-Z]*C\d+)(R\d+)\)")
-_BUILD = re.compile(rf"\S+ {_NUMBER}\((SP\d+)?([A-Z]*C\d+\w*)\)")
+if TYPE_CHECKING:
+    from honorfw.api import State
+
+_NUMBER = r"\d+(?:\.\d+){3}"
+_RELEASE = re.compile(rf"{_NUMBER}(?:\(SP\d+\))?")
+_BASE = re.compile(
+    r"([A-Z0-9]+)-([A-Z]GRP[A-Z]*\d+)-([A-Z]+) "
+    rf"({_NUMBER}[A-Z]*(?:\((?!\))(?:SP\d+)?(?:log)?\))?)"
+)
+_CUST = re.compile(rf"([A-Z0-9]+-[A-Z0-9]+)-CUST ({_NUMBER})\(([A-Z]*C\d+)\)")
+_PRELOAD = re.compile(rf"([A-Z0-9]+-[A-Z0-9]+)-PRELOAD ({_NUMBER})\(([A-Z]*C\d+)(R\d+)\)")
+_BUILD = re.compile(rf"\S+ ({_NUMBER})([A-Z]*)\((SP\d+)?([A-Z]*C\d+\w*?)(log)?\)")
 
 RETAIL, DEMO, COMPANY = "retail", "demo", "company"
 DEMO_REGIONS = {"C735", "C819", "C891"}
@@ -26,6 +34,7 @@ class Base:
     market: str
     number: tuple[int, ...]
     text: str
+    test: bool = False  # what is_test() says about its version
 
 
 @dataclass(frozen=True)
@@ -49,19 +58,40 @@ class Preload:
     text: str
 
 
-def parse(text: str) -> Base | Cust | Preload | None:
-    """Read a package version name; None for anything that is not a release, such as log builds."""
+@dataclass(frozen=True)
+class Whole:
+    """Base, cust and the preload of one variant in a single package, which goes by all three names.
+    The preload is None if its name is not known."""
+
+    base: Base
+    cust: Cust
+    preload: Preload | None
+    text: str
+
+
+def parse(text: str) -> Base | Cust | Preload | Whole | None:
+    """Read a package version name; None for anything but firmware, such as an AI model."""
     if match := _BASE.fullmatch(text):
-        family, group, market, number, service_pack = match.groups()
-        numbers = _numbers(number) + ((int(service_pack),) if service_pack else ())
-        return Base(family, group, market, numbers, text)
+        family, group, market, version = match.groups()
+        return Base(family, group, market, numbers(version), text, is_test(version))
     if match := _CUST.fullmatch(text):
         model, number, tag = match.groups()
-        return Cust(model, _numbers(number), tag, text)
+        return Cust(model, numbers(number), tag, text)
     if match := _PRELOAD.fullmatch(text):
         model, number, tag, variant = match.groups()
-        return Preload(model, _numbers(number), tag, variant, text)
+        return Preload(model, numbers(number), tag, variant, text)
+    if " + " in text:
+        parts = [parse(name) for name in text.split(" + ")]
+        if [type(part) for part in parts] in ([Base, Cust], [Base, Cust, Preload]):
+            base, cust, preload = [*parts, None][:3]
+            return Whole(base, cust, preload, text)
     return None
+
+
+def is_test(version: str) -> bool:
+    """Whether a version is one of HONOR's own for testing. These have letters behind the number or
+    "log" in the brackets, such as 11.0.0.107BETA(SP6) and 11.0.0.109(SP3log)."""
+    return not _RELEASE.fullmatch(version)
 
 
 def region(tag: str) -> str:
@@ -86,13 +116,30 @@ def edition(tag: str) -> str:
 
 
 def split_build(target: str) -> tuple[str, str]:
-    """Split "MTN-AN80 11.0.0.112(SP6C00E112R103P1)" into "11.0.0.112(SP6)" and "C00E112R103P1"."""
+    """Split "MTN-AN80 11.0.0.112(SP6C00E112R103P1)" into "11.0.0.112(SP6)" and "C00E112R103P1".
+
+    The name of a log build ends in its mark: 11.0.0.109(SP3C00E109R101P1log) has the version
+    11.0.0.109(SP3log).
+    """
     match = _BUILD.fullmatch(target)
     if not match:
         raise ValueError(f"not a build name: {target!r}")
-    number, service_pack, build = match.groups()
-    return (f"{number}({service_pack})" if service_pack else number), build
+    number, letters, service_pack, build, log = match.groups(default="")
+    marks = service_pack + log
+    return number + letters + (f"({marks})" if marks else ""), build
 
 
-def _numbers(number: str) -> tuple[int, ...]:
-    return tuple(int(part) for part in number.split("."))
+def compose(state: "State") -> tuple[str, str]:
+    """The version and build code of three packages, as split_build reads them from HONOR's name.
+
+    The build code holds the last numbers of cust and preload: 10.0.0.7(C185) and 10.0.0.3(C185R3)
+    make C185E7R3P3. An older preload can have the same last number.
+    """
+    cust, preload = parse(state.cust), parse(state.preload)
+    build = f"{cust.tag}E{cust.number[-1]}{preload.variant}P{preload.number[-1]}"
+    return state.base.partition(" ")[2], build
+
+
+def numbers(text: str) -> tuple[int, ...]:
+    """The numbers in a name. By these 9.0.0.5 comes before 10.0.0.1, and R2 before R103."""
+    return tuple(map(int, re.findall(r"\d+", text)))
