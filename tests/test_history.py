@@ -460,7 +460,8 @@ class DeletedPackageTest(RunAfterRun):
 
     def test_another_upload_of_the_same_package_will_do(self):
         again = "700 MTN-LGRP7-CHN 10.0.0.112"
-        self.assertEqual(self.search(FakeServer(), *HISTORY, again, END), [SECOND, FIRST])
+        ahead = mtn("10.0.0.112", "10.0.0.130", "10.0.0.1(C00R103)")
+        self.assertEqual(self.search(FakeServer(), *HISTORY, again, END), [SECOND, FIRST, ahead])
         self.assertNotIn(100, self.looked_up)  # the newest upload is the best bet
 
     def test_a_build_comes_back_when_its_deleted_part_is_uploaded_again(self):
@@ -468,8 +469,9 @@ class DeletedPackageTest(RunAfterRun):
         self.assertNotIn(FIRST, self.search(FakeServer(), *HISTORY, newer, END))
         again = "91000 MTN-LGRP7-CHN 10.0.0.112"
         first = replace(FIRST, preload="MTN-AN80-PRELOAD 10.0.0.2(C00R103)")
+        ahead = replace(first, cust="MTN-AN80-CUST 10.0.0.130(C00)")
         asked = self.search(FakeServer(), *HISTORY, newer, END, again)
-        self.assertCountEqual(asked, [FIRST, first])  # whatever would go with the base today
+        self.assertCountEqual(asked, [FIRST, first, ahead])  # all that would go with it today
 
     def test_a_package_counts_as_there_while_the_cdn_is_silent(self):
         self.silent = {100}

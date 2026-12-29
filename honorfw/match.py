@@ -455,20 +455,29 @@ def _current(parts: list[Upload], base: Upload, moment: int) -> Upload | None:
 def _in_force(parts: list[Upload], base: Upload, moment: int, confirmed: str = "") -> list[Upload]:
     """The parts that may have gone with a base at a certain moment: the current one, the last
     upload, the one that came at this very moment and the confirmed one. Mostly these are the same.
-    The parts are given and returned newest first."""
+    Now and then a cust is ahead of its base: it came before, but has a higher number. The last one
+    before the base may be such a cust. The parts are given and returned newest first."""
     latest = max(moment, base.id) + SIDE_BY_SIDE
+    there = [part for part in parts if part.id <= latest]
     known = [
         part
-        for part in parts
-        if part.id <= latest
-        and _fits(part.version, base.version, at_once=0 < part.id - base.id <= SIDE_BY_SIDE)
+        for part in there
+        if _fits(part.version, base.version, at_once=0 < part.id - base.id <= SIDE_BY_SIDE)
     ]
     usual = [_current(parts, base, moment), *known[:1]]
-    return [
+    before = (
         part
-        for part in known
-        if part in usual or part.id == moment or part.version.text == confirmed
-    ]
+        for part in there
+        if part.id < base.id
+        and isinstance(part.version, Cust)
+        and part.version.number[:2] == base.version.number[:2]
+    )
+    last = next(before, None)
+    if last and last.version.number > base.version.number:
+        usual.append(last)
+    chosen = {part.id for part in usual if part}
+    chosen |= {part.id for part in known if moment == part.id or part.version.text == confirmed}
+    return [part for part in there if part.id in chosen]
 
 
 def _fits(part: Cust | Preload, base: Base, at_once: bool = False) -> bool:

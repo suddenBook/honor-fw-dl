@@ -540,11 +540,24 @@ class CombinationsTest(unittest.TestCase):
         expected["10.0.0.112 10.0.0.111 10.0.0.2"] = 50_000
         self.assertEqual(self.combine(LANE, *uploads, confirmed=confirmed), expected)
 
-    def test_a_cust_may_have_a_higher_number_if_it_follows_its_base_at_once(self):
-        for id, count in (99, 0), (160, 1), (161, 0):
+    def test_a_cust_may_have_a_higher_number_if_it_came_first_or_follows_its_base_at_once(self):
+        for id, count in (99, 1), (160, 1), (161, 0):
             cust = f"{id} MTN-AN80-CUST 10.0.0.115(C00)"
             with self.subTest(id=id):
                 self.assertEqual(len(self.combine(LANE, HISTORY[0], HISTORY[2], cust)), count)
+
+    def test_only_the_last_cust_before_a_base_can_be_ahead_of_it(self):
+        uploads = (
+            "10 MTN-AN80-PRELOAD 10.0.0.1(C00R103)",
+            "1000 MTN-LGRP7-CHN 10.0.0.139",
+            "1001 MTN-AN80-CUST 10.0.0.142(C00)",
+            "7000 MTN-LGRP7-CHN 10.0.0.140",
+        )
+        found = self.combine(LANE, *uploads)
+        self.assertEqual(found["10.0.0.140 10.0.0.142 10.0.0.1"], 7000)
+        found = self.combine(LANE, *uploads, "5000 MTN-AN80-CUST 10.0.0.138(C00)")
+        self.assertNotIn("10.0.0.140 10.0.0.142 10.0.0.1", found)
+        self.assertIn("10.0.0.140 10.0.0.138 10.0.0.1", found)
 
 
 class RefreshTest(unittest.TestCase):
