@@ -2,7 +2,7 @@
 {"name": "Magic9", "series": "Magic", "models": {"MLY-AN00": "MLY-AN00"}},
 {"name": "Magic9 Lite", "series": "Magic", "models": {"ODN-N51S@C430,C431,C433": "ODN-NX1M"}},
 {"name": "Magic9 Lite+", "series": "Magic", "models": {"BSN-N03@C25,C69": "BSN-NX3", "BSN-N33@C212,C605": "BSN-NX3", "BSN-N51": "BSN-NX1M"}},
-{"name": "Magic9 Pro Max", "series": "Magic", "models": {"WKL-AN20": "WKL-AN20", "WKL-AN80@C00": "WKL-AN80", "WKL-N59@C185,C363,C431,C461,C636": "WKL-N59"}},
+{"name": "Magic9 Pro Max", "series": "Magic", "models": {"WKL-AN20": "WKL-AN20", "WKL-AN80@C00": "WKL-AN80", "WKL-N59@C185,C363,C430,C431,C461,C636": "WKL-N59"}},
 {"name": "Magic9 Super", "series": "Magic", "models": {"MLM-AN00": "MLM-AN00"}},
 {"name": "Magic8", "series": "Magic", "models": {"BKQ-AN00": "BKQ-AN00", "BKQ-AN80": "BKQ-AN80"}},
 {"name": "Magic8 Lite", "series": "Magic", "models": {"MTN-N03": "MTN-NX3", "MTN-N21M": "MTN-NX1M", "MTN-N23": "MTN-NX3"}},
