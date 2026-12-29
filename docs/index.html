@@ -8,32 +8,34 @@
   <meta name="description" content="Official full firmware for HONOR phones, tablets and televisions.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preload" href="hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="data/catalog.json" as="fetch" crossorigin>
+  <link rel="preload" href="data/phones.json" as="fetch" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" type="module"></script>
 </head>
 <body>
   <h1><a href="./" id="home">HONOR firmware</a></h1>
   <main>
-    <fieldset id="series"><legend>Series</legend><div></div></fieldset>
-    <fieldset id="model" hidden><legend>Model</legend><div></div></fieldset>
-    <fieldset id="region" hidden><legend>Region</legend><div>
+    <fieldset id="series"><legend>Series</legend><div tabindex="-1"></div></fieldset>
+    <fieldset id="model" hidden><legend>Model</legend><div tabindex="-1"></div></fieldset>
+    <fieldset id="region" hidden><legend>Region</legend><div tabindex="-1">
       <p>Your code is in the build number, under Settings, About phone.</p>
     </div></fieldset>
-    <fieldset id="number" hidden><legend>Model number</legend><div>
+    <fieldset id="number" hidden><legend>Model number</legend><div tabindex="-1">
       <p>Your model is in the settings, under About.<span id="twins"> Your build number starts with the small code.</span></p>
     </div></fieldset>
-    <fieldset id="variant" hidden><legend>Preload</legend><div>
-      <p>Your preload is in the build number, as in <span id="example"></span>.</p>
+    <fieldset id="version" hidden><legend>Version</legend><div tabindex="-1"></div></fieldset>
+    <fieldset id="variant" hidden><legend>Preload</legend><div tabindex="-1">
+      <p id="hint">Your preload is in the build number, as in <span id="example"></span>.</p>
     </div></fieldset>
     <section id="result" aria-labelledby="name" hidden><div>
       <h2 id="name"></h2>
-      <p id="version"></p>
+      <p id="headline"></p>
       <dl>
         <dt>Model</dt><dd id="label"></dd>
         <dt>Build</dt><dd id="build"></dd>
         <dt>Android</dt><dd id="android"></dd>
         <dt>Security patch</dt><dd id="patch"></dd>
+        <dt>Uploaded</dt><dd id="uploaded"></dd>
       </dl>
       <ul id="files"></ul>
       <p id="actions">
@@ -41,7 +43,7 @@
         <button type="button" id="copy-hashes">Copy SHA-256</button>
       </p>
     </div></section>
-    <p id="notice" role="status">Loading</p>
+    <p id="notice" role="status" data-loading>Loading</p>
     <noscript>This page needs JavaScript to list the phones.</noscript>
   </main>
   <p id="status" role="status"></p>

@@ -11,8 +11,12 @@
   --quiet: light-dark(#6b6b6b, #999);
   --line: light-dark(#e3e3e3, #2b2b2b);
   --link: light-dark(#0a55e8, #82adff);
+  --bar: light-dark(#8b8b8b, #5c5c5c);
   --edge: clamp(1.5rem, 4vw, 10rem);
-  --gap: clamp(1rem, 1.6vw, 1.75rem);
+  --gap: clamp(1rem, 1.5vw, 1.75rem);
+  /* Around the heading */
+  --above: clamp(1.5rem, 3.5vw, 3.5rem);
+  --below: clamp(2rem, 6.5vh, 4.5rem);
 }
 
 * {
@@ -28,7 +32,7 @@ body {
   display: flex;
   flex-direction: column;
   min-block-size: 100dvh;
-  padding: clamp(1.5rem, 3.5vw, 3.5rem) var(--edge) 1.75rem;
+  padding: var(--above) var(--edge) 1.75rem;
   background: var(--paper);
   color: var(--ink);
   font: 400 1.125rem/1.35 "Hanken Grotesk", system-ui, sans-serif;
@@ -72,7 +76,7 @@ legend,
 /* The lists. What is picked stays, the rest recedes. */
 main {
   flex: 1;
-  margin-block-start: clamp(2rem, 6.5vh, 4.5rem);
+  margin-block-start: var(--below);
 }
 
 fieldset {
@@ -110,51 +114,10 @@ label small,
   white-space: nowrap;
 }
 
-/* Opens the firmware for demo units or companies */
-summary {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding-block: 0.36rem;
-  color: var(--quiet);
-  list-style: none;
-  cursor: pointer;
-}
-
-summary::-webkit-details-marker {
-  display: none;
-}
-
-summary:hover {
-  color: var(--ink);
-}
-
-/* As far in as the name of the group, behind its arrow */
-details label {
-  margin-inline-start: 1.1rem;
-}
-
-/* A closed group stands for the pick inside it */
-details:not([open]):has(:checked) > summary {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-/* An arrow on what can be opened: to the side while it is closed, down when it is open */
-summary::before {
-  content: "";
-  box-sizing: border-box;
-  flex: none;
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
-  border: solid;
-  border-width: 0 1.5px 1.5px 0;
-  rotate: -45deg;
-}
-
-[open] > summary::before {
-  rotate: 45deg;
-  translate: 0.09rem -0.15rem;
+/* Where space is short, the small code of a model number goes below it */
+#number label {
+  flex-wrap: wrap;
+  row-gap: 0;
 }
 
 fieldset:has(:checked, label:hover) label:not(:hover, :has(:checked)) {
@@ -183,8 +146,8 @@ fieldset:has(:checked) p {
   display: none;
 }
 
-/* Appears only when the list takes longer than a second */
-#notice {
+/* Appears only when loading takes longer than a second */
+#notice[data-loading] {
   animation: wait 1s step-end;
 }
 
@@ -205,19 +168,21 @@ main:not(:has(:checked)) label {
 }
 
 /* The match */
-#version {
+#headline {
   margin-block: 0.06em 0.42em;
   margin-inline-start: -0.04em;
-  font-size: clamp(2.5rem, 4vw, 3.75rem);
+  font-size: clamp(2.5rem, 3vw, 3.75rem);
   font-weight: 300;
   letter-spacing: -0.03em;
   line-height: 1;
 }
 
-#version small {
+#headline small {
+  margin-inline-start: 0.1em;
   font-size: 0.4em;
   font-weight: 400;
   letter-spacing: 0;
+  white-space: nowrap;
 }
 
 dl {
@@ -292,8 +257,8 @@ footer {
   margin-block-start: clamp(1.5rem, 5vh, 3.5rem);
 }
 
-/* Wide: columns side by side with a line between them. Long lists scroll past the rest. When space
-   gets short, the match gives way first, then the names wrap. */
+/* Wide: columns side by side with a line between them. When space gets short, the match gives way
+   first, then the names wrap, and at last the codes. */
 @media (width >= 76rem) {
   main:has(:checked) {
     display: flex;
@@ -327,45 +292,83 @@ footer {
     --width: 17.5rem;
   }
 
-  /* With its groups open, this list can be taller than the window, so it scrolls by itself. The
+  /* So much that the codes keep their width until the names cannot wrap any more */
+  #model,
+  #region {
+    flex-shrink: 1e5;
+  }
+
+  /* As wide as their entries, and wider while a hint waits below them */
+  #number,
+  #version,
+  #variant {
+    flex: 0 1 auto;
+  }
+
+  :is(#number, #variant):not(:has(:checked)) {
+    flex-basis: calc(12.75rem + 2 * var(--gap));
+  }
+
+  /* The phones scroll with the page. The lists behind them scroll by themselves, so that they start at
+     the top wherever the phone is. At first they reach from the heading to the end of the window. The
      padding leaves room for the outline. */
-  #region > div {
+  #model ~ fieldset > div {
     inset-block-start: 1.5rem;
-    max-block-size: calc(100dvh - 3rem);
+    max-block-size: calc(100dvh - var(--above) - var(--below) - 1rem);
     margin: -0.5rem;
     padding: 0.5rem;
     overflow-y: auto;
     scrollbar-width: thin;
+    scrollbar-color: var(--bar) transparent;
   }
 
-  /* Room for the hint while the pick is open, and afterwards just for the codes */
-  #number,
-  #variant {
-    --width: 12.75rem;
-    flex-shrink: 0;
-  }
-
-  #number:has(:checked) {
-    --width: 7rem;
-  }
-
-  #number:has(small):has(:checked) {
-    --width: 9.75rem;
-  }
-
-  #variant:has(:checked) {
-    --width: 2.75rem;
+  /* The long ones keep a place for their scrollbar, so that it takes no room from the names */
+  :is(#region, #version) > div {
+    scrollbar-gutter: stable;
   }
 
   #result {
-    --width: 30rem;
-    flex-shrink: 999;
-    min-inline-size: calc(18rem + var(--gap));
+    flex: 1 0 calc(18rem + var(--gap));
+    max-inline-size: calc(30rem + 2 * var(--gap));
     padding-inline-end: 0;
+  }
+
+  /* Keeps the place of the match while a version or a preload is being picked. The hint of the preloads
+     stands in it. */
+  main:has(#version:not([hidden])):has(#result[hidden])::after {
+    content: "";
+    flex: 1 0 calc(18rem + var(--gap));
+    max-inline-size: calc(30rem + 2 * var(--gap));
+  }
+
+  #variant:not(:has(:checked)) {
+    margin-inline-end: -10rem;
   }
 
   h2 {
     padding-block: 0.36rem;
+  }
+
+  /* Stands where the next list will be */
+  main:has(:checked) #notice {
+    position: sticky;
+    inset-block-start: 2rem;
+    align-self: start;
+    padding: 0.5rem var(--gap);
+  }
+}
+
+/* Six lists are too many here. The dates leave their place to the rest, and so do the series while the
+   keyboard is not in them. */
+@media (76rem <= width < 90rem) {
+  [data-crowded] #series:not([data-keyboard]),
+  [data-crowded] #version small {
+    display: none;
+  }
+
+  [data-crowded] #series:not([data-keyboard]) + #model {
+    padding-inline-start: 0;
+    border: 0;
   }
 }
 
@@ -380,19 +383,13 @@ footer {
     border-block-end: 1px solid var(--line);
   }
 
-  label,
-  summary {
+  label {
     padding-block: 0.75rem;
     font-size: 1.25rem;
   }
 
-  fieldset:has(:checked):not([data-open], [data-keyboard]) :is(label, details):not(:has(:checked)),
-  fieldset:has(:checked):not([data-open], [data-keyboard]) [open] > summary {
+  fieldset:has(:checked):not([data-open], [data-keyboard]) label:not(:has(:checked)) {
     display: none;
-  }
-
-  fieldset:not([data-open], [data-keyboard]) details label:has(:checked) {
-    margin-inline-start: 0;
   }
 
   /* While a pick is being changed, nothing that depends on it is shown */
@@ -401,7 +398,7 @@ footer {
   }
 
   /* An arrow on what can be opened again */
-  fieldset:has(label ~ label, label ~ details, details ~ details) label:has(:checked)::after {
+  fieldset:has(label ~ label) label:has(:checked)::after {
     content: "";
     align-self: center;
     flex: none;
@@ -426,6 +423,16 @@ footer {
     padding-block-end: 0.75rem;
   }
 
+  /* Stays in view below a long list */
+  main:has(:checked) #notice {
+    position: sticky;
+    inset-block-end: 0;
+    margin-block-start: -1px;
+    padding-block: 1rem;
+    border-block-start: 1px solid var(--line);
+    background: var(--paper);
+  }
+
   h2 {
     position: absolute;
     clip-path: inset(50%);
@@ -435,7 +442,7 @@ footer {
     margin-block-start: 2rem;
   }
 
-  #version {
+  #headline {
     font-size: clamp(2.5rem, 14vw, 3.5rem);
   }
 

@@ -1,46 +1,91 @@
 /** Lists narrow down to one build. Each offers what is left inside the pick before it. */
 
 const LISTS = [
-  { id: "series", items: (all) => all.series, key: (series) => series.name },
-  { id: "model", items: (series) => series.models, key: (model) => model.name },
-  { id: "region", items: (model) => model.regions, key: (region) => region.code, name: (region) => region.name },
-  { id: "number", items: numbersIn, key: (number) => number.model, name: (number) => number.label, optional: true },
-  { id: "variant", items: (number) => number.builds, key: (build) => build.variant, optional: true },
+  { id: "series", items: (all) => all },
+  { id: "model", items: (series) => series.phones },
+  { id: "region", items: (phone) => phone.regions },
+  { id: "number", items: numbersIn, optional: true },
+  { id: "version", items: versionsIn },
+  { id: "variant", items: preloadsIn, optional: true },
 ];
 const listOf = (input) => input.closest("fieldset");
 const levelOf = (input) => LISTS.findIndex((list) => list.id === listOf(input).id);
 const CDN = "https://update.hihonorcdn.com/TDS/data/bl/files/";
 const ROLES = ["Base", "Cust", "Preload"];
-/** Firmware that is not for everybody waits behind a line of its own. */
-const EDITIONS = { demo: "Demo firmware", company: "Company firmware" };
 /** The same width at which the stylesheet stacks the lists. */
 const stacked = matchMedia("(width < 76rem)");
 const $ = (id) => document.getElementById(id);
+const main = document.querySelector("main");
 const collator = new Intl.Collator("en", { numeric: true });
-const slug = (name) => name.toLowerCase().replace(/[^a-z0-9+]+/g, "-").replace(/-$/, "");
+/** How an address calls an entry: by its code, or by its name if that is all it has. */
+const slug = ({ code, name }) => (code ?? name).toLowerCase().replace(/[^a-z0-9+]+/g, "-").replace(/-$/, "");
 const byKeyboard = (target) => target.matches(":focus-visible");
 
-let catalog = { series: [], files: {} };
+/** All series with their phones. The regions of a phone are there once its own file is loaded. */
+let catalog = [];
 /** One step per list on the way: its entries, and the picked one as long as there is one. */
 let steps = [];
+/** The path that was asked for last. It leads further than the steps while a phone is loading or did not load. */
+let wanted = [];
+
+/** Read a published file. Nothing comes back if it does not arrive within half a minute. */
+async function read(name) {
+  try {
+    const reply = await fetch(`data/${name}.json`, { signal: AbortSignal.timeout(30_000) });
+    return reply.ok ? await reply.json() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Load the regions and files of a phone, unless they are on their way already. */
+function load(phone) {
+  return (phone.request ??= read(`phones/${phone.file}`).then((data) => {
+    phone.request = undefined;
+    phone.files = data?.files;
+    phone.regions = data?.series[0].models[0].regions.map((region) => ({ ...region, small: region.code }));
+  }));
+}
+
+/** Whether two entries have the same name. */
+const twins = (names) => new Set(names).size < names.length;
 
 /** The model numbers sold in a region, each with its builds. */
 function numbersIn({ builds }) {
-  const inOrder = builds.toSorted((a, b) =>
-    collator.compare(a.label, b.label) || collator.compare(a.model, b.model) || collator.compare(a.variant, b.variant));
-  return [...Map.groupBy(inOrder, (build) => build.model)]
-    .map(([model, group]) => ({ model, label: group[0].label, builds: group }));
+  const numbers = [...Map.groupBy(builds, (build) => build.model)]
+    .map(([code, group]) => ({ code, name: group[0].label, builds: group }))
+    .sort((a, b) => collator.compare(a.name, b.name) || collator.compare(a.code, b.code));
+  if (!twins(numbers.map((number) => number.name))) return numbers;
+  // Different phones may print the same model number. Then the firmware's own number is shown too.
+  return numbers.map((number) => ({ ...number, small: number.code }));
 }
 
-/** Follow an address path as far as it is valid. A list with a single entry for everybody needs no pick. */
+/** The versions of a model number, newest first, each with its builds. */
+function versionsIn({ builds }) {
+  return [...Map.groupBy(builds, (build) => build.version)]
+    .map(([name, group]) => ({ name, small: inWords(group[0].date, { month: "short" }), builds: group }));
+}
+
+/** The builds of a version. Their preload tells them apart, or else the whole build code. */
+function preloadsIn({ builds }) {
+  const whole = twins(builds.map((build) => build.variant));
+  return builds
+    .map((build) => ({ ...build, code: build.build, name: whole ? build.build : build.variant }))
+    .sort((a, b) => collator.compare(a.variant, b.variant));
+}
+
+/** Follow a path as far as it is valid and loaded. A list with a single entry needs no pick. */
 function follow(path) {
   const found = [];
   let inside = catalog;
-  for (const [level, { items: inIt, key }] of LISTS.entries()) {
+  let ahead = path;
+  for (const { items: inIt } of LISTS) {
     const items = inIt(inside);
-    const usual = items.filter((item) => !item.edition);
-    const [only, ...others] = usual.length ? usual : items;
-    const picked = items.find((item) => slug(key(item)) === path[level]) ?? (others.length ? undefined : only);
+    if (!items) break;
+    let picked = items.find((item) => slug(item) === ahead[0]);
+    // Behind a part that no longer exists, the path was meant for something else
+    ahead = picked ? ahead.slice(1) : [];
+    if (items.length === 1) [picked] = items;
     found.push({ items, picked });
     if (!picked) break;
     inside = picked;
@@ -49,47 +94,38 @@ function follow(path) {
 }
 
 const picks = () => steps.map((step) => step.picked).filter(Boolean);
-const path = () => picks().map((pick, level) => slug(LISTS[level].key(pick)));
+const path = () => picks().map(slug);
+/** Whether a phone is picked whose regions are not there yet. */
+const loading = () => picks().slice(1, 2).some((phone) => !phone.regions);
 
 function element(tag, text, properties = {}) {
   return Object.assign(document.createElement(tag), { textContent: text }, properties);
 }
 
-/** Different phones may print the same model number. Then the firmware's own number is shown too. */
-const twins = (names) => new Set(names).size < names.length;
-
 /** An optional list shows up only where there is a choice. */
-function fillList({ id, key, name = key, optional }, { items = [], picked } = {}) {
+function fillList({ id, optional }, { items = [], picked } = {}) {
   const list = $(id);
-  const names = items.map(name);
-  // One code can have another name on another phone
-  const signature = items.map((item, index) => `${key(item)} ${names[index]}`).join();
+  // One code can have another name on another phone, and one version another date
+  const signature = items.map((item) => [slug(item), item.name, item.small]).join();
   if (list.dataset.items !== signature) {
     list.dataset.items = signature;
-    list.querySelectorAll("label, details").forEach((entry) => entry.remove());
-    const labels = items.map((item, index) => {
+    list.querySelectorAll("label").forEach((label) => label.remove());
+    const inside = list.querySelector("div");
+    inside.prepend(...items.map((item) => {
       const label = element("label", "");
-      // With a name of its own, a group is one stop for the Tab key
-      const group = item.edition ? `${id}-${item.edition}` : id;
-      label.append(
-        element("input", "", { type: "radio", name: group, value: slug(key(item)) }),
-        element("span", names[index]),
-      );
-      if (id === "region" || twins(names)) label.append(element("small", key(item)));
+      const name = element("span", "");
+      // Where space is short, a version breaks before its service pack and a build code in the middle
+      const [start, ...rest] = item.name.split(/(?=\(|R\d+P)/);
+      name.append(start, ...rest.flatMap((part) => [element("wbr", ""), part]));
+      label.append(element("input", "", { type: "radio", name: id, value: slug(item) }), name);
+      if (item.small) label.append(element("small", item.small));
       return label;
-    });
-    const { usual = [], ...special } = Object.groupBy(labels, (_, index) => items[index].edition ?? "usual");
-    const groups = Object.entries(special).map(([edition, entries]) => {
-      const group = element("details", "", { open: !usual.length });
-      group.append(element("summary", EDITIONS[edition]), ...entries);
-      return group;
-    });
-    list.querySelector("div").prepend(...usual, ...groups);
+    }));
+    inside.scrollTop = 0;
   }
   list.hidden = items.length < (optional ? 2 : 1);
   list.removeAttribute("data-open");
-  for (const input of list.querySelectorAll("input")) input.checked = picked && input.value === slug(key(picked));
-  list.querySelector("details:has(:checked)")?.setAttribute("open", "");
+  for (const input of list.querySelectorAll("input")) input.checked = picked && input.value === slug(picked);
 }
 
 function size(bytes) {
@@ -99,77 +135,148 @@ function size(bytes) {
     .format(bytes / divisor);
 }
 
-function month(date) {
-  return new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: "UTC" })
+/** A date with its year and the parts that are asked for. */
+function inWords(date, parts) {
+  return new Intl.DateTimeFormat("en", { ...parts, year: "numeric", timeZone: "UTC" })
     .format(new Date(date));
 }
 
-function filesOf(build) {
+/** The files of the build that is shown. */
+function files() {
+  const [, phone, , , , build] = picks();
   return build.files.map((id) => {
-    const [name, bytes, sha256] = catalog.files[id];
+    const [name, bytes, sha256] = phone.files[id];
     return { url: `${CDN}v${id}/f1/full/${name}`, name, bytes, sha256 };
   });
 }
 
-function fillResult(model, build) {
+function fillResult(phone, build) {
   $("result").hidden = !build;
   if (!build) return;
-  const [number, servicePack] = build.version.replace(")", "").split("(");
-  $("name").textContent = `HONOR ${model.name}`;
-  $("version").textContent = number;
-  if (servicePack) $("version").append(" ", element("small", servicePack));
+  const [, number, rest] = build.version.match(/([\d.]+)(.*)/);
+  $("name").textContent = `HONOR ${phone.name}`;
+  $("headline").textContent = number;
+  if (rest) $("headline").append(" ", element("small", rest.replace(/[()]+/g, " ").trim()));
   $("label").textContent = build.label;
   $("build").textContent = build.build;
   $("android").textContent = build.android;
-  $("patch").textContent = month(build.patch);
+  $("patch").textContent = inWords(build.patch, { month: "long" });
+  $("uploaded").textContent = inWords(build.date, { month: "long", day: "numeric" });
 
-  const files = filesOf(build);
-  $("files").replaceChildren(...ROLES.map((role, index) => {
+  const zips = files();
+  // Some old builds come in one file
+  const roles = zips.length > 1 ? ROLES : ["Full package"];
+  $("files").replaceChildren(...roles.map((role, index) => {
     const row = element("li", "");
-    const file = files[index];
+    const zip = zips[index];
     // A phone whose preload has not changed since the factory has no file for it
-    row.append(file ? element("a", role, { href: file.url }) : element("span", role));
-    row.append(element("span", file ? size(file.bytes) : "not released", { className: "size" }));
+    row.append(zip ? element("a", role, { href: zip.url }) : element("span", role));
+    row.append(element("span", zip ? size(zip.bytes) : "not released", { className: "size" }));
     return row;
   }));
 }
 
-function render() {
-  const [, model, region, , build] = picks();
-  LISTS.forEach((list, level) => fillList(list, steps[level]));
-  $("twins").hidden = !twins((steps[3]?.items ?? []).map((number) => number.label));
-  $("example").textContent = steps[4]?.items[0].build ?? "";
-  fillResult(model, build);
-  document.title = [model && `HONOR ${model.name}`, region?.name].filter(Boolean).join(", ") || "HONOR firmware";
-  $("status").textContent = build ? `${document.title}: ${build.version}` : "";
+/** A line in the place of what is missing. */
+function tell(text) {
+  const notice = $("notice");
+  notice.toggleAttribute("data-loading", loading());
+  notice.textContent = text;
+  notice.hidden = !text;
+}
+
+/** Draw the lists from a level on, and what follows from their picks. */
+function render(from = 0) {
+  const [, phone, region, , , build] = picks();
+  for (const [level, list] of LISTS.entries()) if (level >= from) fillList(list, steps[level]);
+  $("twins").hidden = !steps[3]?.items[0].small;
+  const [preload] = steps[5]?.items ?? [];
+  $("example").textContent = preload?.build ?? "";
+  $("hint").hidden = preload?.name === preload?.build;
+  fillResult(phone, build);
+  tell(loading() ? "Loading" : "");
+  // The columns before a phone that is loading stay where they are
+  if (!loading()) main.toggleAttribute("data-crowded", !$("number").hidden && !$("version").hidden);
+  document.title = [phone && `HONOR ${phone.name}`, region?.name, build?.version].filter(Boolean).join(", ") || "HONOR firmware";
+  $("status").textContent = build ? document.title : "";
+}
+
+/** Long lists scroll. Bring the picks from a level on into view. */
+function reveal(from) {
+  if (stacked.matches) return;
+  for (const { id } of LISTS.slice(from)) {
+    $(id).querySelector(":checked")?.scrollIntoView({ block: "nearest" });
+  }
 }
 
 /** The series names travel between the opening view and their column. */
 async function move() {
   const names = [...$("series").querySelectorAll("span")];
   names.forEach((name, index) => { name.style.viewTransitionName = `series-${index}`; });
-  const transition = document.startViewTransition(render);
+  const transition = document.startViewTransition(() => render());
   transition.finished.finally(() => names.forEach((name) => { name.style.viewTransitionName = ""; }));
   await transition.ready.catch(() => {});
+}
+
+/** Take a path as far as it leads. What is behind a phone that has to load stays wanted. */
+function take(target) {
+  steps = follow(target);
+  wanted = loading() ? target : path();
+  return wanted;
 }
 
 /** Every pick is a step in the browser history, except while the arrow keys walk through a list. */
 async function go(target, walking = false) {
   const opening = !picks().length;
-  steps = follow(target);
+  const mine = take(target);
+  // First the address, so that the browser remembers how far the lists were scrolled
+  writeAddress(walking ? "replaceState" : "pushState");
   if (opening !== !picks().length && document.startViewTransition) await move();
   else render();
-  // The address comes last, since changing it can interrupt the movement
-  const address = path().join("/");
-  if (address === location.hash.slice(1)) return;
-  history[walking ? "replaceState" : "pushState"](null, "", address ? `#${address}` : location.pathname);
+  // Something else may have been picked during the movement
+  if (wanted !== mine) return;
+  reveal(2);
+  arrive(2);
 }
 
 function readAddress() {
-  steps = follow(location.hash.slice(1).toLowerCase().split("/"));
+  take(location.hash.slice(1).toLowerCase().split("/"));
   render();
-  if (stacked.matches) return;
-  for (const id of ["model", "region"]) $(id).querySelector(":checked")?.scrollIntoView({ block: "nearest" });
+  reveal(1);
+  arrive(1);
+  writeAddress("replaceState");
+}
+
+function writeAddress(change) {
+  const address = wanted.join("/");
+  if (address === location.hash.slice(1)) return;
+  try {
+    history[change](null, "", address ? `#${address}` : location.pathname);
+  } catch {
+    // Safari allows 100 changes in ten seconds, which a held arrow key can exceed
+    setTimeout(writeAddress, 1000, "replaceState");
+  }
+}
+
+/** Draw what is behind the picked phone once it is loaded, with the picks from a level on in view. */
+async function arrive(from) {
+  if (!loading()) return;
+  const mine = wanted;
+  const [, phone] = picks();
+  await load(phone);
+  // Only the last pick is drawn, whatever arrives after it
+  if (wanted !== mine) return;
+  if (phone.regions) {
+    take(mine);
+    // The lists before stay as they are, since one may be open for another pick
+    render(2);
+    reveal(from);
+    writeAddress("replaceState");
+  } else {
+    // Without the pick, a second click on the phone tries again
+    steps[1].picked = undefined;
+    render(1);
+    tell(`${phone.name} did not load. Check your connection and pick it again.`);
+  }
 }
 
 async function copy(button, lines) {
@@ -185,59 +292,55 @@ async function copy(button, lines) {
   setTimeout(() => { button.textContent = label; }, 2000);
 }
 
-const main = document.querySelector("main");
-
 main.addEventListener("change", ({ target }) => {
   const level = levelOf(target);
-  const before = path();
-  // The region stays picked when the next model is sold there too
-  const region = level === 1 ? before.slice(2, 3) : [];
-  // The arrow keys stay inside a group. A pick in another one leaves the old pick checked until now.
-  const walking = byKeyboard(target) && level in before && listOf(target).querySelectorAll(":checked").length === 1;
-  go([...before.slice(0, level), target.value, ...region], walking);
+  // The region stays picked when the next phone is sold there too. One that did not load keeps the whole path.
+  const chosen = steps[2]?.items.length === 1 ? 2 : 3;
+  const kept = level === 1 ? wanted.slice(2, target.value === wanted[1] ? undefined : chosen) : [];
+  const walking = byKeyboard(target) && level in wanted;
+  go([...wanted.slice(0, level), target.value, ...kept], walking);
   if (byKeyboard(target)) return;
-  listOf(target).removeAttribute("data-keyboard");
+  for (const { id } of LISTS) $(id).removeAttribute("data-keyboard");
   // The list folds, which pulls the page up; continue from the picks
-  if (stacked.matches) scrollTo(0, 0);
+  if (stacked.matches || level === 0) scrollTo(0, 0);
 });
 
 /** Tapping the pick of a folded list opens it for another one, and tapping it again folds it. */
 main.addEventListener("click", ({ target }) => {
   if (!stacked.matches || target.type !== "radio" || byKeyboard(target)) return;
-  if (target.value === path()[levelOf(target)]) listOf(target).toggleAttribute("data-open");
+  const level = levelOf(target);
+  // A list with a single entry has nothing else to offer
+  if (target.value !== path()[level] || steps[level].items.length === 1) return;
+  if (listOf(target).toggleAttribute("data-open")) target.scrollIntoView({ block: "center" });
 });
 
 /** A list stays unfolded while the keyboard is in it. That can move the focused entry out of view. */
 document.addEventListener("focusin", ({ target }) => {
-  const keyboard = byKeyboard(target);
-  for (const { id } of LISTS) {
-    const list = $(id);
-    if (!list.contains(target)) list.removeAttribute("data-keyboard");
-    else if (keyboard) list.setAttribute("data-keyboard", "");
-  }
-  if (keyboard) target.scrollIntoView({ block: "nearest" });
+  // Nothing folds under a pointer that is about to click
+  if (!byKeyboard(target)) return;
+  for (const { id } of LISTS) $(id).toggleAttribute("data-keyboard", $(id).contains(target));
+  target.scrollIntoView({ block: "nearest" });
 });
 
 $("home").addEventListener("click", (event) => {
-  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  // Without a list, the link loads the page again
+  if (event.ctrlKey || event.metaKey || event.shiftKey || !catalog.length) return;
   event.preventDefault();
   go([]);
 });
 
 $("copy-links").addEventListener("click", ({ currentTarget }) => {
-  copy(currentTarget, filesOf(picks()[4]).map((file) => file.url));
+  copy(currentTarget, files().map((file) => file.url));
 });
 
 $("copy-hashes").addEventListener("click", ({ currentTarget }) => {
-  copy(currentTarget, filesOf(picks()[4]).map((file) => `${file.sha256}  ${file.name}`));
+  copy(currentTarget, files().map((file) => `${file.sha256}  ${file.name}`));
 });
 
-const reply = await fetch("data/catalog.json").catch(() => undefined);
-if (reply?.ok) {
-  catalog = await reply.json();
-  $("notice").hidden = true;
+catalog = (await read("phones")) ?? [];
+if (catalog.length) {
   readAddress();
   addEventListener("popstate", readAddress);
 } else {
-  $("notice").textContent = "The list did not load. Check your connection and reload the page.";
+  tell("The list did not load. Check your connection and reload the page.");
 }
