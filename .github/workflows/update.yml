@@ -1,19 +1,26 @@
 name: Update catalog
 
 on:
+  # GitHub delays or drops scheduled runs when many are due, mostly at the full hour. So there are two
+  # attempts a day, and an attempt finds nothing to do when another one has got to the end.
   schedule:
-    - cron: "0 11 * * *"
+    - cron: "17 11,17 * * *"
   workflow_dispatch:
+    inputs:
+      go_on:
+        description: Only do what is still to be done
+        type: boolean
 
 permissions:
   contents: write
+  actions: write # for starting the next run
 
 concurrency: update
 
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 140
+    timeout-minutes: 358
     steps:
       # A run that has waited for another one needs what that has found, so the newest commit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -21,20 +28,25 @@ jobs:
           ref: ${{ github.ref }}
 
       # One complete check a week is enough. It is due on Monday, and on every day after that until
-      # one has got to the end. Whoever starts the workflow by hand always gets one.
-      - name: See if the check of this week is due
-        id: week
+      # one has got to the end. Whoever starts the workflow by hand always gets one. In between, a
+      # search for older builds that was too long for one run goes on.
+      - name: See what is to be done
+        id: work
+        env:
+          BY_HAND: ${{ github.event_name == 'workflow_dispatch' && !inputs.go_on }}
         run: |
           monday=$(date --utc --date "$(($(date --utc +%u) - 1)) days ago" +%F)
           checked=$(jq --raw-output '.checked // ""' data/scan.json)
-          if [[ $GITHUB_EVENT_NAME != schedule || $checked < $monday ]]; then
-            echo "due=true" >> "$GITHUB_OUTPUT"
+          if [[ $BY_HAND == true || $checked < $monday ]]; then
+            echo "command=update" >> "$GITHUB_OUTPUT"
+          elif [[ $(jq '.behind' data/scan.json) == true ]]; then
+            echo "command=update --older" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::Nothing to do, the check of this week began on $checked."
           fi
 
       - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
-        if: steps.week.outputs.due
+        if: steps.work.outputs.command
         with:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
@@ -45,7 +57,7 @@ jobs:
       # would lose sight of the runner.
       - name: Use the exit node
         id: node
-        if: steps.week.outputs.due
+        if: steps.work.outputs.command
         env:
           NODE: ${{ secrets.TS_EXIT_NODE }}
         run: |
@@ -58,24 +70,39 @@ jobs:
             echo "::warning::The exit node does not answer, so nothing was updated."
           fi
 
-      # After the time limit the runner interrupts the process it has started. With exec that is
-      # Python itself, which then saves what it has found for the commit.
+      # A job may take six hours at most. The search for older builds ends after four, which leaves
+      # time to publish them. After the time limit the runner interrupts the process it has started.
+      # With exec that is Python itself, which then saves what it has found for the commit.
       - name: Update
         if: steps.node.outputs.awake
-        timeout-minutes: 120
+        timeout-minutes: 345
         env:
           HONOR_DEVICE_CERTIFICATE: ${{ secrets.HONOR_DEVICE_CERTIFICATE }}
           HONOR_KEY_ATTESTATION: ${{ secrets.HONOR_KEY_ATTESTATION }}
           HONOR_DEVICE_ID: ${{ secrets.HONOR_DEVICE_ID }}
-        run: exec python3 -m honorfw update
+        run: exec python3 -m honorfw ${{ steps.work.outputs.command }} --minutes 240
 
+      # Also after a failure, and when somebody cancels the run
       - name: Commit
-        if: ${{ !cancelled() && steps.node.outputs.awake }}
+        id: commit
+        if: ${{ always() && steps.node.outputs.awake }}
         run: |
           git add data docs/data
           git diff --cached --quiet && exit
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit --message "data: weekly update"
+          git commit --message "data: ${{ contains(steps.work.outputs.command, '--older') && 'older builds' || 'weekly update' }}"
           git pull --rebase
           git push
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      # The next run takes over at once if this one has ended well. After trouble, such as no answer,
+      # refused keys or the time limit, the schedule takes it up again.
+      - name: Go on
+        if: steps.commit.outputs.pushed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ $(jq '.behind' data/scan.json) == true ]]; then
+            gh workflow run update.yml --ref "$GITHUB_REF_NAME" --field go_on=true
+          fi
