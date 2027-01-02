@@ -17,6 +17,9 @@
   /* Around the heading */
   --above: clamp(1.5rem, 3.5vw, 3.5rem);
   --below: clamp(2rem, 6.5vh, 4.5rem);
+  /* The first two columns. The search stands above the phones. */
+  --series: 6rem;
+  --phones: 13rem;
 }
 
 * {
@@ -73,6 +76,66 @@ legend,
   white-space: nowrap;
 }
 
+/* The search is a line to write on */
+#query {
+  appearance: none;
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  border-block-end: 1px solid var(--bar);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.5rem;
+  caret-color: var(--link);
+}
+
+#query::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+#query::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* A cross for every browser, as soon as there is something to clear */
+#search form {
+  position: relative;
+}
+
+#clear {
+  position: absolute;
+  inset-block-start: -0.06em;
+  inset-inline-end: -0.09em;
+  inline-size: 2.75rem;
+  block-size: 1.5rem;
+  margin: 0;
+  padding: 0;
+  font-size: 1.375rem;
+  font-weight: 300;
+  line-height: 1;
+  text-align: end;
+}
+
+#query:placeholder-shown + #clear {
+  display: none;
+}
+
+#query:not(:placeholder-shown) {
+  padding-inline-end: 1.5rem;
+}
+
+/* The line gets stronger instead of a frame, which only forced colors show */
+#query:focus-visible {
+  margin-block-end: -1px;
+  border-color: var(--link);
+  border-block-end-width: 2px;
+  outline-color: transparent;
+}
+
 /* The lists. What is picked stays, the rest recedes. */
 main {
   flex: 1;
@@ -86,6 +149,7 @@ fieldset {
 
 label {
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -96,6 +160,7 @@ label {
 /* The invisible radio button covers its label, so touch and assistive tools hit the real control */
 label input {
   position: absolute;
+  z-index: 1;
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
@@ -120,7 +185,8 @@ label small,
   row-gap: 0;
 }
 
-fieldset:has(:checked, label:hover) label:not(:hover, :has(:checked)) {
+fieldset:has(:checked, label:hover) label:not(:hover, :has(:checked)),
+[data-search] #series label:not(:hover) {
   color: var(--quiet);
 }
 
@@ -157,8 +223,9 @@ fieldset:has(:checked) p {
   }
 }
 
-/* Opening view: nothing but the series names */
-main:not(:has(:checked)) label {
+/* Opening view: nothing but the series names. A click checks one of them at once, but the view stays
+   until the movement has its picture. */
+[data-opening] label {
   inline-size: fit-content;
   padding-block: 0.05em;
   font-size: clamp(1.75rem, 5.1vh, 3.75rem);
@@ -260,7 +327,28 @@ footer {
 /* Wide: columns side by side with a line between them. When space gets short, the match gives way
    first, then the names wrap, and at last the codes. */
 @media (width >= 76rem) {
-  main:has(:checked) {
+  header {
+    display: flex;
+    align-items: baseline;
+  }
+
+  h1 {
+    flex: none;
+    inline-size: calc(var(--series) + 3 * var(--gap) + 1px);
+    min-inline-size: max-content;
+  }
+
+  /* As high as the heading, so that its line hangs below */
+  #search {
+    inline-size: var(--phones);
+    block-size: 1.5rem;
+  }
+
+  #query {
+    padding-block-end: 0.3rem;
+  }
+
+  main:not([data-opening]) {
     display: flex;
   }
 
@@ -278,14 +366,14 @@ footer {
   }
 
   #series {
-    --width: 6rem;
+    --width: var(--series);
     flex-shrink: 0;
     padding-inline-start: 0;
     border: 0;
   }
 
   #model {
-    --width: 13rem;
+    --width: var(--phones);
   }
 
   #region {
@@ -350,23 +438,29 @@ footer {
   }
 
   /* Stands where the next list will be */
-  main:has(:checked) #notice {
+  main:not([data-opening]) #notice {
     position: sticky;
     inset-block-start: 2rem;
     align-self: start;
     padding: 0.5rem var(--gap);
+  }
+
+  main[data-search] #notice {
+    align-self: stretch;
+    padding-block-start: 0.62rem;
+    border-inline-start: 1px solid var(--line);
   }
 }
 
 /* Six lists are too many here. The dates leave their place to the rest, and so do the series while the
    keyboard is not in them. */
 @media (76rem <= width < 90rem) {
-  [data-crowded] #series:not([data-keyboard]),
+  [data-crowded]:not([data-search]) #series:not([data-keyboard]),
   [data-crowded] #version small {
     display: none;
   }
 
-  [data-crowded] #series:not([data-keyboard]) + #model {
+  [data-crowded]:not([data-search]) #series:not([data-keyboard]) + #model {
     padding-inline-start: 0;
     border: 0;
   }
@@ -374,12 +468,31 @@ footer {
 
 /* Narrow: lists stack, and a finished list folds down to its pick */
 @media (width < 76rem) {
-  main:has(:checked) {
+  #search {
+    max-inline-size: 36rem;
+    margin-block-start: 0.5rem;
+  }
+
+  #query {
+    padding-block: 0.75rem;
+    font-size: 1.25rem;
+  }
+
+  #clear {
+    block-size: 3rem;
+  }
+
+  main:not([data-opening]) {
     inline-size: 100%;
     max-inline-size: 36rem;
   }
 
-  main:has(:checked) fieldset {
+  /* The matches stand close to the search, since the keyboard of a phone takes its room */
+  main[data-search] {
+    margin-block-start: 0.5rem;
+  }
+
+  main:not([data-opening]) fieldset {
     border-block-end: 1px solid var(--line);
   }
 
@@ -388,7 +501,8 @@ footer {
     font-size: 1.25rem;
   }
 
-  fieldset:has(:checked):not([data-open], [data-keyboard]) label:not(:has(:checked)) {
+  main:not([data-opening]) fieldset:has(:checked):not([data-open], [data-keyboard])
+    label:not(:has(:checked)) {
     display: none;
   }
 
@@ -397,8 +511,13 @@ footer {
     display: none;
   }
 
+  /* The series give way to the matches */
+  [data-search] #series {
+    display: none;
+  }
+
   /* An arrow on what can be opened again */
-  fieldset:has(label ~ label) label:has(:checked)::after {
+  main:not([data-opening]) fieldset:has(label ~ label) label:has(:checked)::after {
     content: "";
     align-self: center;
     flex: none;
@@ -410,7 +529,7 @@ footer {
     translate: 0 -0.15rem;
   }
 
-  [data-open] label:has(:checked)::after {
+  main:not([data-opening]) [data-open] label:has(:checked)::after {
     rotate: 225deg;
     translate: 0 0.15rem;
   }
@@ -424,13 +543,17 @@ footer {
   }
 
   /* Stays in view below a long list */
-  main:has(:checked) #notice {
+  main:not([data-opening]) #notice {
     position: sticky;
     inset-block-end: 0;
     margin-block-start: -1px;
     padding-block: 1rem;
     border-block-start: 1px solid var(--line);
     background: var(--paper);
+  }
+
+  main[data-search] #notice {
+    border: 0;
   }
 
   h2 {
@@ -457,10 +580,35 @@ footer {
   }
 }
 
-/* One movement: the series names shrink into their column */
+/* One movement: the series names shrink into their column. What surrounds them makes room first and comes
+   back last, except for the header, which stays. */
+header {
+  view-transition-name: header;
+}
+
+#series span {
+  view-transition-name: match-element;
+}
+
 ::view-transition-group(*) {
   animation-duration: 0.35s;
   animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* The line of a name is not as high in both views, so its two pictures share their middle */
+::view-transition-old(*),
+::view-transition-new(*) {
+  inset-block: 0;
+  margin-block: auto;
+}
+
+::view-transition-old(root) {
+  animation-duration: 0.1s;
+}
+
+::view-transition-new(root) {
+  animation-delay: 0.2s;
+  animation-duration: 0.15s;
 }
 
 @media (prefers-reduced-motion: reduce) {

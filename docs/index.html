@@ -13,8 +13,15 @@
   <script src="app.js" type="module"></script>
 </head>
 <body>
-  <h1><a href="./" id="home">HONOR firmware</a></h1>
-  <main>
+  <header>
+    <h1><a href="./" id="home">HONOR firmware</a></h1>
+    <search id="search"><form>
+      <input type="search" id="query" aria-label="Find a phone" placeholder="Magic8 Pro or BKQ-AN10"
+        autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
+      <button type="button" id="clear" tabindex="-1" aria-label="Clear">×</button>
+    </form></search>
+  </header>
+  <main data-opening>
     <fieldset id="series"><legend>Series</legend><div tabindex="-1"></div></fieldset>
     <fieldset id="model" hidden><legend>Model</legend><div tabindex="-1"></div></fieldset>
     <fieldset id="region" hidden><legend>Region</legend><div tabindex="-1">
